@@ -468,6 +468,7 @@
 "2026-11-30 11:00|VTP|supertrend_1h|b",
 "2026-11-30 13:00|ANV|supertrend_1h|b",
 "2026-11-30 13:00|BVH|supertrend_1h|b",
+"2026-11-30 13:00|GMD|supertrend_1h|b",
 "2026-11-30|BVH|bat_day|b",
 "2026-11-30|CMG|bat_day|b",
 "2026-11-30|CSM|bat_day|s",
@@ -488,7 +489,8 @@
 "2026-11-30|PPC|bat_day|b",
 "2026-11-30|SJD|bat_day|b",
 "2026-11-30|VFS|bat_day|s",
-"2026-11-30|VGT|bat_day|b"
+"2026-11-30|VGT|bat_day|b",
+"2026-11-30|VIC|supertrend|s"
 ],
 "tai_khoan": {
 "supertrend": {
