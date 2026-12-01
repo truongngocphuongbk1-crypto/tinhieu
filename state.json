@@ -436,6 +436,8 @@
 "2026-12-01 09:00|DGW|supertrend_1h|b",
 "2026-12-01 09:00|DRI|supertrend_1h|b",
 "2026-12-01 09:00|FMC|supertrend_1h|b",
+"2026-12-01 09:00|MSH|bat_day_1h|s",
+"2026-12-01 09:00|PLC|supertrend_1h|b",
 "2026-12-01|AAA|bat_day|b",
 "2026-12-01|DGC|bat_day|b",
 "2026-12-01|DRI|bat_day|b",
