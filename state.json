@@ -476,7 +476,15 @@
 "2026-12-01|VCB|bat_day|b",
 "2026-12-01|VCK|bat_day|b",
 "2026-12-01|VFS|bat_day|s",
-"2026-12-01|VPX|bat_day|b"
+"2026-12-01|VPX|bat_day|b",
+"2026-12-02 09:00|DCM|bat_day_1h|s",
+"2026-12-02 09:00|DDV|supertrend_1h|b",
+"2026-12-02 09:00|DPM|supertrend_1h|b",
+"2026-12-02|DDV|bat_day|b",
+"2026-12-02|DGC|supertrend|b",
+"2026-12-02|MSR|supertrend|b",
+"2026-12-02|VNM|supertrend|b",
+"2026-12-02|VVS|bat_day|b"
 ],
 "tai_khoan": {
 "supertrend": {
