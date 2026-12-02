@@ -3,7 +3,8 @@ name: Bot tin hieu co phieu
 on:
   schedule:
     # Giờ ghi theo UTC. Giờ Việt Nam = UTC + 7
-    # Lịch của GitHub hay bị trễ, nên chỉ dùng để "mồi" bot chạy lần đầu trong ngày (từ 8h00 giờ VN).
+    # Lịch của GitHub hay bị trễ (có ngày 10h mới chạy), nên giờ chỉ là DỰ PHÒNG.
+    # Bot được gọi dậy lúc 8h45 bởi quy trình danh-thuc.yml.
     # Sau đó bot tự hẹn lần chạy tiếp theo (xem bước cuối cùng bên dưới).
     - cron: '*/5 1-7 * * 1-5'
     # Chạy thêm lúc 15h05 (giờ VN) để chốt giá đóng cửa + gửi tổng kết phiên
@@ -26,7 +27,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - name: Lay code
         uses: actions/checkout@v4
@@ -76,6 +77,16 @@ jobs:
 
       - name: Dang trang web
         id: deploy
+        continue-on-error: true   # GitHub đôi lúc chưa tìm thấy gói trang web vừa tải lên -> thử lại ở bước sau
+        uses: actions/deploy-pages@v4
+
+      - name: Cho mot chut truoc khi thu lai
+        if: ${{ steps.deploy.outcome == 'failure' }}
+        run: sleep 15
+
+      - name: Dang trang web (thu lai)
+        id: deploy2
+        if: ${{ steps.deploy.outcome == 'failure' }}
         uses: actions/deploy-pages@v4
 
       - name: Hen lan chay tiep theo (khoang 5 phut sau)
@@ -90,5 +101,7 @@ jobs:
             gh workflow run bot.yml --ref main --repo "$GITHUB_REPOSITORY"
             echo "Da hen lan chay tiep theo"
           else
-            echo "Ngoai gio giao dich - khong hen lan sau"
+            # Ngoài giờ giao dịch: nhờ quy trình "Danh thuc bot" gọi bot dậy lúc 8h45 ngày giao dịch kế tiếp
+            gh workflow run danh-thuc.yml --ref main --repo "$GITHUB_REPOSITORY"
+            echo "Ngoai gio giao dich - da nho quy trinh danh thuc goi bot luc 8h45 ngay giao dich ke tiep"
           fi

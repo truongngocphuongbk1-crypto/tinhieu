@@ -1,0 +1,69 @@
+name: Danh thuc bot
+
+# Lịch tự động của GitHub hay chạy trễ (có ngày 10h mới chạy lượt đầu), nên dùng quy trình này
+# để TỰ GỌI bot dậy lúc 8h45 sáng ngày giao dịch kế tiếp (thứ 2 - thứ 6, giờ Việt Nam).
+# Mỗi lượt chờ tối đa khoảng 5 tiếng 20 phút; chưa tới giờ thì chuyền tiếp cho lượt chờ sau.
+# Bot (bot.yml) gọi quy trình này mỗi khi chạy xong NGOÀI giờ giao dịch.
+on:
+  workflow_dispatch:
+  schedule:
+    # Dự phòng: nếu chuỗi chờ bị đứt, lịch này nối lại (22h00 giờ VN, chủ nhật - thứ 5)
+    - cron: '0 15 * * 0-4'
+
+permissions:
+  actions: write   # để gọi bot / gọi lượt chờ tiếp theo
+
+concurrency:
+  group: danh-thuc
+  cancel-in-progress: true   # chỉ giữ 1 lượt chờ mới nhất
+
+jobs:
+  cho:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Tinh thoi gian can cho
+        id: tinh
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          from datetime import datetime, timedelta, timezone
+          VN = timezone(timedelta(hours=7))
+          now = datetime.now(VN)
+          GIO_DAY = (8, 45)                # giờ gọi bot dậy
+          TOI_DA = 5 * 3600 + 20 * 60      # mỗi lượt chờ tối đa (GitHub giới hạn 6 tiếng / lượt)
+          phut = now.hour * 60 + now.minute
+          if now.weekday() < 5 and GIO_DAY[0] * 60 + GIO_DAY[1] <= phut < 15 * 60:
+              muc = now                    # đang trong giờ giao dịch -> gọi bot ngay
+          else:
+              muc = now.replace(hour=GIO_DAY[0], minute=GIO_DAY[1], second=0, microsecond=0)
+              if muc <= now:
+                  muc += timedelta(days=1)
+              while muc.weekday() >= 5:    # bỏ qua thứ 7, chủ nhật
+                  muc += timedelta(days=1)
+          cho = (muc - now).total_seconds()
+          if cho <= TOI_DA:
+              print(f"giay={max(0, int(cho))}")
+              print("viec=bot")
+          else:
+              print(f"giay={TOI_DA}")
+              print("viec=cho")
+          print(f"muc={muc.strftime('%H:%M %d/%m/%Y')}")
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+      - name: Cho
+        run: |
+          echo "Muc tieu goi bot: ${{ steps.tinh.outputs.muc }} (gio VN). Cho ${{ steps.tinh.outputs.giay }} giay."
+          sleep ${{ steps.tinh.outputs.giay }}
+
+      - name: Goi bot hoac chuyen sang luot cho tiep theo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.tinh.outputs.viec }}" = "bot" ]; then
+            gh workflow run bot.yml --ref main --repo "$GITHUB_REPOSITORY"
+            echo "Da goi bot day"
+          else
+            gh workflow run danh-thuc.yml --ref main --repo "$GITHUB_REPOSITORY"
+            echo "Chua toi gio - chuyen sang luot cho tiep theo"
+          fi

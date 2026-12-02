@@ -59,3 +59,10 @@ do_dai=50, atr=50, he_so=2.5, rsi=14, qua_mua=70, qua_ban=30, cho=10, t_min=2
 - Giai đoạn thử là thị trường giảm (khung ngày cũng lỗ): cần chạy lại backtest sau 1–2 tháng để kiểm tra.
 - 20/11/2026: SuperTrend 1 giờ đổi sang `st="T"`: Xanh khi SuperTrend 1 giờ cắt lên, Hồng khi cắt xuống, không lọc thêm.
   Bắt Đáy 1 giờ vẫn `bd="A"`.
+
+## Sửa độ trễ đầu ngày (02/12/2026)
+- Nguyên nhân: lịch tự động (cron) của GitHub chạy trễ, lượt đầu mỗi ngày 9h00–10h15 -> trước đó trang không có dữ liệu mới.
+  Thêm `.github/workflows/danh-thuc.yml`: sau phiên, chuỗi "chờ" (mỗi lượt ~5h20) gọi bot dậy lúc 8h45 ngày giao dịch kế tiếp.
+  bot.yml chạy xong ngoài giờ sẽ gọi danh-thuc.yml. Cron cũ chỉ còn dự phòng; danh-thuc có cron dự phòng 22h tối CN–T5.
+- ~20% lượt lỗi ở bước "Dang trang web" (GitHub chưa thấy gói trang) -> thêm bước thử lại sau 15 giây.
+- Còn để dành: dòng tiền tính theo 30–60 phút gần nhất + nến 5 phút.
