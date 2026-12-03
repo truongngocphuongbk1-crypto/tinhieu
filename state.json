@@ -513,10 +513,18 @@
 "2026-12-02|TCB|supertrend|b",
 "2026-12-02|VNM|supertrend|b",
 "2026-12-02|VVS|bat_day|b",
+"2026-12-03 09:00|ACB|bat_day_1h|s",
+"2026-12-03 09:00|BMP|supertrend_1h|s",
+"2026-12-03 09:00|CTR|supertrend_1h|s",
 "2026-12-03 09:00|PLC|bat_day_1h|s",
+"2026-12-03 09:00|STB|bat_day_1h|s",
+"2026-12-03 09:00|VHM|supertrend_1h|s",
+"2026-12-03 09:00|VIC|supertrend_1h|s",
 "2026-12-03|FOX|bat_day|s",
 "2026-12-03|PVB|bat_day|s",
-"2026-12-03|VFS|bat_day|s"
+"2026-12-03|SSI|supertrend|s",
+"2026-12-03|VFS|bat_day|s",
+"2026-12-03|VNM|supertrend|b"
 ],
 "tai_khoan": {
 "supertrend": {
