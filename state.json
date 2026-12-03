@@ -546,6 +546,8 @@
 "2026-12-03 13:00|NTP|supertrend_1h|s",
 "2026-12-03 13:00|SSB|supertrend_1h|s",
 "2026-12-03 13:00|STB|supertrend_1h|s",
+"2026-12-03 14:00|VOS|supertrend_1h|b",
+"2026-12-03 14:00|VSC|bat_day_1h|s",
 "2026-12-03|BFC|bat_day|s",
 "2026-12-03|CMG|supertrend|b",
 "2026-12-03|CTR|bat_day|s",
