@@ -499,6 +499,9 @@
 "2026-12-04 09:00|NAB|bat_day_1h|b",
 "2026-12-04 09:00|PLC|bat_day_1h|s",
 "2026-12-04 09:00|VHC|supertrend_1h|b",
+"2026-12-04 10:00|DPM|supertrend_1h|s",
+"2026-12-04 10:00|FOX|supertrend_1h|b",
+"2026-12-04 10:00|LPS|supertrend_1h|s",
 "2026-12-04|BVB|supertrend|b",
 "2026-12-04|HDG|supertrend|s"
 ],
