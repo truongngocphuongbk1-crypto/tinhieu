@@ -536,6 +536,8 @@
 "2026-12-04 13:00|VFS|bat_day_1h|s",
 "2026-12-04 13:00|VGI|bat_day_1h|s",
 "2026-12-04 13:00|VIX|bat_day_1h|b",
+"2026-12-04 14:00|IDI|supertrend_1h|b",
+"2026-12-04 14:00|MSN|bat_day_1h|b",
 "2026-12-04|BVB|supertrend|b",
 "2026-12-04|DPM|bat_day|s",
 "2026-12-04|DXG|supertrend|s",
