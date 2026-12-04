@@ -502,6 +502,7 @@
 "2026-12-04 10:00|BMP|supertrend_1h|s",
 "2026-12-04 10:00|DCM|supertrend_1h|s",
 "2026-12-04 10:00|DGC|supertrend_1h|s",
+"2026-12-04 10:00|DGW|supertrend_1h|b",
 "2026-12-04 10:00|DPM|supertrend_1h|s",
 "2026-12-04 10:00|FOX|supertrend_1h|b",
 "2026-12-04 10:00|LPS|supertrend_1h|s",
@@ -509,7 +510,9 @@
 "2026-12-04|BVB|supertrend|b",
 "2026-12-04|DXG|supertrend|s",
 "2026-12-04|HDG|supertrend|s",
-"2026-12-04|LPS|bat_day|s"
+"2026-12-04|LPS|bat_day|s",
+"2026-12-04|VGI|supertrend|b",
+"2026-12-04|VTP|supertrend|b"
 ],
 "tai_khoan": {
 "supertrend": {
