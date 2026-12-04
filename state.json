@@ -489,7 +489,8 @@
 "2026-12-03|VFS|bat_day|s",
 "2026-12-03|VIX|bat_day|s",
 "2026-12-03|VIX|supertrend|s",
-"2026-12-03|VNM|supertrend|b"
+"2026-12-03|VNM|supertrend|b",
+"2026-12-04 09:00|PLC|bat_day_1h|s"
 ],
 "tai_khoan": {
 "supertrend": {
