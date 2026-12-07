@@ -17,8 +17,8 @@ from datetime import datetime, timedelta, timezone
 SO_NAM = 10                 # số năm lịch sử tải lần đầu
 TAI_LAI_NGAY = 15           # mỗi lần cập nhật, tải lại 15 ngày gần nhất để sửa phiên chưa chốt
 NGAN_SACH_GIAY = 12 * 60    # mỗi lần chạy chỉ tải tối đa 12 phút; mã chưa kịp tải sẽ được tải ở lần chạy sau
-SO_LUONG = 2                # số mã tải cùng lúc (ít thôi để nguồn dữ liệu không chặn)
-NGHI = 1.0                  # nghỉ 1 giây sau mỗi lần gọi
+SO_LUONG = 1                # số mã tải cùng lúc (ít thôi để nguồn dữ liệu không chặn)
+NGHI = 3.0                  # nghỉ 3 giây sau mỗi lần gọi (DNSE chặn nếu gọi dồn dập)
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 
 VN = timezone(timedelta(hours=7))
@@ -91,6 +91,7 @@ def ghi_file(ma, hang):
 
 
 HAN_CHOT = time.time() + NGAN_SACH_GIAY
+MOI_NHAT = None
 
 
 def cap_nhat(ma):
@@ -98,6 +99,8 @@ def cap_nhat(ma):
         return ma, "HẸN", 0, "hết thời gian lượt này, tải ở lần sau", ""
     bat_dau = time.time()
     cu = doc_file(ma)
+    if cu and MOI_NHAT and max(cu) >= MOI_NHAT:
+        return ma, "ĐỦ", len(cu), "", ""          # đã có phiên mới nhất -> không cần gọi
     den = int(time.time()) + 86400
     if cu:
         tu = int(datetime.strptime(max(cu), "%Y-%m-%d").replace(tzinfo=VN).timestamp()) - 86400 * TAI_LAI_NGAY
@@ -121,7 +124,7 @@ def cap_nhat(ma):
                 return ma, ten, len(cu), min(cu), f"{max(cu)}, {time.time() - bat_dau:.0f}s"
             except Exception as e:
                 loi.append(f"{ten}: {e}")
-                time.sleep(10 if ten == "DNSE" else 1)     # bị chặn thì nghỉ lâu hơn rồi thử lại
+                time.sleep(30 if ten == "DNSE" else 1)     # bị chặn thì nghỉ lâu hơn rồi thử lại
     return ma, "LỖI", 0, "; ".join(dict.fromkeys(loi)), ""
 
 
@@ -133,8 +136,16 @@ def main():
     socket.setdefaulttimeout(20)
     # Mã đã có dữ liệu (chỉ cần tải vài phiên mới) chạy trước, mã mới (tải 10 năm) chạy sau
     ds.sort(key=lambda m: not os.path.exists(os.path.join(THU_MUC, m + ".csv")))
+    # Tải VNINDEX trước để biết phiên mới nhất là ngày nào
+    global MOI_NHAT
+    if "VNINDEX" in ds:
+        ds.remove("VNINDEX")
+        kq = cap_nhat("VNINDEX")
+        print("  ✓ VNINDEX:", kq[2], "phiên", flush=True)
+        vni = doc_file("VNINDEX")
+        MOI_NHAT = max(vni) if vni else None
     print(f"Tải dữ liệu cho {len(ds)} mã...", flush=True)
-    dem = {"LỖI": 0, "HẸN": 0}
+    dem = {"LỖI": 0, "HẸN": 0, "ĐỦ": 0}
     with ThreadPoolExecutor(max_workers=SO_LUONG) as ex:
         for i, f in enumerate(as_completed([ex.submit(cap_nhat, m) for m in ds]), 1):
             ma, nguon, n, a, b = f.result()
@@ -144,7 +155,7 @@ def main():
                     print(f"  [{i}/{len(ds)}] ✗ {ma}: {a}", flush=True)
             else:
                 print(f"  [{i}/{len(ds)}] ✓ {ma}: {n} phiên ({a} → {b}) từ {nguon}", flush=True)
-    print(f"Xong. Lỗi {dem['LỖI']} mã, hẹn lần sau {dem['HẸN']} mã.", flush=True)
+    print(f"Xong. Đã đủ sẵn {dem['ĐỦ']} mã, lỗi {dem['LỖI']} mã, hẹn lần sau {dem['HẸN']} mã.", flush=True)
     if dem["LỖI"] == len(ds):
         sys.exit(1)
 
