@@ -8,24 +8,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tỉnh táo, trung thực về độ chính xác — như tờ thông số của một cỗ máy đo
-   IDEA: datasheet của máy dự báo: bảng đo, biểu đồ, kết quả kiểm định
-   PICTURE: biểu đồ nến của mã đang chọn, có dấu VSA và vùng dự báo 5/20 phiên
+   IDEA: datasheet của máy dự báo: đèn thị trường, bảng khuyến nghị, biểu đồ, kết quả kiểm định
+   PICTURE: biểu đồ nến của mã đang chọn với vùng cung–cầu, mức vào lệnh và 20 nến dự kiến tương lai
    COLOUR and TYPE: dải cobalt, trắng/đen, vùng xanh nhạt; Space Grotesk + Inter
-   LAYOUT: dải tiêu đề, bảng xếp hạng + chi tiết mã, kết quả kiểm tra, thống kê VSA */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1e,#e8ecfa);--mute:light-dark(#566079,#97a1bd);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--up:light-dark(#0b8a4c,#34c77b);--dn:light-dark(#d93025,#ff6b5e)}
+   LAYOUT: tiêu đề + đèn thị trường, bảng + chi tiết mã, tài khoản ảo, kiểm tra, VSA */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1e,#e8ecfa);--mute:light-dark(#566079,#97a1bd);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--up:light-dark(#0b8a4c,#34c77b);--dn:light-dark(#d93025,#ff6b5e);--wa:light-dark(#a86400,#f2b04c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif}
 .band{padding:clamp(20px,3vw,40px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
-.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mute)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mute)}.wa{color:var(--wa)}
 .note{font-size:13px;color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}
 pre,.scroll{overflow-x:auto}
-.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:400px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid #4f7bff;outline-offset:2px}
+.kn{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.kn-MUA{background:var(--up);color:#fff}.kn-BAN{background:var(--dn);color:#fff}.kn-CHO{border:1.5px solid var(--up);color:var(--up)}
+.kn-GIU{border:1.5px solid var(--co);color:light-dark(var(--co),#8fa8ff)}.kn-NGOAI{border:1.5px solid var(--dn);color:var(--dn)}.kn-THEO{border:1px solid var(--line);color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -37,205 +40,296 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .strip p{margin:8px 0 0;max-width:70ch;opacity:.92}
 .strip a{color:#fff}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;opacity:.9}
+.den{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:16px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.12)}
+.den b{font:700 22px/1 "Space Grotesk",sans-serif;padding:6px 12px;border-radius:8px;background:#fff}
+.den span{font-size:14px}
 </style>
 <header class="band strip"><div class="wrap">
-<h1>AI dự đoán nến cổ phiếu — có kết hợp VSA</h1>
-<p>Máy học trên 10 năm nến ngày của các mã trong bảng tín hiệu, được kiểm tra cuốn chiếu từng năm (không nhìn trước tương lai), rồi dự đoán phiên tới, 5 phiên và 20 phiên.</p>
+<h1>AI dự đoán nến cổ phiếu — cung cầu, VSA và thị trường chung</h1>
+<p>Máy học trên 10 năm nến ngày, kết hợp vùng cung – cầu khung tuần và khung ngày, rồi đưa ra khuyến nghị kèm giá vào, cắt lỗ và mục tiêu.</p>
 <div class="meta"><span id="mCap">Đang tải dữ liệu…</span><span id="mData"></span><a href="../">← Về bảng tín hiệu</a></div>
+<div class="den" id="den" hidden><span>Thị trường chung</span><b id="denNhan">—</b><span id="denCt"></span></div>
 </div></header>
 
 <style>
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;align-items:start}
+@media(max-width:940px){.main{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--zone);border:1px solid var(--line);border-radius:12px;padding:16px}
 .panel h2{margin:0 0 10px;font-size:20px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.tools input{flex:1 1 140px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
-.tools select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
-#bang{max-height:640px;overflow:auto;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
-#bang th{position:sticky;top:0;background:var(--bg);cursor:pointer}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;width:100%}
+#bang{max-height:680px;overflow:auto;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+#bang th{position:sticky;top:0;background:var(--bg);cursor:pointer;z-index:1}
 #bang tbody tr{cursor:pointer}#bang tbody tr:hover,#bang tbody tr.on{background:var(--zone)}
 #bang tr.on td:first-child{box-shadow:inset 4px 0 var(--co)}
 .p{font-weight:600;font-variant-numeric:tabular-nums}
-.chip{display:inline-block;font-size:12px;padding:2px 7px;border-radius:20px;margin:1px;white-space:nowrap;border:1px solid currentColor}
 </style>
 <main class="band"><div class="wrap main">
 <section class="panel" aria-labelledby="hBang">
-<h2 id="hBang">Bảng dự đoán</h2>
+<h2 id="hBang">Bảng khuyến nghị</h2>
 <div class="tools"><input id="tim" placeholder="Tìm mã…" aria-label="Tìm mã">
-<select id="nhom" aria-label="Lọc nhóm"><option value="">Mọi nhóm</option></select><select id="nganh" aria-label="Lọc ngành"><option value="">Mọi ngành</option></select>
-<select id="xep" aria-label="Sắp xếp"><option value="p5">Xếp theo: 5 phiên</option><option value="p1">Phiên tới</option><option value="p20">20 phiên</option><option value="ma">Tên mã</option></select></div>
-<div id="bang"><table><thead><tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="p1">Phiên tới</th><th data-k="p5">5 phiên</th><th data-k="p20">20 phiên</th><th>VSA 5 phiên</th></tr></thead><tbody id="tb"><tr><td colspan="6" class="mu">Đang tải…</td></tr></tbody></table></div>
-<p class="note"><span id="dem"></span> Số % là xác suất giá <b>tăng</b>. Xanh: ≥ 60% · Đỏ: ≤ 40% · Xám: chưa rõ hướng. Dấu * = mã có dưới 3 năm dữ liệu, chỉ để tham khảo.</p>
+<select id="loc" aria-label="Lọc khuyến nghị"><option value="">Mọi khuyến nghị</option></select>
+<select id="nhom" aria-label="Lọc nhóm"><option value="">Mọi nhóm</option></select>
+<select id="nganh" aria-label="Lọc ngành"><option value="">Mọi ngành</option></select></div>
+<div id="bang"><table><thead><tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="kn">Khuyến nghị</th><th data-k="p5">5 phiên</th><th data-k="p20">20 phiên</th></tr></thead><tbody id="tb"><tr><td colspan="5" class="mu">Đang tải…</td></tr></tbody></table></div>
+<p class="note"><span id="dem"></span> % = xác suất AI cho giá <b>tăng</b> (xanh ≥ 60%, đỏ ≤ 40%). Bấm tiêu đề cột để sắp xếp. Dấu * = mã có dưới 3 năm dữ liệu.</p>
 </section>
 
 <style>
 .ct h2{margin:0;font-size:clamp(26px,3vw,34px)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-@media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
-.card span{display:block;font-size:13px;color:var(--mute)}
-.card b{display:block;font:700 clamp(20px,2.2vw,30px)/1.15 "Space Grotesk",sans-serif}
-.card i{font-style:normal;font-size:14px}
-.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.meter u{display:block;height:100%;width:0;background:var(--up)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0}
-#vsaNay{margin-top:10px;font-size:15px}
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.rec .kn{font-size:16px;padding:6px 12px;grid-row:span 2}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(max-width:520px){.lv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lv div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.lv span{display:block;font-size:12px;color:var(--mute)}.lv b{font:700 19px/1.2 "Space Grotesk",sans-serif;white-space:nowrap}.lv i{font-style:normal;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.card span{display:block;font-size:12px;color:var(--mute)}
+.card b{display:block;font:700 clamp(18px,2vw,24px)/1.15 "Space Grotesk",sans-serif}
+.card i{font-style:normal;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+#vsaNay{margin-top:10px;font-size:14px}
 </style>
 <section class="panel ct" aria-live="polite">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 id="cMa">—</h2><span class="note" id="cNgay"></span></div>
+<div class="rec"><span class="kn kn-THEO" id="rKn">—</span><b id="rGhi" style="font-size:15px">—</b><span class="note" id="rCt"></span></div>
+<div class="lv" id="lv" hidden></div>
 <div class="cards">
-<div class="card"><span>Phiên tới</span><b id="c1">—</b><i id="c1t"></i><div class="meter"><u id="m1"></u></div></div>
-<div class="card"><span>Xu hướng 5 phiên</span><b id="c5">—</b><i id="c5t"></i><div class="meter"><u id="m5"></u></div></div>
-<div class="card"><span>Xu hướng 20 phiên</span><b id="c20">—</b><i id="c20t"></i><div class="meter"><u id="m20"></u></div></div>
+<div class="card"><span>Cấu trúc tuần</span><b id="sW">—</b></div>
+<div class="card"><span>Cấu trúc ngày</span><b id="sD">—</b></div>
+<div class="card"><span>AI 5 phiên</span><b id="c5">—</b><i id="c5t"></i></div>
+<div class="card"><span>AI 20 phiên</span><b id="c20">—</b><i id="c20t"></i></div>
 </div>
-<div class="legend"><span><b class="up">▲</b> VSA báo tăng</span><span><b class="dn">▼</b> VSA báo giảm</span><span><b style="color:#4f7bff">▒</b> Vùng dự báo 5 &amp; 20 phiên (± sai số kiểm tra)</span></div>
-<div class="fig"><svg id="svg" role="img" aria-label="Biểu đồ nến và dự báo"></svg></div>
+<div class="legend"><span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu ngày</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung ngày</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span><span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span><span><b class="up">▲</b>/<b class="dn">▼</b> VSA</span></div>
+<div class="fig"><svg id="svg" role="img" aria-label="Biểu đồ nến, vùng cung cầu và nến dự kiến"></svg></div>
+<p class="note">Nến dự kiến vẽ theo mức % AI dự báo cho 5 và 20 phiên, kèm vùng sai số đo được khi kiểm tra. Kiểm tra cho thấy mức % dự báo chưa chính xác hơn cách đoán "giá đứng yên", nên chỉ xem như một kịch bản để tham khảo.</p>
 <div id="vsaNay"></div>
 </section>
 </div></main>
 
 <style>
-.bt{border-top:1px solid var(--line)}
-.bt h2,.vs h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.1}
-.bt .lead{max-width:72ch;margin:0 0 14px}
+.tk{border-top:1px solid var(--line)}
+.tk h2,.bt h2,.vs h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.1}
+.tkg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:22px;align-items:start}
+@media(max-width:860px){.tkg{grid-template-columns:minmax(0,1fr)}}
+.nav{font:700 clamp(34px,5vw,52px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fig2{position:relative;min-height:220px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+h3{margin:22px 0 8px;font-size:18px}
+</style>
+<section class="band tk"><div class="wrap">
+<h2>Tài khoản ảo AI</h2>
+<p class="note" id="tkMo" style="font-size:15px;max-width:75ch"></p>
+<div class="tkg">
+<div><div class="note">Tài sản hiện tại</div><div class="nav" id="tkNav">—</div><div id="tkLai" class="p" style="font-size:18px"></div><p class="note" id="tkCt"></p></div>
+<div class="fig2"><svg id="svgNav" role="img" aria-label="Biểu đồ tài sản tài khoản ảo"></svg></div>
+</div>
+<h3>Đang giữ</h3>
+<div class="scroll"><table><thead><tr><th>Mã</th><th>Ngày mua</th><th>Giá mua</th><th>Giá hiện tại</th><th>Số lượng</th><th>Lãi/lỗ</th><th>Cắt lỗ</th><th>Mục tiêu 1</th><th>Mục tiêu 2</th></tr></thead><tbody id="tkGiu"></tbody></table></div>
+<h3>Lệnh đã bán gần đây</h3>
+<div class="scroll"><table><thead><tr><th>Mã</th><th>Mua</th><th>Bán</th><th>Giá mua</th><th>Giá bán</th><th>Số lượng</th><th>Lãi/lỗ</th><th style="text-align:left">Lý do</th></tr></thead><tbody id="tkLenh"></tbody></table></div>
+</div></section>
+
+<style>
+.bt{background:var(--zone);border-top:1px solid var(--line)}
+.lead{max-width:75ch;margin:0 0 14px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--zone);cursor:pointer;font-weight:600}
+.tabs button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--co);color:#fff;border-color:var(--co)}
 .verdict{font-size:17px;font-weight:600;margin:10px 0}
+tr.chon td{background:light-dark(#dfe7ff,#1b2547);font-weight:600}
 </style>
 <section class="band bt"><div class="wrap">
-<h2>AI có thật sự đoán tốt hơn may rủi?</h2>
-<p class="lead">Mỗi năm, AI chỉ được học dữ liệu của các năm trước rồi dự đoán năm đó. "Đoán bừa" là luôn đoán theo phía xảy ra nhiều hơn. AI chỉ có ích khi cột <b>Đúng</b> cao hơn cột <b>Đoán bừa</b>.</p>
+<h2>Chiến lược Cung – Cầu có thắng trên dữ liệu thật?</h2>
+<p class="lead" id="clMo"></p>
+<div class="scroll"><table><thead><tr><th>Độ mạnh (ATR)</th><th>Lọc AI</th><th>Số lệnh</th><th>Tỷ lệ thắng</th><th>Lãi TB/lệnh</th><th>Có giảm tỷ trọng</th><th>Hệ số LN</th><th>Theo năm (lãi TB/lệnh)</th></tr></thead><tbody id="clb"></tbody></table></div>
+<p class="note">"Có giảm tỷ trọng" = khi thị trường chung XẤU chỉ tính 1/3 vị thế. Hệ số LN = tổng lãi lệnh thắng ÷ tổng lỗ lệnh thua (trên 1 là có lãi). Dòng tô đậm là phương án đang dùng cho khuyến nghị và tài khoản ảo.</p>
+
+<h2 style="margin-top:34px">AI đoán hướng có hơn may rủi?</h2>
+<p class="lead">Mỗi năm, AI chỉ học dữ liệu các năm trước rồi đoán năm đó. AI chỉ có ích khi cột <b>Đúng</b> cao hơn cột <b>Đoán bừa</b>.</p>
 <div class="tabs" role="tablist"><button role="tab" data-t="n1" aria-selected="false">Phiên tới</button><button role="tab" data-t="n5" aria-selected="true">5 phiên</button><button role="tab" data-t="n20" aria-selected="false">20 phiên</button></div>
 <div class="scroll"><table><thead><tr><th>Năm</th><th>Số mẫu</th><th>Đúng</th><th>Đoán bừa</th><th>Lúc tự tin</th><th>Đúng lúc tự tin</th><th>Lãi khi AI báo mua</th><th>Mua mọi lúc</th></tr></thead><tbody id="btb"></tbody></table></div>
 <p class="verdict" id="btv"></p>
 <p class="note" id="btn"></p>
-<h3 style="margin:22px 0 8px">Dự đoán mức % thay đổi</h3>
-<div class="scroll"><table><thead><tr><th>Tầng</th><th>Năm</th><th>Sai số TB của AI</th><th>Sai số nếu đoán 0%</th><th>Đúng hướng</th></tr></thead><tbody id="hqb"></tbody></table></div>
 </div></section>
 
-<style>
-.vs{background:var(--zone);border-top:1px solid var(--line)}
-.vs .bar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-left:6px}
-</style>
+<style>.vs{border-top:1px solid var(--line)}</style>
 <section class="band vs"><div class="wrap">
 <h2>Tín hiệu VSA: sau khi xuất hiện, giá đi đâu?</h2>
 <p class="note" id="vsN" style="font-size:15px"></p>
 <div class="scroll"><table><thead><tr><th>Tín hiệu</th><th>Lý thuyết</th><th>Thực tế</th><th>Số lần</th><th>Tăng sau 5 phiên</th><th>Lãi TB 5 phiên</th><th>Tăng sau 20 phiên</th><th>Lãi TB 20 phiên</th></tr></thead><tbody id="vsb"></tbody></table></div>
-<p class="note" id="vsMo"></p>
+<p class="note">Cột "Thực tế": sau 5 phiên giá nghiêng về hướng nào trên dữ liệu thật (lệch mốc so sánh hơn 2 điểm %). Dấu ✓ = đúng lý thuyết VSA. Rê chuột vào tên tín hiệu để xem định nghĩa.</p>
 </div></section>
 
 <style>
-.how ol{max-width:72ch;padding-left:22px}.how li{margin:6px 0}
-.warn{padding:14px 16px;border-left:4px solid var(--dn);background:var(--zone);border-radius:6px;max-width:72ch}
+.how{background:var(--zone);border-top:1px solid var(--line)}
+.how ol{max-width:75ch;padding-left:22px}.how li{margin:6px 0}
+.warn{padding:14px 16px;border-left:4px solid var(--dn);background:var(--bg);border-radius:6px;max-width:75ch}
 </style>
 <section class="band how"><div class="wrap">
-<h2 style="margin:0 0 8px;font-size:24px">AI học như thế nào?</h2>
+<h2 style="margin:0 0 8px;font-size:24px">Khuyến nghị được tạo ra như thế nào?</h2>
 <ol>
-<li>Mỗi cây nến được ghi lại khoảng 70 đặc điểm: biến động 10 phiên trước, khoảng cách tới EMA 10/20/50/200, RSI, ATR, dải Bollinger, hình dạng thân và râu nến, khối lượng so với trung bình, bối cảnh VNINDEX, sức mạnh của ngành, độ rộng thị trường (bao nhiêu % mã trên EMA 50) và 10 tín hiệu VSA.</li>
-<li>Mô hình cây quyết định tăng cường (Gradient Boosting) học chung trên tất cả các mã. Cách học chung giúp có nhiều mẫu hơn và ít "học vẹt" hơn.</li>
-<li>Kiểm tra cuốn chiếu: học đến hết năm trước, dự đoán năm sau, lặp lại cho 4 năm gần nhất.</li>
-<li>Dữ liệu được robot tải mỗi ngày sau phiên và lưu lại trên GitHub, dùng lại được cho mọi lần backtest sau này.</li>
+<li><b>Vùng cầu</b>: nến giảm cuối cùng trước một cú tăng mạnh (vượt đỉnh 10 phiên, chạy xa ít nhất K lần ATR). <b>Vùng cung</b> thì ngược lại. Vùng bị bỏ khi giá đóng cửa xuyên qua.</li>
+<li><b>Cấu trúc</b>: vùng cầu sau cao hơn vùng cầu trước là tăng; vùng cung sau thấp hơn vùng cung trước là giảm. Tính riêng cho khung tuần và khung ngày.</li>
+<li><b>MUA</b> khi: tuần tăng (hoặc giá nằm trong vùng cầu tuần), giá ngày về chạm vùng cầu còn mới lần đầu, trong 3 phiên có nến tăng xác nhận, và AI đủ tự tin. Cắt lỗ dưới vùng cầu; mục tiêu 1 là vùng cung gần nhất, mục tiêu 2 là lời gấp 2 lần rủi ro. Chạm mục tiêu 1 thì bán nửa và dời cắt lỗ về giá mua.</li>
+<li><b>Thị trường chung</b> = cấu trúc ngày + tuần của VNINDEX + % mã trên EMA 50. Khi XẤU vẫn mua nhưng chỉ 1/3 vị thế.</li>
+<li>Mọi phần đều được kiểm tra cuốn chiếu: không bao giờ dùng dữ liệu tương lai. Robot chạy lại mỗi ngày lúc 15h40.</li>
 </ol>
-<p class="warn"><b>Lưu ý:</b> thị trường phần lớn là ngẫu nhiên. Đoán đúng 53–58% đã là tốt. Hãy dùng AI như một ý kiến tham khảo, kết hợp với chiến lược và quản lý vốn của bạn. Đây không phải khuyến nghị đầu tư.</p>
+<p class="warn"><b>Lưu ý:</b> đây là công cụ học tập, không phải khuyến nghị đầu tư. Số lệnh kiểm tra còn ít nên kết quả có thể thay đổi nhiều khi có thêm dữ liệu.</p>
 </div></section>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const vn=(x,d=1)=>x==null?'–':Number(x).toLocaleString('vi-VN',{maximumFractionDigits:d,minimumFractionDigits:0});
+const vn=(x,d=1)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('vi-VN',{maximumFractionDigits:d,minimumFractionDigits:0});
 const cls=p=>p==null?'mu':p>=60?'up':p<=40?'dn':'mu';
 const TANGV=new Set(['no_supply','stopping_vol','selling_climax','spring','test','effort_up']);
-let K=null,sel=null,sortK='p5',sortDir=-1,nen=null,tab='n5';
+const KN={'MUA':'MUA','BÁN':'BAN','CHỜ MUA':'CHO','NẮM GIỮ':'GIU','ĐỨNG NGOÀI':'NGOAI','THEO DÕI':'THEO'};
+const KN_TT=['MUA','BÁN','CHỜ MUA','NẮM GIỮ','THEO DÕI','ĐỨNG NGOÀI'];
+const XU=x=>x===1?'<span class="up">▲ Tăng</span>':x===-1?'<span class="dn">▼ Giảm</span>':'<span class="wa">↔ Đi ngang</span>';
+const knHtml=k=>`<span class="kn kn-${KN[k]||'THEO'}">${esc(k||'–')}</span>`;
+let K=null,sel=null,sortK='kn',sortDir=1,nen=null,tab='n5';
 const cache={};
 
 function rowHtml(r){
-  const v=(r.vsa5||[]).map(k=>`<span class="chip ${TANGV.has(k)?'up':'dn'}">${esc(K.vsa_ten[k]||k)}</span>`).join('');
-  return `<tr data-m="${esc(r.ma)}" class="${r.ma===sel?'on':''}" tabindex="0"><td><b>${esc(r.ma)}</b>${r.it_du_lieu?'*':''}</td><td>${vn(r.gia,2)}</td>`+
-    ['p1','p5','p20'].map(k=>`<td class="p ${cls(r[k])}">${vn(r[k])}%</td>`).join('')+`<td style="text-align:left;white-space:normal">${v||'<span class="mu">–</span>'}</td></tr>`}
+  return `<tr data-m="${esc(r.ma)}" class="${r.ma===sel?'on':''}" tabindex="0"><td><b>${esc(r.ma)}</b>${r.it_du_lieu?'*':''}${r.dang_giu?' <span class="note" title="Đang giữ trong tài khoản ảo AI">●</span>':''}</td><td>${vn(r.gia,2)}</td><td>${knHtml(r.kn)}</td>`+
+    ['p5','p20'].map(k=>`<td class="p ${cls(r[k])}">${vn(r[k])}%</td>`).join('')+`</tr>`}
 function renderBang(){
-  const q=$('tim').value.trim().toUpperCase();
-  const fn=$('nhom').value,fg=$('nganh').value;
-  const rows=K.ma.filter(r=>r.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)).sort((a,b)=>sortK==='ma'?a.ma.localeCompare(b.ma)*-sortDir:((b[sortK]??-1)-(a[sortK]??-1))*-sortDir);
+  const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
+  const val=r=>sortK==='kn'?KN_TT.indexOf(r.kn)*1000-(r.p5??0):r[sortK]??-1;
+  const rows=K.ma.filter(r=>r.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)&&(!fk||r.kn===fk))
+    .sort((a,b)=>sortK==='ma'?a.ma.localeCompare(b.ma)*sortDir:(sortK==='kn'?(val(a)-val(b))*sortDir:(val(b)-val(a))*sortDir));
   $('dem').textContent=rows.length+' mã.';
-  $('tb').innerHTML=rows.map(rowHtml).join('')||'<tr><td colspan="6" class="mu">Không có mã phù hợp</td></tr>'}
+  $('tb').innerHTML=rows.map(rowHtml).join('')||'<tr><td colspan="5" class="mu">Không có mã phù hợp</td></tr>'}
 
-function the(id,p,ret,saiSo){
-  const e=$('c'+id);e.textContent=p==null?'–':(p>=50?'Tăng ':'Giảm ')+vn(p>=50?p:100-p)+'%';e.className=cls(p);
-  $('m'+id).style.width=(p??50)+'%';$('m'+id).parentNode.style.background='var(--dn)';
-  $('c'+id+'t').textContent=ret==null?'':`Dự kiến ${ret>=0?'+':''}${vn(ret,2)}% (± ${vn(saiSo,1)}%)`}
+function card(id,p,ret,ss){const e=$('c'+id);e.textContent=p==null?'–':(p>=50?'Tăng ':'Giảm ')+vn(p>=50?p:100-p)+'%';e.className=cls(p);
+  $('c'+id+'t').textContent=ret==null?'':`Dự kiến ${ret>=0?'+':''}${vn(ret,1)}% (±${vn(ss,1)})`}
+const pc=(a,b)=>(b>=a?'+':'')+vn((b/a-1)*100,1)+'%';
 
 async function chon(m){
-  sel=m;renderBang();location.hash=m;
+  sel=m;renderBang();try{history.replaceState(null,'','#'+m)}catch(e){}
   const r=K.ma.find(x=>x.ma===m);if(!r)return;
-  $('cMa').textContent=m+' · '+vn(r.gia,2);$('cNgay').textContent=(r.nganh&&r.nganh!=='Khác'?r.nganh+' · ':'')+'Dữ liệu đến '+r.ngay.split('-').reverse().join('/')+' · RSI '+vn(r.rsi);
-  the('1',r.p1,null,null);the('5',r.p5,r.r5,K.sai_so?.n5);the('20',r.p20,r.r20,K.sai_so?.n20);
-  const vs=(r.vsa||[]);
-  $('vsaNay').innerHTML=vs.length?'<b>VSA phiên gần nhất:</b> '+vs.map(k=>{const d=K.vsa.find(x=>x.key===k);return `<span class="chip ${TANGV.has(k)?'up':'dn'}">${esc(K.vsa_ten[k])}</span> <span class="note">${esc(d?.mo_ta)}</span>`}).join('<br>'):'<span class="note">Phiên gần nhất không có tín hiệu VSA đặc biệt.</span>';
+  $('cMa').textContent=m+' · '+vn(r.gia,2);
+  $('cNgay').textContent=(r.nganh&&r.nganh!=='Khác'?r.nganh+' · ':'')+'Dữ liệu đến '+r.ngay.split('-').reverse().join('/')+' · RSI '+vn(r.rsi);
+  $('rKn').className='kn kn-'+(KN[r.kn]||'THEO');$('rKn').textContent=r.kn||'–';
+  $('rGhi').textContent=r.ghi||'';
+  $('rCt').textContent=(r.dang_giu?'Tài khoản ảo AI đang giữ mã này. ':'')+(r.cau_gan?`Vùng cầu gần nhất ${vn(r.cau_gan[0],2)}–${vn(r.cau_gan[1],2)}. `:'')+(r.cung_gan?`Vùng cung gần nhất ${vn(r.cung_gan[0],2)}–${vn(r.cung_gan[1],2)}.`:'');
+  const lv=$('lv');
+  if(r.kn==='MUA'){lv.hidden=false;lv.innerHTML=`<div><span>Giá vào</span><b>${vn(r.vao,2)}</b></div><div><span>Cắt lỗ</span><b class="dn">${vn(r.sl,2)}</b><i class="dn">${pc(r.vao,r.sl)}</i></div><div><span>Mục tiêu 1 (bán 1/2)</span><b class="up">${vn(r.t1,2)}</b><i class="up">${pc(r.vao,r.t1)}</i></div><div><span>Mục tiêu 2</span><b class="up">${vn(r.t2,2)}</b><i class="up">${pc(r.vao,r.t2)}</i></div>`}
+  else if(r.kn==='CHỜ MUA'&&r.vung){lv.hidden=false;lv.innerHTML=`<div style="grid-column:1/-1"><span>Vùng chờ mua (vùng cầu còn mới)</span><b class="up">${vn(r.vung[0],2)} – ${vn(r.vung[1],2)}</b> <i>cách giá hiện tại ${pc(r.gia,r.vung[1])}</i></div>`}
+  else lv.hidden=true;
+  $('sW').innerHTML=XU(r.xu_tuan);$('sD').innerHTML=XU(r.xu_ngay);
+  card('5',r.p5,r.r5,K.sai_so?.n5);card('20',r.p20,r.r20,K.sai_so?.n20);
+  const vs=r.vsa||[];
+  $('vsaNay').innerHTML=vs.length?'<b>VSA phiên gần nhất:</b> '+vs.map(k=>{const d=K.vsa.find(x=>x.key===k);return `<b class="${TANGV.has(k)?'up':'dn'}">${esc(K.vsa_ten[k])}</b> <span class="note">${esc(d?.mo_ta)}</span>`}).join('<br>'):'<span class="note">Phiên gần nhất không có tín hiệu VSA đặc biệt.</span>';
   try{nen=cache[m]||(cache[m]=await (await fetch('nen/'+encodeURIComponent(m)+'.json')).json())}catch(e){nen=null}
-  draw()}
+  if(sel===m)draw()}
 
 const svg=$('svg');
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!nen||!W){svg.innerHTML='';return}
-  const r=K.ma.find(x=>x.ma===sel);const n=W<520?60:110;
-  const s=Math.max(0,nen.c.length-n),D=nen.c.slice(s).map((c,i)=>({t:nen.t[s+i],o:nen.o[s+i],h:nen.h[s+i],l:nen.l[s+i],c,v:nen.v[s+i],vs:nen.vsa[s+i]}));
-  const last=D.at(-1).c,ext=W<520?14:26,e5=K.sai_so?.n5??3,e20=K.sai_so?.n20??7;
-  const f5=r?.r5!=null?[last*(1+(r.r5-e5)/100),last*(1+r.r5/100),last*(1+(r.r5+e5)/100)]:null;
-  const f20=r?.r20!=null?[last*(1+(r.r20-e20)/100),last*(1+r.r20/100),last*(1+(r.r20+e20)/100)]:null;
-  const vals=D.flatMap(d=>[d.h,d.l]).concat(f5||[],f20||[]);let hi=Math.max(...vals),lo=Math.min(...vals);const pad=(hi-lo)*.06;hi+=pad;lo-=pad;
-  const pl=6,pr=W<520?42:58,pt=10,pv=H*.16,pb=24,ph=H-pt-pb-pv,cw=(W-pl-pr)/(D.length+ext);
-  const Y=v=>pt+(hi-v)/(hi-lo)*ph,X=i=>pl+cw*i+cw/2,vmax=Math.max(...D.map(d=>d.v))||1;
+  const r=K.ma.find(x=>x.ma===sel),nb=W<520?55:100,F=20;
+  const s=Math.max(0,nen.c.length-nb),N=nen.c.length-s;
+  const D=nen.c.slice(s).map((c,i)=>({t:nen.t[s+i],o:nen.o[s+i],h:nen.h[s+i],l:nen.l[s+i],c,v:nen.v[s+i],vs:nen.vsa[s+i]}));
+  // 20 nến dự kiến
+  const last=D[N-1].c,atr=D.slice(-14).reduce((a,d)=>a+(d.h-d.l),0)/14,e5=(K.sai_so?.n5??3)/100,e20=(K.sai_so?.n20??7)/100;
+  const r5=(r?.r5??0)/100,r20=(r?.r20??0)/100,fut=[];let prev=last;
+  for(let k=1;k<=F;k++){const rr=k<=5?r5*k/5:r5+(r20-r5)*(k-5)/15,c=last*(1+rr),e=k<=5?e5*Math.sqrt(k/5):e5+(e20-e5)*(k-5)/15;
+    fut.push({o:prev,c,h:Math.max(prev,c)+atr*.25,l:Math.min(prev,c)-atr*.25,bh:last*(1+rr+e),bl:last*(1+rr-e)});prev=c}
+  const zs=(nen.vung||[]);
+  const lv=r?.kn==='MUA'?[[r.sl,'Cắt lỗ','var(--dn)'],[r.t1,'MT1','var(--up)'],[r.t2,'MT2','var(--up)']]:[];
+  const zNear=zs.filter(z=>z.tren>=last*.75&&z.duoi<=last*1.3);
+  const vals=D.flatMap(d=>[d.h,d.l]).concat(fut.flatMap(f=>[f.bh,f.bl]),lv.map(x=>x[0]),zNear.flatMap(z=>[z.duoi,z.tren]));
+  let hi=Math.max(...vals),lo=Math.min(...vals);const pad=(hi-lo)*.04;hi+=pad;lo-=pad;
+  const pl=4,pr=W<520?44:58,pt=8,pv=H*.13,pb=22,ph=H-pt-pb-pv,cw=(W-pl-pr)/(N+F+1);
+  const Y=v=>pt+(hi-v)/(hi-lo)*ph,X=i=>pl+cw*i+cw/2,vmax=Math.max(...D.map(d=>d.v))||1,xEnd=W-pr;
   let o='';
-  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4;o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-pr+5}" y="${Y(v)+4}" font-size="12" fill="var(--mute)">${esc(vn(v,v>=100?0:2))}</text>`}
-  const x0=X(D.length-1);
-  if(f20){const x2=X(D.length-1+Math.min(20,ext));o+=`<path d="M${x0},${Y(last)} L${x2},${Y(f20[2])} L${x2},${Y(f20[0])} Z" fill="#4f7bff" fill-opacity=".12"/><line x1="${x0}" y1="${Y(last)}" x2="${x2}" y2="${Y(f20[1])}" stroke="#4f7bff" stroke-dasharray="5 4" stroke-width="2"/>`}
-  if(f5){const x1=X(D.length-1+Math.min(5,ext/4));o+=`<path d="M${x0},${Y(last)} L${x1},${Y(f5[2])} L${x1},${Y(f5[0])} Z" fill="#4f7bff" fill-opacity=".22"/><circle cx="${x1}" cy="${Y(f5[1])}" r="4" fill="#4f7bff"/>`}
+  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4;o+=`<line x1="${pl}" x2="${xEnd}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${xEnd+5}" y="${Y(v)+4}" font-size="11" fill="var(--mute)">${esc(vn(v,v>=100?0:2))}</text>`}
+  // vùng cung cầu
+  for(const z of zNear){const x0=z.k==='tuan'?pl:Math.max(pl,X(z.tu-s+0)-cw/2),y1=Y(Math.min(hi,z.tren)),y2=Y(Math.max(lo,z.duoi));if(y2<=pt||y1>=pt+ph)continue;
+    const cau=z.loai==='cau',col=cau?'11,138,76':'217,48,37';
+    o+=z.k==='tuan'?`<rect x="${x0}" y="${y1}" width="${xEnd-x0}" height="${Math.max(2,y2-y1)}" fill="rgba(${col},.07)" stroke="rgb(${col})" stroke-dasharray="6 4" stroke-width="1.2"/>`
+      :`<rect x="${x0}" y="${y1}" width="${xEnd-x0}" height="${Math.max(2,y2-y1)}" fill="rgba(${col},${z.moi?.26:.13})"/>`}
+  // nến dự kiến + dải sai số
+  const xf=k=>X(N+k);
+  o+=`<path d="M${X(N-1)},${Y(last)} ${fut.map((f,k)=>`L${xf(k)},${Y(f.bh)}`).join(' ')} ${fut.map((f,k)=>`L${xf(F-1-k)},${Y(fut[F-1-k].bl)}`).join(' ')} Z" fill="#4f7bff" fill-opacity=".12"/>`;
+  o+=`<line x1="${X(N-.5)}" x2="${X(N-.5)}" y1="${pt}" y2="${pt+ph}" stroke="var(--mute)" stroke-dasharray="2 3"/>`;
+  fut.forEach((f,k)=>{const x=xf(k),bw=Math.max(1,cw*.6),y1=Y(Math.max(f.o,f.c)),y2=Y(Math.min(f.o,f.c)),up=f.c>=f.o;
+    o+=`<line x1="${x}" x2="${x}" y1="${Y(f.h)}" y2="${Y(f.l)}" stroke="#4f7bff" stroke-opacity=".7"/><rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${up?'#4f7bff':'none'}" fill-opacity=".55" stroke="#4f7bff"/>`});
+  // nến thật
   D.forEach((d,i)=>{const x=X(i),up=d.c>=d.o,col=up?'var(--up)':'var(--dn)',bw=Math.max(1,cw*.66),y1=Y(Math.max(d.o,d.c)),y2=Y(Math.min(d.o,d.c));
     o+=`<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${col}"/><rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;
     const vh=d.v/vmax*(pv-6);o+=`<rect x="${x-bw/2}" y="${H-pb-vh}" width="${bw}" height="${vh}" fill="${col}" fill-opacity=".35"/>`;
-    if(d.vs&&d.vs.length){const t=d.vs.some(k=>TANGV.has(k)),g=d.vs.some(k=>!TANGV.has(k));
-      if(t)o+=`<text x="${x}" y="${Y(d.l)+14}" font-size="11" text-anchor="middle" fill="var(--up)">▲<title>${esc(d.t+': '+d.vs.map(k=>K.vsa_ten[k]).join(', '))}</title></text>`;
-      if(g)o+=`<text x="${x}" y="${Y(d.h)-4}" font-size="11" text-anchor="middle" fill="var(--dn)">▼<title>${esc(d.t+': '+d.vs.map(k=>K.vsa_ten[k]).join(', '))}</title></text>`}});
+    if(d.vs&&d.vs.length){const t=d.vs.some(k=>TANGV.has(k)),g=d.vs.some(k=>!TANGV.has(k)),tt=esc(d.t+': '+d.vs.map(k=>K.vsa_ten[k]).join(', '));
+      if(t)o+=`<text x="${x}" y="${Y(d.l)+13}" font-size="10" text-anchor="middle" fill="var(--up)">▲<title>${tt}</title></text>`;
+      if(g)o+=`<text x="${x}" y="${Y(d.h)-4}" font-size="10" text-anchor="middle" fill="var(--dn)">▼<title>${tt}</title></text>`}});
+  // mức vào lệnh
+  for(const [v,t,c] of lv){if(v<lo||v>hi)continue;o+=`<line x1="${X(N-1)}" x2="${xEnd}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${xEnd-3}" y="${Y(v)-3}" font-size="11" text-anchor="end" fill="${c}" font-weight="600">${t}</text>`}
   const dd=t=>t.slice(8,10)+'/'+t.slice(5,7)+(W<520?'':'/'+t.slice(2,4));
-  o+=`<text x="${pl}" y="${H-6}" font-size="12" fill="var(--mute)">${esc(dd(D[0].t))}</text><text x="${x0}" y="${H-6}" font-size="12" text-anchor="end" fill="var(--mute)">${esc(dd(D.at(-1).t))}</text>`;
-  if(f5)o+=`<text x="${W-pr-2}" y="${H-6}" font-size="12" text-anchor="end" fill="#4f7bff" font-weight="600">Dự báo</text>`;
+  o+=`<text x="${pl}" y="${H-5}" font-size="11" fill="var(--mute)">${esc(dd(D[0].t))}</text><text x="${X(N-1)}" y="${H-5}" font-size="11" text-anchor="middle" fill="var(--mute)">${esc(dd(D[N-1].t))}</text><text x="${xf(F-1)}" y="${H-5}" font-size="11" text-anchor="end" fill="#4f7bff" font-weight="600">+20 phiên</text>`;
   svg.innerHTML=o}
-const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+const ro=new ResizeObserver(()=>{draw();drawNav()});ro.observe(svg);
+
+const svgNav=$('svgNav');
+function drawNav(){const t=K?.tai_khoan;const W=svgNav.clientWidth,H=svgNav.clientHeight;if(!t||!t.nav.length||!W){svgNav.innerHTML='';return}
+  const v=t.nav.map(x=>x[1]),hi=Math.max(...v,t.von)*1.01,lo=Math.min(...v,t.von)*.99,pl=4,pr=W<520?40:56,pt=8,pb=22;
+  const X=i=>pl+(W-pl-pr)*i/Math.max(1,v.length-1),Y=x=>pt+(hi-x)/(hi-lo)*(H-pt-pb);
+  let o=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t.von)}" y2="${Y(t.von)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${W-pr+4}" y="${Y(t.von)+4}" font-size="11" fill="var(--mute)">Vốn</text>`;
+  o+=`<path d="M${v.map((x,i)=>X(i)+','+Y(x)).join(' L')} L${X(v.length-1)},${H-pb} L${X(0)},${H-pb} Z" fill="#4f7bff" fill-opacity=".12"/><path d="M${v.map((x,i)=>X(i)+','+Y(x)).join(' L')}" fill="none" stroke="#4f7bff" stroke-width="2"/>`;
+  o+=`<text x="${pl}" y="${H-5}" font-size="11" fill="var(--mute)">${esc(t.nav[0][0].split('-').reverse().join('/'))}</text><text x="${W-pr}" y="${H-5}" font-size="11" text-anchor="end" fill="var(--mute)">${esc(t.nav.at(-1)[0].split('-').reverse().join('/'))}</text>`;
+  svgNav.innerHTML=o}
+
+function renderTK(){const t=K.tai_khoan;if(!t)return;
+  const nav=t.nav.at(-1)?.[1]??t.von,l=(nav/t.von-1)*100;
+  $('tkMo').textContent=`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${t.tu.split('-').reverse().join('/')} (giai đoạn AI chưa từng học). Mỗi phiên tự mua theo khuyến nghị MUA (tối đa 10 mã, mỗi mã 1/10 tài sản; thị trường xấu chỉ mua 1/3), bán theo cắt lỗ / mục tiêu. Có phí 0,15%, thuế bán 0,1%, T+2,5, lô 100.`;
+  $('tkNav').textContent=vn(nav,0)+' đ';$('tkLai').innerHTML=`<span class="${l>=0?'up':'dn'}">${l>=0?'+':''}${vn(l,2)}%</span> so với vốn`;
+  $('tkCt').textContent=`Tiền mặt ${vn(t.tien,0)} đ · ${t.so_lenh} lượt bán · đang giữ ${t.dang_giu.length} mã.`;
+  $('tkGiu').innerHTML=t.dang_giu.map(g=>`<tr><td><b>${esc(g.ma)}</b>${g.it?' <span class="note">(1/3)</span>':''}</td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td>${vn(g.cat,2)}</td><td>${vn(g.t1,2)}</td><td>${vn(g.t2,2)}</td></tr>`).join('')||'<tr><td colspan="9" class="mu">Đang không giữ mã nào</td></tr>';
+  $('tkLenh').innerHTML=[...t.lenh].reverse().slice(0,30).map(g=>`<tr><td><b>${esc(g.ma)}</b></td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${esc(g.ban.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia_ban,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td style="text-align:left">${esc(g.ly)}</td></tr>`).join('')||'<tr><td colspan="8" class="mu">Chưa có lệnh bán</td></tr>';
+  drawNav()}
+
+function renderCL(){const c=K.chien_luoc;if(!c)return;
+  $('clMo').textContent=`Backtest từ ${c.tu} đến nay trên mọi mã, đã trừ phí + thuế ${vn(c.phi,2)}% mỗi lệnh, tính T+2,5. Robot thử 3 mức "độ mạnh" của cú chạy khỏi vùng (1,5 / 2 / 3 lần ATR) và 3 mức lọc AI, rồi tự chọn phương án có tổng lãi cao nhất.`;
+  $('clb').innerHTML=c.bang.map(r=>{const on=r.K===c.K&&((r.nguong==null&&c.nguong==null)||Math.round((r.nguong||0)*100)===Math.round(c.nguong||0));
+    const yn=Object.entries(r.theo_nam||{}).map(([y,v])=>`<span class="${v.lai_tb>=0?'up':'dn'}">${y.slice(2)}: ${vn(v.lai_tb,1)}%</span> <span class="note">(${v.n})</span>`).join(' · ');
+    return `<tr class="${on?'chon':''}"><td>${vn(r.K,1)}</td><td>${r.nguong==null?'Không':'≥ '+vn(r.nguong*100,0)+'%'}</td><td>${vn(r.n,0)}</td><td>${r.thang==null?'–':vn(r.thang)+'%'}</td><td class="${r.lai_tb>0?'up':'dn'}">${r.lai_tb==null?'–':vn(r.lai_tb,2)+'%'}</td><td>${r.lai_tb_w==null?'–':vn(r.lai_tb_w,2)+'%'}</td><td>${vn(r.he_so,2)}</td><td style="text-align:left">${yn}</td></tr>`}).join('')}
 
 function renderBT(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   const rows=K.backtest[tab]||[];let hon=0;
   $('btb').innerHTML=rows.map(r=>{const tot=r.dung>r.doan_bua;if(tot)hon++;
     return `<tr><td>${r.nam}</td><td>${vn(r.n,0)}</td><td class="p ${tot?'up':'dn'}">${vn(r.dung)}%</td><td>${vn(r.doan_bua)}%</td><td>${vn(r.n_tin,0)}</td><td>${r.dung_tin==null?'–':vn(r.dung_tin)+'%'}</td><td class="${r.lai_mua>r.lai_tb?'up':'dn'}">${r.lai_mua==null?'–':vn(r.lai_mua,2)+'%'}</td><td>${vn(r.lai_tb,2)}%</td></tr>`}).join('');
-  $('btv').innerHTML=rows.length?`AI hơn đoán bừa <span class="${hon>rows.length/2?'up':'dn'}">${hon}/${rows.length} năm</span> ở tầng này.`:'Chưa đủ dữ liệu để kiểm tra.';
-  $('btn').textContent=`"Lúc tự tin" = khi xác suất ≥ ${K.nguong_tin}% hoặc ≤ ${100-K.nguong_tin}%. "Lãi khi AI báo mua" = lãi trung bình mỗi lần mua khi AI báo tăng ≥ ${K.nguong_tin}%, giữ đúng số phiên của tầng, đã trừ phí ${vn(K.phi,2)}%.`;
-  const T={n5:'5 phiên',n20:'20 phiên'};
-  $('hqb').innerHTML=Object.entries(K.backtest_hq).flatMap(([k,rs])=>rs.map(r=>`<tr><td>${T[k]}</td><td>${r.nam}</td><td class="${r.sai_so<r.sai_so_doan_0?'up':'dn'}">${vn(r.sai_so,2)}%</td><td>${vn(r.sai_so_doan_0,2)}%</td><td>${vn(r.dung_huong)}%</td></tr>`)).join('')}
+  $('btv').innerHTML=rows.length?`AI hơn đoán bừa <span class="${hon>rows.length/2?'up':'dn'}">${hon}/${rows.length} năm</span> ở tầng này.`:'Chưa đủ dữ liệu.';
+  $('btn').textContent=`"Lúc tự tin" = xác suất ≥ ${K.nguong_tin}% hoặc ≤ ${100-K.nguong_tin}%. "Lãi khi AI báo mua" = lãi TB mỗi lần mua khi AI báo tăng ≥ ${K.nguong_tin}%, đã trừ phí ${vn(K.phi,2)}%.`}
 
 function renderVSA(){
-  $('vsN').textContent=`Mốc so sánh: một phiên bất kỳ thì sau 5 phiên giá tăng ${vn(K.nen_tang.n5)}% số lần, sau 20 phiên tăng ${vn(K.nen_tang.n20)}%. Tín hiệu có ích khi lệch xa mốc này theo đúng hướng lý thuyết.`;
-  $('vsb').innerHTML=K.vsa.map(r=>{const t=r.ky_vong==='tang',a=r.n5.ti_le_tang,b=r.n20.ti_le_tang;
-    const ok5=a!=null&&(t?a>K.nen_tang.n5+2:a<K.nen_tang.n5-2),ok20=b!=null&&(t?b>K.nen_tang.n20+2:b<K.nen_tang.n20-2);
-    const TT={tang:['Tăng','up'],giam:['Giảm','dn'],trung_tinh:['Không rõ','mu']}[r.thuc_te]||['Ít mẫu','mu'];
-    return `<tr><td title="${esc(r.mo_ta)}"><b>${esc(r.ten)}</b></td><td class="${t?'up':'dn'}">${t?'Tăng':'Giảm'}</td><td class="${TT[1]}">${TT[0]}${r.thuc_te&&r.thuc_te===r.ky_vong?' ✓':''}</td><td>${vn(r.n5.so_lan,0)}</td><td class="${ok5?'up':''}">${vn(a)}%</td><td>${vn(r.n5.lai_tb,2)}%</td><td class="${ok20?'up':''}">${vn(b)}%</td><td>${vn(r.n20.lai_tb,2)}%</td></tr>`}).join('');
-  $('vsMo').textContent='Cột "Thực tế": sau 5 phiên, giá nghiêng về hướng nào trên dữ liệu thật (lệch mốc so sánh hơn 2 điểm %). Dấu ✓ = đúng như lý thuyết VSA. AI tự học cả những tín hiệu "ngược lý thuyết" nên vẫn dùng được chúng. Rê chuột vào tên tín hiệu để xem định nghĩa.'}
+  $('vsN').textContent=`Mốc so sánh: một phiên bất kỳ thì sau 5 phiên giá tăng ${vn(K.nen_tang.n5)}% số lần, sau 20 phiên tăng ${vn(K.nen_tang.n20)}%.`;
+  $('vsb').innerHTML=K.vsa.map(r=>{const t=r.ky_vong==='tang',TT={tang:['Tăng','up'],giam:['Giảm','dn'],trung_tinh:['Không rõ','mu']}[r.thuc_te]||['Ít mẫu','mu'];
+    return `<tr><td title="${esc(r.mo_ta)}"><b>${esc(r.ten)}</b></td><td class="${t?'up':'dn'}">${t?'Tăng':'Giảm'}</td><td class="${TT[1]}">${TT[0]}${r.thuc_te&&r.thuc_te===r.ky_vong?' ✓':''}</td><td>${vn(r.n5.so_lan,0)}</td><td>${vn(r.n5.ti_le_tang)}%</td><td>${vn(r.n5.lai_tb,2)}%</td><td>${vn(r.n20.ti_le_tang)}%</td><td>${vn(r.n20.lai_tb,2)}%</td></tr>`}).join('')}
+
+function renderDen(){const t=K.thi_truong;if(!t)return;$('den').hidden=false;
+  const c=t.nhan==='TỐT'?'#0b8a4c':t.nhan==='XẤU'?'#d93025':'#a86400';$('denNhan').textContent=t.nhan;$('denNhan').style.color=c;
+  const x=v=>v===1?'tăng':v===-1?'giảm':'đi ngang';
+  $('denCt').textContent=`VNINDEX: ngày ${x(t.xu_ngay)}, tuần ${x(t.xu_tuan)} · ${vn(t.do_rong,0)}% mã trên EMA 50`+(t.nhan==='XẤU'?' → lệnh MUA chỉ 1/3 vị thế':'')}
 
 async function init(){
-  try{K=await (await fetch('ket_qua.json',{cache:'no-cache'})).json()}catch(e){$('mCap').textContent='Chưa có kết quả AI. Hãy chạy quy trình "AI du doan" trên GitHub.';$('tb').innerHTML='<tr><td colspan="6" class="mu">Chưa có dữ liệu</td></tr>';return}
+  try{K=await (await fetch('ket_qua.json',{cache:'no-cache'})).json()}catch(e){$('mCap').textContent='Chưa có kết quả AI. Hãy chạy quy trình "AI du doan nen" trên GitHub.';$('tb').innerHTML='<tr><td colspan="5" class="mu">Chưa có dữ liệu</td></tr>';return}
   $('mCap').textContent='Cập nhật '+K.cap_nhat;
   $('mData').textContent=`${K.ma.length} mã · dữ liệu ${K.du_lieu_tu.slice(0,4)}–${K.du_lieu_den.slice(0,4)} · ${vn(K.so_mau,0)} mẫu học`;
-  $('nhom').innerHTML+= (K.nhom||[]).map(x=>`<option>${esc(x)}</option>`).join('');
+  $('nhom').innerHTML+=(K.nhom||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   $('nganh').innerHTML+=(K.nganh||[]).map(x=>`<option>${esc(x)}</option>`).join('');
-  renderBang();renderBT();renderVSA();
+  const dk={};K.ma.forEach(r=>dk[r.kn]=(dk[r.kn]||0)+1);
+  $('loc').innerHTML+=KN_TT.filter(k=>dk[k]).map(k=>`<option value="${esc(k)}">${esc(k)} (${dk[k]})</option>`).join('');
+  renderDen();renderBang();renderTK();renderCL();renderBT();renderVSA();
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
-  const best=[...K.ma].sort((a,b)=>b.p5-a.p5)[0];
-  chon(K.ma.some(r=>r.ma===h)?h:best.ma)}
+  const first=[...K.ma].sort((a,b)=>(KN_TT.indexOf(a.kn)-KN_TT.indexOf(b.kn))||(b.p5-a.p5))[0];
+  chon(K.ma.some(r=>r.ma===h)?h:first.ma)}
 
-$('tim').oninput=$('nhom').onchange=$('nganh').onchange=renderBang;
-$('xep').onchange=e=>{sortK=e.target.value;sortDir=-1;renderBang()};
-document.querySelector('#bang thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortDir=sortK===k?-sortDir:-1;sortK=k;renderBang()};
+$('tim').oninput=$('nhom').onchange=$('nganh').onchange=$('loc').onchange=renderBang;
+document.querySelector('#bang thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortDir=sortK===k?-sortDir:1;sortK=k;renderBang()};
 $('tb').onclick=e=>{const tr=e.target.closest('tr[data-m]');if(tr)chon(tr.dataset.m)};
 $('tb').onkeydown=e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-m]');if(tr)chon(tr.dataset.m)}};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderBT()}};

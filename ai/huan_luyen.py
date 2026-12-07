@@ -25,12 +25,16 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cung_cau as cc
+
 # ===================== THÔNG SỐ =====================
 TANG = {"n1": 1, "n5": 5, "n20": 20}     # các tầng dự đoán hướng: số phiên phía trước
 SO_NAM_KIEM_TRA = 4                     # kiểm tra cuốn chiếu trên 4 năm gần nhất
 NGUONG_TIN = 0.60                       # "tự tin" khi xác suất >= 60% hoặc <= 40%
 PHI = 0.25                              # % phí + thuế mỗi lượt mua-bán (giả lập lãi/lỗ)
 SO_NEN_BIEU_DO = 160                    # số nến gửi lên web để vẽ biểu đồ
+K_DS = (1.5, 2.0, 3.0)                  # độ 'mạnh' của cú chạy khỏi vùng cung-cầu (lần ATR), backtest tự chọn
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 # ====================================================
 
@@ -247,7 +251,7 @@ def main():
         f, s = dac_trung(df, tt)
         y = nhan(df)
         x = pd.concat([f, y], axis=1)
-        x["ma"] = m; x["ngay"] = df.ngay; x["c"] = df.c
+        x["ma"] = m; x["ngay"] = df.ngay; x["c"] = df.c; x["_i"] = np.arange(len(df))
         x = x.iloc[60:]                       # bỏ 60 phiên đầu (chưa đủ chỉ báo)
         khung.append(x)
         vsa_all[m] = s
@@ -263,23 +267,30 @@ def main():
     D["do_rong_ema50"] = D.groupby("ngay")["ema50"].transform(lambda x: (x > 0).mean())
     D["do_rong_ret5"] = D.groupby("ngay")["ret5"].transform("mean")
     cuoi = {m: r for m, r in D.groupby("ma").tail(1).set_index("ma", drop=False).iterrows()}
-    COT = [c for c in D.columns if c not in ("ma", "ngay", "c", "_ng") and not c.startswith(("n1", "n5", "n20", "ret_n"))]
+    COT = [c for c in D.columns if c not in ("ma", "ngay", "c", "_ng", "_i") and not c.startswith(("n1", "n5", "n20", "ret_n"))]
     print(f"{len(D)} mẫu, {len(COT)} đặc trưng")
 
     nam_cuoi = D.ngay.max().year
     nam_kt = list(range(nam_cuoi - SO_NAM_KIEM_TRA + 1, nam_cuoi + 1))
     bt = {k: [] for k in TANG}
     bt_hq = {k: [] for k in ("n5", "n20")}
+    P5 = {m: np.full(len(ds[m]), np.nan) for m in ma_cp}      # xác suất 5 phiên CUỐN CHIẾU (cho backtest chiến lược)
     for nam in nam_kt:
         bd = pd.Timestamp(nam, 1, 1)
         for k, n in TANG.items():
             # khoảng cách an toàn: nhãn của mẫu học không được chạm sang năm kiểm tra
             hoc = D[(D.ngay < bd - pd.Timedelta(days=int(n * 1.6) + 3)) & D[k].notna()]
             kt = D[(D.ngay >= bd) & (D.ngay < pd.Timestamp(nam + 1, 1, 1)) & D[k].notna()]
+            if k == "n5":   # dự đoán cả những phiên chưa có nhãn (cuối dữ liệu) để tài khoản ảo dùng
+                kt_all = D[(D.ngay >= bd) & (D.ngay < pd.Timestamp(nam + 1, 1, 1))]
             if len(hoc) < 2000 or len(kt) < 50:
                 continue
             mh = mo_hinh_pl().fit(hoc[COT], hoc[k])
             p = mh.predict_proba(kt[COT])[:, 1]
+            if k == "n5" and len(kt_all):
+                pa = mh.predict_proba(kt_all[COT])[:, 1]
+                for (m, i), v in zip(zip(kt_all.ma.values, kt_all._i.values), pa):
+                    P5[m][i] = v
             yk = kt[k].values
             dung = ((p >= 0.5) == (yk == 1))
             tin = (p >= NGUONG_TIN) | (p <= 1 - NGUONG_TIN)
@@ -346,6 +357,42 @@ def main():
         row["it_du_lieu"] = len(ds[m]) < 750          # dưới 3 năm dữ liệu: chỉ để tham khảo
         kq_ma.append(row)
 
+    # ---- Cung – Cầu, thị trường chung, chiến lược, tài khoản ảo ----
+    for m in ma_cp:
+        P5[m][-1] = mh_cuoi["n5"].predict_proba(X.iloc[[ma_cp.index(m)]])[0, 1]
+    do_rong = D.groupby("ngay")["do_rong_ema50"].first()
+    den = cc.den_thi_truong(ds["VNINDEX"], do_rong, 2.0) if "VNINDEX" in ds else None
+    xau_ngay = set(pd.to_datetime(den.ngay[den.diem <= -2])) if den is not None else set()
+    PS = {K: {m: cc.phan_tich_ma(ds[m], K) for m in ma_cp} for K in K_DS}
+    print(f"Phân tích cung-cầu xong ({time.time() - t0:.0f}s)")
+    bang_cl = cc.backtest(PS, P5, xau_ngay, pd.Timestamp(nam_kt[0], 1, 1), K_DS, [None, 0.55, 0.60])
+    hop_le = [r for r in bang_cl if r["n"] >= 30 and (r["lai_tb"] or 0) > 0]
+    chon = max(hop_le, key=lambda r: r["tong_w"]) if hop_le else max(bang_cl, key=lambda r: r["lai_tb"] or -99)
+    K, NG = chon["K"], chon["nguong"]
+    print(f"Chiến lược chọn: K={K}, ngưỡng AI={NG}, {chon['n']} lệnh, lãi TB {chon['lai_tb']}%/lệnh ({time.time() - t0:.0f}s)")
+    tk = cc.tai_khoan(PS[K], P5, xau_ngay, pd.Timestamp(nam_cuoi, 1, 1), NG)
+    giu = {g["ma"] for g in tk["dang_giu"]}
+    xau_nay = bool(den is not None and den.diem.iloc[-1] <= -2)
+    for row in kq_ma:
+        m = row["ma"]; P = PS[K][m]
+        kn = cc.khuyen_nghi(P, len(P["c"]) - 1, P5[m][-1], NG, xau_nay)
+        for x in ("vao", "sl", "t1", "t2"):
+            if x in kn:
+                kn[x] = round(float(kn[x]), 2)
+        for x in ("vung", "cung_gan", "cau_gan"):
+            if x in kn:
+                kn[x] = [round(float(v), 2) for v in kn[x]]
+        if m in giu:
+            kn["dang_giu"] = True
+        row.update(kn)
+    thi_truong = None
+    if den is not None:
+        r = den.iloc[-1]
+        thi_truong = dict(diem=int(r.diem), xu_ngay=int(r.xu_ngay), xu_tuan=int(r.xu_tuan), do_rong=pct(r.do_rong),
+                          nhan="TỐT" if r.diem >= 2 else "XẤU" if r.diem <= -2 else "TRUNG TÍNH",
+                          lich_su=dict(t=den.ngay.dt.strftime("%Y-%m-%d").tail(120).tolist(), d=den.diem.tail(120).astype(int).tolist()))
+    chien_luoc = dict(bang=bang_cl, K=K, nguong=None if NG is None else NG * 100, tu=nam_kt[0], phi=cc.PHI_LENH)
+
     # ---- Ghi file cho web ----
     os.makedirs(os.path.join(WEB, "nen"), exist_ok=True)
     for m in list(ma_cp) + [x for x in ("VNINDEX", "VN30") if x in ds]:
@@ -354,6 +401,9 @@ def main():
         out = dict(t=df.ngay.dt.strftime("%Y-%m-%d").tolist(), o=df.o.round(2).tolist(), h=df.h.round(2).tolist(),
                    l=df.l.round(2).tolist(), c=df.c.round(2).tolist(), v=df.v.astype(int).tolist(),
                    vsa=[[k for k in VSA_TEN if s.loc[j, k] == 1] for j in s.index])
+        if m in ma_cp:
+            P = PS[K][m]
+            out["vung"] = cc.vung_bieu_do(P, len(P["c"]) - 1, SO_NEN_BIEU_DO)
         json.dump(out, open(os.path.join(WEB, "nen", m + ".json"), "w"), separators=(",", ":"))
 
     now = datetime.now(VN)
@@ -361,7 +411,7 @@ def main():
                    du_lieu_den=D.ngay.max().strftime("%Y-%m-%d"), so_mau=int(len(D)), so_dac_trung=len(COT),
                    nam_kiem_tra=nam_kt, nguong_tin=NGUONG_TIN * 100, phi=PHI, nen_tang=nen_tang,
                    backtest=bt, backtest_hq=bt_hq, sai_so=sai_so, vsa_ten={k: v[0] for k, v in VSA_TEN.items()},
-                   vsa=vsa_tk, ma=kq_ma, nhom=sorted(set(r['nhom'] for r in kq_ma)),
+                   vsa=vsa_tk, ma=kq_ma, thi_truong=thi_truong, chien_luoc=chien_luoc, tai_khoan=tk, nhom=sorted(set(r['nhom'] for r in kq_ma)),
                    nganh=sorted(set(r['nganh'] for r in kq_ma)))
     json.dump(ket_qua, open(os.path.join(WEB, "ket_qua.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
@@ -405,6 +455,21 @@ def ghi_md(k):
         tt = {"tang": "Tăng", "giam": "Giảm", "trung_tinh": "Không rõ"}.get(r.get("thuc_te"), "Ít mẫu")
         d.append(f"| {r['ten']} | {'Tăng' if r['ky_vong'] == 'tang' else 'Giảm'} | {tt} | {nghin(r['n5']['so_lan'])} | {so(r['n5']['ti_le_tang'])} | "
                  f"{so(r['n5']['lai_tb'])} | {so(r['n20']['ti_le_tang'])} | {so(r['n20']['lai_tb'])} |")
+    cl = k.get("chien_luoc")
+    if cl:
+        d.append(f"\n## Chiến lược Cung – Cầu + cấu trúc tuần/ngày (backtest từ {cl['tu']}, đã trừ phí {so(cl['phi'])})\n")
+        d.append(f"Đang dùng: **K = {cl['K']} ATR**, lọc AI: **{'không' if cl['nguong'] is None else 'xác suất 5 phiên ≥ ' + so(cl['nguong'])}**. "
+                 "*Lãi TB có giảm tỷ trọng* = khi thị trường XẤU chỉ tính 1/3 vị thế.\n")
+        d.append("| K (ATR) | Lọc AI | Số lệnh | Tỷ lệ thắng | Lãi TB/lệnh | Lãi TB có giảm tỷ trọng | Tổng (có giảm tỷ trọng) | Hệ số LN |")
+        d.append("|---:|---|---:|---:|---:|---:|---:|---:|")
+        for r in cl["bang"]:
+            d.append(f"| {r['K']} | {'Không' if r['nguong'] is None else '≥ ' + so(r['nguong'] * 100)} | {nghin(r['n'])} | {so(r['thang'])} | "
+                     f"**{so(r['lai_tb'])}** | {so(r['lai_tb_w'])} | {so(r['tong_w'])} | {so(r['he_so'], '')} |")
+    tk = k.get("tai_khoan")
+    if tk and tk["nav"]:
+        nav = tk["nav"][-1][1]
+        d.append(f"\n## Tài khoản ảo AI (từ {tk['tu']}, vốn {nghin(int(tk['von']))} đ)\n")
+        d.append(f"Tài sản hiện tại: **{nghin(nav)} đ** ({so((nav / tk['von'] - 1) * 100)}), {tk['so_lenh']} lượt bán, đang giữ {len(tk['dang_giu'])} mã.\n")
     d.append("\n*Đây là công cụ học tập, không phải khuyến nghị đầu tư.*\n")
     open(os.path.join(ROOT, "KET_QUA_AI.md"), "w", encoding="utf-8").write("\n".join(d))
 
