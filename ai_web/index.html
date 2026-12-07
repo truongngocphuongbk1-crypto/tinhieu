@@ -90,7 +90,9 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .bdk .kn{font-size:15px;padding:5px 11px;margin-bottom:8px}
 .bdk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:6px 0 0}.bdk dt{color:var(--mute)}.bdk dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .kn-BD{border:1.5px solid #f08c00;color:#f08c00}
-.figwrap{margin-top:10px}
+.figwrap{margin-top:8px}
+#chartNote{margin:4px 0 6px}
+.ct .fig{min-height:440px}
 .ctool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{min-height:38px;padding:0 12px;border:0;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
@@ -120,6 +122,17 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 
 <section class="panel ct" aria-live="polite">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 id="cMa">—</h2><span class="note" id="cNgay"></span></div>
+<div class="figwrap" id="figwrap">
+<div class="ctool">
+<div class="seg" role="group" aria-label="Khung nến"><button data-tf="W">1 tuần</button><button data-tf="D">1 ngày</button><button data-tf="H">1 giờ</button></div>
+<div class="seg" role="group" aria-label="Khoảng thời gian"><button data-rg="3">3 tháng</button><button data-rg="6">6 tháng</button><button data-rg="12">1 năm</button></div>
+<div class="seg" id="segBD" role="group" aria-label="Lớp Bắt Đáy"><button id="tgBD" type="button">Hiện Bắt Đáy</button></div>
+<button class="fsb" id="fsb" type="button" aria-label="Xem toàn màn hình">⛶ Toàn màn hình</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="fig"><svg id="svg" role="img" aria-label="Biểu đồ nến"></svg></div>
+</div>
+<p class="note" id="chartNote"></p>
 <div id="pCC">
 <div class="rec"><span class="kn kn-THEO" id="rKn">—</span><b id="rGhi" style="font-size:15px">—</b><span class="note" id="rCt"></span></div>
 <div class="lv" id="lv" hidden></div>
@@ -135,17 +148,6 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <div class="bdk"><div id="bdD"></div><div id="bdH"></div></div>
 <p class="note" id="bdTom"></p>
 </div>
-<div class="figwrap" id="figwrap">
-<div class="ctool">
-<div class="seg" role="group" aria-label="Khung nến"><button data-tf="W">1 tuần</button><button data-tf="D">1 ngày</button><button data-tf="H">1 giờ</button></div>
-<div class="seg" role="group" aria-label="Khoảng thời gian"><button data-rg="3">3 tháng</button><button data-rg="6">6 tháng</button><button data-rg="12">1 năm</button></div>
-<div class="seg" id="segBD" role="group" aria-label="Lớp Bắt Đáy"><button id="tgBD" type="button">Hiện Bắt Đáy</button></div>
-<button class="fsb" id="fsb" type="button" aria-label="Xem toàn màn hình">⛶ Toàn màn hình</button>
-</div>
-<div class="legend" id="legend"></div>
-<div class="fig"><svg id="svg" role="img" aria-label="Biểu đồ nến"></svg></div>
-</div>
-<p class="note" id="chartNote"></p>
 </section>
 </div></div></main>
 
