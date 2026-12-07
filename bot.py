@@ -1151,7 +1151,10 @@ def main():
     ind_ngay = {}                             # mã -> (nến ngày, chỉ báo) -> tài khoản ảo
     if LOC["ema_chi_so"] and vni:
         print("Bộ lọc chỉ số đều hôm nay:", "cho phép MUA" if list(vni.values())[-1] else "KHÔNG mở lệnh MUA mới")
+    ai_live = {}                              # nến ngày mới nhất (kể cả đang chạy trong phiên) -> trang AI
     for m, d in co.items():
+        ai_live[m] = [d["t"][-1], round(d["o"][-1], 2), round(d["h"][-1], 2), round(d["l"][-1], 2),
+                      round(d["c"][-1], 2), int(d["v"][-1]), round(d["c"][-2], 2) if len(d["c"]) > 1 else None]
         ok_ngay = loc_mua_ngay(d, vni)
         ind = tinh_chien_luoc(d, {"supertrend": ok_ngay, "bat_day": ok_ngay})
         ds_ind.append((d, ind))
@@ -1258,6 +1261,8 @@ def main():
         print("Tài khoản ảo:", {k: (round(v["lich_su"][-1]["nav"]), len(v["ma"])) for k, v in tk_all.items()})
     ghi_tai_khoan(tk_all, ind_ngay, now, state.get("tk_ngay") == hom_nay)
 
+    json.dump(dict(asof=now.strftime("%H:%M %d/%m/%Y"), ma=ai_live), open(os.path.join(SITE, "ai_live.json"), "w"),
+              separators=(",", ":"))
     json.dump(data, open(os.path.join(SITE, "data.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     trang = os.path.join(ROOT, "index.html")

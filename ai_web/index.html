@@ -11,7 +11,7 @@
    IDEA: datasheet của máy dự báo: đèn thị trường, bảng khuyến nghị, biểu đồ, kết quả kiểm định
    PICTURE: biểu đồ nến của mã đang chọn với vùng cung–cầu, mức vào lệnh và 20 nến dự kiến tương lai
    COLOUR and TYPE: dải cobalt, trắng/đen, vùng xanh nhạt; Space Grotesk + Inter
-   LAYOUT: tiêu đề + đèn thị trường, bảng + chi tiết mã, tài khoản ảo, kiểm tra, VSA */
+   LAYOUT: tiêu đề + đèn thị trường, bảng + chi tiết mã, tài khoản ảo, kiểm tra */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1e,#e8ecfa);--mute:light-dark(#566079,#97a1bd);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--up:light-dark(#0b8a4c,#34c77b);--dn:light-dark(#d93025,#ff6b5e);--wa:light-dark(#a86400,#f2b04c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -45,9 +45,9 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .den span{font-size:14px}
 </style>
 <header class="band strip"><div class="wrap">
-<h1>AI dự đoán nến cổ phiếu — cung cầu, VSA và thị trường chung</h1>
+<h1>AI dự đoán nến cổ phiếu — cung cầu và thị trường chung</h1>
 <p>Máy học trên 10 năm nến ngày, kết hợp vùng cung – cầu khung tuần và khung ngày, rồi đưa ra khuyến nghị kèm giá vào, cắt lỗ và mục tiêu.</p>
-<div class="meta"><span id="mCap">Đang tải dữ liệu…</span><span id="mData"></span><a href="../">← Về bảng tín hiệu</a></div>
+<div class="meta"><span id="mCap">Đang tải dữ liệu…</span><span id="mLive"></span><span id="mData"></span><a href="../">← Về bảng tín hiệu</a></div>
 <div class="den" id="den" hidden><span>Thị trường chung</span><b id="denNhan">—</b><span id="denCt"></span></div>
 </div></header>
 
@@ -91,7 +91,6 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .card i{font-style:normal;font-size:12px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin:6px 0}
 .legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
-#vsaNay{margin-top:10px;font-size:14px}
 .dk{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14px}
 .dk h4{margin:0 0 6px;font-size:14px}
 .dk ol{margin:0;padding:0;list-style:none}.dk li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px;padding:3px 0}
@@ -109,10 +108,9 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <div class="card"><span>AI 5 phiên</span><b id="c5">—</b><i id="c5t"></i></div>
 <div class="card"><span>AI 20 phiên</span><b id="c20">—</b><i id="c20t"></i></div>
 </div>
-<div class="legend"><span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu ngày</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung ngày</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span><span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span><span><b class="up">▲</b>/<b class="dn">▼</b> VSA</span></div>
+<div class="legend"><span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu ngày</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung ngày</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span><span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span><span><i style="border:2px solid var(--wa)"></i>Nến đang chạy trong phiên</span></div>
 <div class="fig"><svg id="svg" role="img" aria-label="Biểu đồ nến, vùng cung cầu và nến dự kiến"></svg></div>
 <p class="note">Nến dự kiến vẽ theo mức % AI dự báo cho 5 và 20 phiên, kèm vùng sai số đo được khi kiểm tra. Kiểm tra cho thấy mức % dự báo chưa chính xác hơn cách đoán "giá đứng yên", nên chỉ xem như một kịch bản để tham khảo.</p>
-<div id="vsaNay"></div>
 </section>
 </div></main>
 
@@ -161,13 +159,6 @@ tr.chon td{background:light-dark(#dfe7ff,#1b2547);font-weight:600}
 <p class="note" id="btn"></p>
 </div></section>
 
-<style>.vs{border-top:1px solid var(--line)}</style>
-<section class="band vs"><div class="wrap">
-<h2>Tín hiệu VSA: sau khi xuất hiện, giá đi đâu?</h2>
-<p class="note" id="vsN" style="font-size:15px"></p>
-<div class="scroll"><table><thead><tr><th>Tín hiệu</th><th>Lý thuyết</th><th>Thực tế</th><th>Số lần</th><th>Tăng sau 5 phiên</th><th>Lãi TB 5 phiên</th><th>Tăng sau 20 phiên</th><th>Lãi TB 20 phiên</th></tr></thead><tbody id="vsb"></tbody></table></div>
-<p class="note">Cột "Thực tế": sau 5 phiên giá nghiêng về hướng nào trên dữ liệu thật (lệch mốc so sánh hơn 2 điểm %). Dấu ✓ = đúng lý thuyết VSA. Rê chuột vào tên tín hiệu để xem định nghĩa.</p>
-</div></section>
 
 <style>
 .how{background:var(--zone);border-top:1px solid var(--line)}
@@ -197,16 +188,33 @@ const KN={'MUA':'MUA','BÁN':'BAN','CHỜ MUA':'CHO','NẮM GIỮ':'GIU','ĐỨN
 const KN_TT=['MUA','BÁN','CHỜ MUA','NẮM GIỮ','THEO DÕI','ĐỨNG NGOÀI'];
 const XU=x=>x===1?'<span class="up">▲ Tăng</span>':x===-1?'<span class="dn">▼ Giảm</span>':'<span class="wa">↔ Đi ngang</span>';
 const knHtml=k=>`<span class="kn kn-${KN[k]||'THEO'}">${esc(k||'–')}</span>`;
-let K=null,sel=null,sortK='kn',sortDir=1,nen=null,tab='n5';
+let K=null,sel=null,sortK='kn',sortDir=1,nen=null,tab='n5',LV=null;
+// ---- Giá thời gian thực: bot tín hiệu ghi ai_live.json mỗi 5 phút trong phiên ----
+const live=r=>{const L=LV?.ma?.[r.ma];return L&&L[0]>=r.ngay?L:null};
+function liveSig(r){
+  const L=live(r),d=r.dk;if(!L||L[0]===r.ngay||!d||r.kn==='MUA'||!(d.tuan&&d.ngay&&d.ai))return null;
+  const [t,o,h,l,c]=L;if(!(c>o))return null;
+  for(const z of d.ung_vien||[]){
+    if(l<=z[1]&&c>z[0]&&c<=z[1]*1.04){const sl=z[0]*(d.sl_he_so||.997),R=c-sl;if(R<=0||R/c>.15)return null;
+      const a=r.cung_gan&&r.cung_gan[0]>c+.5*R?r.cung_gan[0]:null,b=c+2*R;
+      return {vao:c,sl,t1:a?Math.min(a,b):b,t2:a?Math.max(a,b):c+4*R,vung:z}}}
+  return null}
+const knOf=r=>liveSig(r)?'MUA':r.kn;
+const giaOf=r=>{const L=live(r);return L?L[4]:r.gia};
+async function taiLive(){
+  try{const j=await (await fetch('../ai_live.json',{cache:'no-store'})).json();LV=j;
+    $('mLive').textContent=`Giá thời gian thực ${j.asof} (tự làm mới mỗi 5 phút)`;
+    if(K){renderBang();if(sel)chon(sel,true)}}catch(e){}}
 const cache={};
 
 function rowHtml(r){
-  return `<tr data-m="${esc(r.ma)}" class="${r.ma===sel?'on':''}" tabindex="0"><td><b>${esc(r.ma)}</b>${r.it_du_lieu?'*':''}${r.dang_giu?' <span class="note" title="Đang giữ trong tài khoản ảo AI">●</span>':''}</td><td>${vn(r.gia,2)}</td><td>${knHtml(r.kn)}</td>`+
+  const L=live(r),sg=liveSig(r),ch=L&&L[6]?(L[4]/L[6]-1)*100:null;
+  return `<tr data-m="${esc(r.ma)}" class="${r.ma===sel?'on':''}" tabindex="0"><td><b>${esc(r.ma)}</b>${r.it_du_lieu?'*':''}${r.dang_giu?' <span class="note" title="Đang giữ trong tài khoản ảo AI">●</span>':''}</td><td>${vn(giaOf(r),2)}${ch==null?'':`<div class="${ch>=0?'up':'dn'}" style="font-size:12px">${ch>=0?'+':''}${vn(ch,2)}%</div>`}</td><td>${sg?'<span class="kn kn-MUA" title="Tín hiệu đang hình thành trong phiên">MUA ⚡</span>':knHtml(r.kn)}</td>`+
     ['p5','p20'].map(k=>`<td class="p ${cls(r[k])}">${vn(r[k])}%</td>`).join('')+`</tr>`}
 function renderBang(){
   const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
-  const val=r=>sortK==='kn'?KN_TT.indexOf(r.kn)*1000-(r.p5??0):r[sortK]??-1;
-  const rows=K.ma.filter(r=>r.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)&&(!fk||r.kn===fk))
+  const val=r=>sortK==='kn'?KN_TT.indexOf(knOf(r))*1000-(r.p5??0):sortK==='gia'?giaOf(r):r[sortK]??-1;
+  const rows=K.ma.filter(r=>r.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)&&(!fk||knOf(r)===fk))
     .sort((a,b)=>sortK==='ma'?a.ma.localeCompare(b.ma)*sortDir:(sortK==='kn'?(val(a)-val(b))*sortDir:(val(b)-val(a))*sortDir));
   $('dem').textContent=rows.length+' mã.';
   $('tb').innerHTML=rows.map(rowHtml).join('')||'<tr><td colspan="5" class="mu">Không có mã phù hợp</td></tr>'}
@@ -215,14 +223,15 @@ function card(id,p,ret,ss){const e=$('c'+id);e.textContent=p==null?'–':(p>=50?
   $('c'+id+'t').textContent=ret==null?'':`Dự kiến ${ret>=0?'+':''}${vn(ret,1)}% (±${vn(ss,1)})`}
 const pc=(a,b)=>(b>=a?'+':'')+vn((b/a-1)*100,1)+'%';
 
-async function chon(m){
-  sel=m;renderBang();try{history.replaceState(null,'','#'+m)}catch(e){}
-  const r=K.ma.find(x=>x.ma===m);if(!r)return;
-  $('cMa').textContent=m+' · '+vn(r.gia,2);
+async function chon(m,lamMoi){
+  sel=m;if(!lamMoi)renderBang();try{history.replaceState(null,'','#'+m)}catch(e){}
+  const r0=K.ma.find(x=>x.ma===m);if(!r0)return;
+  const sg=liveSig(r0),L=live(r0),r=sg?{...r0,kn:'MUA',...sg,ghi:'Tín hiệu MUA đang hình thành trong phiên (giá thời gian thực)'}:r0;
+  $('cMa').textContent=m+' · '+vn(giaOf(r0),2);
   $('cNgay').textContent=(r.nganh&&r.nganh!=='Khác'?r.nganh+' · ':'')+'Dữ liệu đến '+r.ngay.split('-').reverse().join('/')+' · RSI '+vn(r.rsi);
   $('rKn').className='kn kn-'+(KN[r.kn]||'THEO');$('rKn').textContent=r.kn||'–';
-  $('rGhi').textContent=r.ghi||'';
-  $('rCt').textContent=(r.dang_giu?'Tài khoản ảo AI đang giữ mã này. ':'')+(r.cau_gan?`Vùng cầu gần nhất ${vn(r.cau_gan[0],2)}–${vn(r.cau_gan[1],2)}. `:'')+(r.cung_gan?`Vùng cung gần nhất ${vn(r.cung_gan[0],2)}–${vn(r.cung_gan[1],2)}.`:'');
+  $('rGhi').textContent=(sg?'⚡ ':'')+(r.ghi||'');
+  $('rCt').textContent=(sg?`Chỉ chắc chắn khi hết phiên: nếu lúc đóng cửa giá vẫn ở ${vn(sg.vung[0],2)} – ${vn(sg.vung[1]*1.04,2)} và là nến tăng thì mua ở giá đóng cửa. `:'')+(L&&L[0]>r0.ngay&&!sg?`Đang có giá trong phiên ${L[0].split('-').reverse().join('/')}: khuyến nghị bên dưới tính theo giá đóng cửa phiên trước, robot cập nhật lại sau 15h. `:'')+(r.dang_giu?'Tài khoản ảo AI đang giữ mã này. ':'')+(r.cau_gan?`Vùng cầu gần nhất ${vn(r.cau_gan[0],2)}–${vn(r.cau_gan[1],2)}. `:'')+(r.cung_gan?`Vùng cung gần nhất ${vn(r.cung_gan[0],2)}–${vn(r.cung_gan[1],2)}.`:'');
   const lv=$('lv');
   if(r.kn==='MUA'){lv.hidden=false;lv.innerHTML=`<div><span>Giá vào</span><b>${vn(r.vao,2)}</b></div><div><span>Cắt lỗ</span><b class="dn">${vn(r.sl,2)}</b><i class="dn">${pc(r.vao,r.sl)}</i></div><div><span>Mục tiêu 1 (bán 1/2)</span><b class="up">${vn(r.t1,2)}</b><i class="up">${pc(r.vao,r.t1)}</i></div><div><span>Mục tiêu 2</span><b class="up">${vn(r.t2,2)}</b><i class="up">${pc(r.vao,r.t2)}</i></div>`}
   else if(r.kn==='CHỜ MUA'&&r.vung){lv.hidden=false;lv.innerHTML=`<div style="grid-column:1/-1"><span>Vùng chờ mua (vùng cầu còn mới)</span><b class="up">${vn(r.vung[0],2)} – ${vn(r.vung[1],2)}</b> <i>cách giá hiện tại ${pc(r.gia,r.vung[1])}</i></div>`}
@@ -230,17 +239,22 @@ async function chon(m){
   renderDK(r);
   $('sW').innerHTML=XU(r.xu_tuan);$('sD').innerHTML=XU(r.xu_ngay);
   card('5',r.p5,r.r5,K.sai_so?.n5);card('20',r.p20,r.r20,K.sai_so?.n20);
-  const vs=r.vsa||[];
-  $('vsaNay').innerHTML=vs.length?'<b>VSA phiên gần nhất:</b> '+vs.map(k=>{const d=K.vsa.find(x=>x.key===k);return `<b class="${TANGV.has(k)?'up':'dn'}">${esc(K.vsa_ten[k])}</b> <span class="note">${esc(d?.mo_ta)}</span>`}).join('<br>'):'<span class="note">Phiên gần nhất không có tín hiệu VSA đặc biệt.</span>';
   try{nen=cache[m]||(cache[m]=await (await fetch('nen/'+encodeURIComponent(m)+'.json')).json())}catch(e){nen=null}
-  if(sel===m)draw()}
+  REC=r;if(sel===m)draw()}
+let REC=null;
+function nenLive(){  // gộp nến đang chạy trong phiên vào dữ liệu đồ thị
+  if(!nen)return null;const r=K.ma.find(x=>x.ma===sel),L=r&&live(r);
+  const n={t:[...nen.t],o:[...nen.o],h:[...nen.h],l:[...nen.l],c:[...nen.c],v:[...nen.v],vung:nen.vung,live:-1};
+  if(L&&L[0]>=n.t.at(-1)){if(L[0]===n.t.at(-1)){for(const k of 'tohlcv')n[k].pop()}
+    n.t.push(L[0]);n.o.push(L[1]);n.h.push(L[2]);n.l.push(L[3]);n.c.push(L[4]);n.v.push(L[5]);if(L[0]>r.ngay)n.live=n.c.length-1}
+  return n}
 
 const svg=$('svg');
 function draw(){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!nen||!W){svg.innerHTML='';return}
-  const r=K.ma.find(x=>x.ma===sel),nb=W<520?55:100,F=20;
+  const nen=nenLive(),W=svg.clientWidth,H=svg.clientHeight;if(!nen||!W){svg.innerHTML='';return}
+  const r=REC||K.ma.find(x=>x.ma===sel),nb=W<520?55:100,F=20;
   const s=Math.max(0,nen.c.length-nb),N=nen.c.length-s;
-  const D=nen.c.slice(s).map((c,i)=>({t:nen.t[s+i],o:nen.o[s+i],h:nen.h[s+i],l:nen.l[s+i],c,v:nen.v[s+i],vs:nen.vsa[s+i]}));
+  const D=nen.c.slice(s).map((c,i)=>({t:nen.t[s+i],o:nen.o[s+i],h:nen.h[s+i],l:nen.l[s+i],c,v:nen.v[s+i],live:s+i===nen.live}));
   // 20 nến dự kiến
   const last=D[N-1].c,atr=D.slice(-14).reduce((a,d)=>a+(d.h-d.l),0)/14,e5=(K.sai_so?.n5??3)/100,e20=(K.sai_so?.n20??7)/100;
   const r5=(r?.r5??0)/100,r20=(r?.r20??0)/100,fut=[];let prev=last;
@@ -274,10 +288,8 @@ function draw(){
   // nến thật
   D.forEach((d,i)=>{const x=X(i),up=d.c>=d.o,col=up?'var(--up)':'var(--dn)',bw=Math.max(1,cw*.66),y1=Y(Math.max(d.o,d.c)),y2=Y(Math.min(d.o,d.c));
     o+=`<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${col}"/><rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;
-    const vh=d.v/vmax*(pv-6);o+=`<rect x="${x-bw/2}" y="${H-pb-vh}" width="${bw}" height="${vh}" fill="${col}" fill-opacity=".35"/>`;
-    if(d.vs&&d.vs.length){const t=d.vs.some(k=>TANGV.has(k)),g=d.vs.some(k=>!TANGV.has(k)),tt=esc(d.t+': '+d.vs.map(k=>K.vsa_ten[k]).join(', '));
-      if(t)o+=`<text x="${x}" y="${Y(d.l)+13}" font-size="10" text-anchor="middle" fill="var(--up)">▲<title>${tt}</title></text>`;
-      if(g)o+=`<text x="${x}" y="${Y(d.h)-4}" font-size="10" text-anchor="middle" fill="var(--dn)">▼<title>${tt}</title></text>`}});
+    if(d.live)o+=`<rect x="${x-bw/2-2}" y="${Y(d.h)-2}" width="${bw+4}" height="${Y(d.l)-Y(d.h)+4}" fill="none" stroke="var(--wa)" stroke-width="1.5" rx="2"/>`;
+    const vh=d.v/vmax*(pv-6);o+=`<rect x="${x-bw/2}" y="${H-pb-vh}" width="${bw}" height="${vh}" fill="${col}" fill-opacity=".35"/>`});
   // mức vào lệnh
   for(const [v,t,c] of lv){if(v<lo||v>hi)continue;o+=`<line x1="${X(N-1)}" x2="${xEnd}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${xEnd-3}" y="${Y(v)-3}" font-size="11" text-anchor="end" fill="${c}" font-weight="600">${t}</text>`}
   o+=`<text x="${xf(F-1)}" y="${H-5}" font-size="11" text-anchor="end" fill="#4f7bff" font-weight="600">+20 phiên</text>`;
@@ -299,7 +311,7 @@ function cross(e){
   if(i<c.N){const d=c.D[i],p=c.D[i-1],ch=p?(d.c/p.c-1)*100:0,col=ch>=0?'var(--up)':'var(--dn)';
     nhan=d.t.slice(8,10)+'/'+d.t.slice(5,7)+'/'+d.t.slice(2,4);
     info=`<tspan fill="var(--mute)">${esc(nhan)}  M </tspan><tspan>${esc(fmt(d.o))}</tspan><tspan fill="var(--mute)">  C </tspan><tspan>${esc(fmt(d.h))}</tspan><tspan fill="var(--mute)">  T </tspan><tspan>${esc(fmt(d.l))}</tspan><tspan fill="var(--mute)">  Đ </tspan><tspan fill="${col}">${esc(fmt(d.c))} (${ch>=0?'+':''}${esc(vn(ch,2))}%)</tspan><tspan fill="var(--mute)">  KL </tspan><tspan>${esc(vn(d.v,0))}</tspan>`;
-    if(d.vs&&d.vs.length)info+=`<tspan fill="var(--wa)">  VSA: ${esc(d.vs.map(k=>K.vsa_ten[k]).join(', '))}</tspan>`}
+    if(d.live)info+=`<tspan fill="var(--wa)">  (đang chạy trong phiên)</tspan>`}
   else{const k=i-c.N,f=c.fut[k],l=c.D[c.N-1].c;nhan='+'+(k+1)+' phiên';
     info=`<tspan fill="#4f7bff">Dự kiến ${esc(nhan)}: ${esc(fmt(f.c))} (${f.c>=l?'+':''}${esc(vn((f.c/l-1)*100,2))}%)  vùng ${esc(fmt(f.bl))} – ${esc(fmt(f.bh))}</tspan>`}
   const tw=nhan.length*6.6+12,tx=Math.max(c.pl,Math.min(xs-tw/2,c.xEnd-tw));
@@ -339,7 +351,8 @@ function renderDK(r){
   const OK='<span class="ic up">✓</span>',NO='<span class="ic dn">✗</span>',CHO='<span class="ic wa">…</span>';
   const xu=v=>v===1?'tăng':v===-1?'giảm':'đi ngang',mua=r.kn==='MUA',vz=d.vung?`${vn(d.vung[0],2)} – ${vn(d.vung[1],2)}`:'';
   const li=(ic,t,n)=>`<li>${ic}<div>${t}${n?`<div class="nh">${n}</div>`:''}</div></li>`;
-  let h=`<h4>${mua?'Đã đủ điều kiện MUA':'Cần gì để thành MUA?'}</h4><ol>`;
+  const tp=mua&&String(r.ghi||'').startsWith('Tín hiệu MUA đang');
+  let h=`<h4>${tp?'Đang đủ điều kiện MUA trong phiên (chờ xác nhận lúc đóng cửa)':mua?'Đã đủ điều kiện MUA':'Cần gì để thành MUA?'}</h4><ol>`;
   h+=li(d.tuan?OK:NO,'Khung tuần ủng hộ: tuần tăng, hoặc giá nằm trong vùng cầu tuần',`Hiện tại: tuần ${xu(r.xu_tuan)}${d.tuan&&r.xu_tuan!==1?', nhưng giá đang ở vùng cầu tuần':''}.`);
   h+=li(d.ngay?OK:NO,'Khung ngày không ở thế giảm',`Hiện tại: ngày ${xu(r.xu_ngay)}.`);
   h+=li(mua?OK:!d.vung?NO:d.trong_vung?OK:CHO,'Giá về chạm vùng cầu còn mới',d.vung?(d.trong_vung||mua?`Giá đã chạm vùng ${vz}.`:`Vùng ${vz}, giá cần giảm thêm ${vn(Math.abs(d.cach),1)}% để chạm.`):'Chưa có vùng cầu mới phía dưới. Cần chờ một cú tăng mạnh vượt đỉnh 10 phiên để tạo vùng cầu mới.');
@@ -359,11 +372,6 @@ function renderBT(){
   $('btv').innerHTML=rows.length?`AI hơn đoán bừa <span class="${hon>rows.length/2?'up':'dn'}">${hon}/${rows.length} năm</span> ở tầng này.`:'Chưa đủ dữ liệu.';
   $('btn').textContent=`"Lúc tự tin" = xác suất ≥ ${K.nguong_tin}% hoặc ≤ ${100-K.nguong_tin}%. "Lãi khi AI báo mua" = lãi TB mỗi lần mua khi AI báo tăng ≥ ${K.nguong_tin}%, đã trừ phí ${vn(K.phi,2)}%.`}
 
-function renderVSA(){
-  $('vsN').textContent=`Mốc so sánh: một phiên bất kỳ thì sau 5 phiên giá tăng ${vn(K.nen_tang.n5)}% số lần, sau 20 phiên tăng ${vn(K.nen_tang.n20)}%.`;
-  $('vsb').innerHTML=K.vsa.map(r=>{const t=r.ky_vong==='tang',TT={tang:['Tăng','up'],giam:['Giảm','dn'],trung_tinh:['Không rõ','mu']}[r.thuc_te]||['Ít mẫu','mu'];
-    return `<tr><td title="${esc(r.mo_ta)}"><b>${esc(r.ten)}</b></td><td class="${t?'up':'dn'}">${t?'Tăng':'Giảm'}</td><td class="${TT[1]}">${TT[0]}${r.thuc_te&&r.thuc_te===r.ky_vong?' ✓':''}</td><td>${vn(r.n5.so_lan,0)}</td><td>${vn(r.n5.ti_le_tang)}%</td><td>${vn(r.n5.lai_tb,2)}%</td><td>${vn(r.n20.ti_le_tang)}%</td><td>${vn(r.n20.lai_tb,2)}%</td></tr>`}).join('')}
-
 function renderDen(){const t=K.thi_truong;if(!t)return;$('den').hidden=false;
   const c=t.nhan==='TỐT'?'#0b8a4c':t.nhan==='XẤU'?'#d93025':'#a86400';$('denNhan').textContent=t.nhan;$('denNhan').style.color=c;
   const x=v=>v===1?'tăng':v===-1?'giảm':'đi ngang';
@@ -377,7 +385,8 @@ async function init(){
   $('nganh').innerHTML+=(K.nganh||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   const dk={};K.ma.forEach(r=>dk[r.kn]=(dk[r.kn]||0)+1);
   $('loc').innerHTML+=KN_TT.filter(k=>dk[k]).map(k=>`<option value="${esc(k)}">${esc(k)} (${dk[k]})</option>`).join('');
-  renderDen();renderBang();renderTK();renderCL();renderBT();renderVSA();
+  await taiLive();
+  renderDen();renderBang();renderTK();renderCL();renderBT();
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
   const first=[...K.ma].sort((a,b)=>(KN_TT.indexOf(a.kn)-KN_TT.indexOf(b.kn))||(b.p5-a.p5))[0];
   chon(K.ma.some(r=>r.ma===h)?h:first.ma)}
@@ -388,6 +397,8 @@ $('tb').onclick=e=>{const tr=e.target.closest('tr[data-m]');if(tr)chon(tr.datase
 $('tb').onkeydown=e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-m]');if(tr)chon(tr.dataset.m)}};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderBT()}};
 init();
+setInterval(taiLive,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)taiLive()});
 }
 </script>
 </body>

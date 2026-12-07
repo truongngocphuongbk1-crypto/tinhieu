@@ -1,11 +1,11 @@
 name: AI du doan nen
 
-# Tự chạy mỗi ngày giao dịch lúc khoảng 15h40 (giờ VN), sau khi chốt giá đóng cửa.
+# Tự chạy mỗi ngày giao dịch: bot tín hiệu gọi lúc ~14h50 sau khi chốt giá, lượt dự phòng 17h00.
 # Chạy tay: tab Actions -> "AI du doan nen" -> Run workflow.
 # Các bước: tải thêm nến mới (data/ngay) -> AI học + kiểm tra -> lưu kết quả -> gọi bot đăng lại trang web.
 on:
   schedule:
-    - cron: '40 8 * * 1-5'   # 15h40 giờ VN, thứ 2 - thứ 6
+    - cron: '0 10 * * 1-5'   # 17h00 giờ VN: lượt dự phòng (lượt chính do bot tín hiệu gọi lúc ~14h50)
   workflow_dispatch:
 
 permissions:

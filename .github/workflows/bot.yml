@@ -105,3 +105,24 @@ jobs:
             gh workflow run danh-thuc.yml --ref main --repo "$GITHUB_REPOSITORY"
             echo "Ngoai gio giao dich - da nho quy trinh danh thuc goi bot luc 8h45 ngay giao dich ke tiep"
           fi
+
+      - name: Goi AI du doan sau gio dong cua (1 lan / ngay)
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'EOF' > goi_ai.txt
+          from datetime import datetime, timedelta, timezone
+          now = datetime.now(timezone(timedelta(hours=7)))
+          print("co" if now.weekday() < 5 and now.hour * 60 + now.minute >= 14 * 60 + 50 else "khong")
+          EOF
+          if [ "$(cat goi_ai.txt)" = "co" ]; then
+            MOC=$(date -u +%Y-%m-%dT07:45:00Z)
+            DA_CHAY=$(gh run list --workflow ai.yml --repo "$GITHUB_REPOSITORY" --limit 20 --json createdAt -q "[.[]|select(.createdAt >= \"$MOC\")]|length")
+            if [ "$DA_CHAY" = "0" ]; then
+              gh workflow run ai.yml --ref main --repo "$GITHUB_REPOSITORY" && echo "Da goi AI du doan"
+            else
+              echo "AI du doan hom nay da chay"
+            fi
+          fi

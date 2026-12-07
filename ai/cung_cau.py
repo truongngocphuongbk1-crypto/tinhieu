@@ -222,6 +222,17 @@ def khuyen_nghi(P, t, p5, nguong, xau):
                     cach=round((z["tren"] / c[t] - 1) * 100, 1) if z else None,
                     ai=bool(nguong is None or (p5 is not None and not np.isnan(p5) and p5 >= nguong)),
                     nguong=None if nguong is None else round(nguong * 100), xau=bool(xau))
+    # Vùng cầu có thể kích hoạt MUA ở phiên kế tiếp (chưa chạm, hoặc mới chạm lần đầu trong 3 phiên gần nhất)
+    # -> trang web dùng để kiểm tra tín hiệu MUA NGAY TRONG PHIÊN với giá thời gian thực
+    uv = []
+    for z in hl:
+        if z["loai"] != "cau":
+            continue
+        cham = [k for k in z["cham"] if k > z["tao"]]
+        if not cham or cham[0] >= t - CHO_XAC_NHAN + 1:
+            uv.append([round(z["duoi"], 2), round(z["tren"], 2)])
+    kq["dk"]["ung_vien"] = sorted(uv, key=lambda v: -v[1])[:4]
+    kq["dk"]["sl_he_so"] = 0.997
     if cung_tren:
         kq["cung_gan"] = [cung_tren[0]["duoi"], cung_tren[0]["tren"]]
     if cau_duoi:

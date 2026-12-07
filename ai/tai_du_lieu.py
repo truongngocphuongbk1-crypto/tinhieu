@@ -128,6 +128,43 @@ def cap_nhat(ma):
     return ma, "LỖI", 0, "; ".join(dict.fromkeys(loi)), ""
 
 
+def bo_sung_hom_nay(ds):
+    """DNSE thường chỉ có nến ngày của hôm nay sau khi hết phiên một lúc.
+    Nếu chưa có, lấy nến hôm nay từ ai_live.json do bot tín hiệu ghi mỗi 5 phút (đã chốt sau 14h45).
+    Lần chạy sau robot tải lại 15 ngày gần nhất từ DNSE nên nến này sẽ được thay bằng số liệu chính thức."""
+    now = datetime.now(VN)
+    hom_nay = now.strftime("%Y-%m-%d")
+    if now.weekday() >= 5 or now.hour * 60 + now.minute < 14 * 60 + 50:
+        return
+    repo = os.environ.get("GITHUB_REPOSITORY", "truongngocphuongbk1-crypto/tinhieu")
+    chu, ten = repo.split("/")
+    try:
+        j = http_json(f"https://{chu}.github.io/{ten}/ai_live.json?t={int(time.time())}")
+    except Exception as e:
+        print("Không đọc được ai_live.json:", e, flush=True)
+        return
+    asof = j.get("asof", "")                       # "HH:MM dd/mm/YYYY"
+    try:
+        t_asof = datetime.strptime(asof, "%H:%M %d/%m/%Y")
+    except ValueError:
+        return
+    if t_asof.strftime("%Y-%m-%d") != hom_nay or t_asof.hour * 60 + t_asof.minute < 14 * 60 + 46:
+        print(f"ai_live.json chưa chốt phiên hôm nay ({asof}) -> bỏ qua", flush=True)
+        return
+    them = 0
+    for ma in ds:
+        L = (j.get("ma") or {}).get(ma)
+        if not L or L[0] != hom_nay:
+            continue
+        cu = doc_file(ma)
+        if not cu or hom_nay in cu:
+            continue
+        cu[hom_nay] = [L[1], L[2], L[3], L[4], L[5]]
+        ghi_file(ma, cu)
+        them += 1
+    print(f"Bổ sung nến hôm nay từ bot tín hiệu ({asof}) cho {them} mã", flush=True)
+
+
 def main():
     os.makedirs(THU_MUC, exist_ok=True)
     ds = doc_danh_sach()
@@ -155,6 +192,7 @@ def main():
                     print(f"  [{i}/{len(ds)}] ✗ {ma}: {a}", flush=True)
             else:
                 print(f"  [{i}/{len(ds)}] ✓ {ma}: {n} phiên ({a} → {b}) từ {nguon}", flush=True)
+    bo_sung_hom_nay(ds)
     print(f"Xong. Đã đủ sẵn {dem['ĐỦ']} mã, lỗi {dem['LỖI']} mã, hẹn lần sau {dem['HẸN']} mã.", flush=True)
     if dem["LỖI"] == len(ds):
         sys.exit(1)
