@@ -12,7 +12,7 @@
    PICTURE: biểu đồ nến của mã đang chọn với vùng cung–cầu, mức vào lệnh và 20 nến dự kiến tương lai
    COLOUR and TYPE: dải cobalt, trắng/đen, vùng xanh nhạt; Space Grotesk + Inter
    LAYOUT: tiêu đề + đèn thị trường, bảng + chi tiết mã, tài khoản ảo, kiểm tra */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1e,#e8ecfa);--mute:light-dark(#566079,#97a1bd);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--up:light-dark(#0b8a4c,#34c77b);--dn:light-dark(#d93025,#ff6b5e);--wa:light-dark(#a86400,#f2b04c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1e,#e8ecfa);--mute:light-dark(#566079,#97a1bd);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf3,#26304f);--co:#3a5fc8;--up:light-dark(#0b8a4c,#34c77b);--dn:light-dark(#d93025,#ff6b5e);--wa:light-dark(#a86400,#f2b04c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -35,13 +35,13 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <body>
 
 <style>
-.strip{background:var(--co);color:#fff}
+.strip{background:light-dark(#1f2a40,#151c2c);color:#e8ecf6;border-bottom:3px solid #e9a33a}
 .strip h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;text-wrap:balance}
-.strip p{margin:8px 0 0;max-width:70ch;opacity:.92}
-.strip a{color:#fff}
-.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;opacity:.9}
-.den{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:16px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.12)}
-.den b{font:700 22px/1 "Space Grotesk",sans-serif;padding:6px 12px;border-radius:8px;background:#fff}
+.strip p{margin:8px 0 0;max-width:70ch;color:#b9c2d8}
+.strip a{color:#f2b04c}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:#aab4cc}
+.den{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:16px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.den b{font:700 22px/1 "Space Grotesk",sans-serif;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.92)}
 .den span{font-size:14px}
 </style>
 <header class="band strip"><div class="wrap">
