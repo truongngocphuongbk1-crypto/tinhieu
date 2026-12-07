@@ -1264,6 +1264,8 @@ def main():
     if not os.path.exists(trang):
         trang = os.path.join(ROOT, "web", "index.html")
     shutil.copy(trang, os.path.join(SITE, "index.html"))
+    if os.path.isdir(os.path.join(ROOT, "ai_web")):   # trang AI dự đoán nến -> .../tinhieu/ai/
+        shutil.copytree(os.path.join(ROOT, "ai_web"), os.path.join(SITE, "ai"), dirs_exist_ok=True)
 
     # ----- Gửi Telegram -----
     if tin_moi and not test:

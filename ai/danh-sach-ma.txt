@@ -1,0 +1,13 @@
+# Danh sách mã cho AI dự đoán nến.
+# Mỗi dòng có thể ghi nhiều mã, cách nhau bằng dấu cách. Dòng bắt đầu bằng # là ghi chú, robot bỏ qua.
+# Muốn thêm mã: chỉ cần gõ thêm tên mã vào đây rồi bấm "Commit changes" — lần chạy sau robot tự tải 10 năm cho mã mới.
+
+# Chỉ số thị trường (luôn giữ 2 dòng này, AI dùng để biết thị trường chung)
+VNINDEX VN30
+
+# Nhóm VN30 (rổ VN30 được đổi 6 tháng/lần: tháng 1 và tháng 7 — nhớ cập nhật lại khi rổ thay đổi)
+ACB BCM BID BVH CTG FPT GAS GVR HDB HPG
+LPB MBB MSN MWG PLX SAB SHB SSB SSI STB
+TCB TPB VCB VHM VIB VIC VJC VNM VPB VRE
+
+# Giai đoạn 2: thêm 170 mã còn lại ở dưới đây
