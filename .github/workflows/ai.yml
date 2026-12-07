@@ -40,11 +40,15 @@ jobs:
       - name: AI hoc va du doan
         run: python -u ai/huan_luyen.py
 
+      - name: Backtest chien luoc Bat Day
+        continue-on-error: true
+        run: python -u ai/backtest_bat_day.py
+
       - name: Luu du lieu va ket qua
         run: |
           git config user.name "ai-bot"
           git config user.email "ai-bot@users.noreply.github.com"
-          git add data/ngay ai_web KET_QUA_AI.md
+          git add data/ngay ai_web KET_QUA_AI.md KET_QUA_BAT_DAY.md
           if ! git diff --cached --quiet; then
             git commit -m "AI: cap nhat du lieu va du doan"
             for i in 1 2 3; do

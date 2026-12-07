@@ -231,6 +231,33 @@ def doc_nganh():
         return {}
 
 
+def bat_day_bieu_do(df, so_nen):
+    """Kênh + tín hiệu chiến lược Bắt Đáy của bot (đúng hàm bat_day() trong bot.py) để vẽ lên biểu đồ."""
+    try:
+        sys.path.insert(0, ROOT)
+        sys.dont_write_bytecode = True
+        import bot
+    except Exception as e:
+        print("Không nạp được bot.py:", e)
+        return None
+    d = dict(t=df.ngay.dt.strftime("%Y-%m-%d").tolist(), o=df.o.astype(float).tolist(), h=df.h.astype(float).tolist(),
+             l=df.l.astype(float).tolist(), c=df.c.astype(float).tolist(), v=df.v.astype(float).tolist())
+    r = bot.bat_day(d, bot.loc_mua_ngay(d, {}), bot.atr_ngay(d))
+    n = len(d["c"]); k0 = max(0, n - so_nen)
+    cat = lambda a: [None if x is None else round(x, 2) for x in a[k0:]]
+    rel = lambda a: [i - k0 for i in a if i >= k0]
+    tt = ("MUA" if n - 1 in r["b"] else "BÁN" if n - 1 in r["s"] else "ĐANG GIỮ" if r["giu"]
+          else "CHỜ MUA" if r["cho_mua"] else "CHỜ BÁN" if r["cho_ban"] else "")
+    out = dict(g=cat(r["giua"]), u=cat(r["tren"]), dl=cat(r["duoi"]), ct=rel(r["cam_tren"]), cd=rel(r["cam_duoi"]),
+               b=rel(r["b"]), s=rel(r["s"]), ly={str(i - k0): v for i, v in r["ly"].items() if i >= k0}, tt=tt)
+    if r["giu"]:
+        out.update(vao=round(r["vao"], 2), sl=round(r["sl"], 2), t1=round(r["t1"], 2), t2=round(r["t2"], 2),
+                   i_vao=r["i_vao"] - k0, tp1=bool(r["tp1"]))
+    if r["cho_mua"] and not r["giu"]:
+        out["kich_hoat"] = round(d["h"][-1], 2)      # cần nến tăng đóng cửa vượt đỉnh phiên gần nhất
+    return out
+
+
 def pct(x, so=1):
     return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x) * 100, so)
 
@@ -404,6 +431,12 @@ def main():
         if m in ma_cp:
             P = PS[K][m]
             out["vung"] = cc.vung_bieu_do(P, len(P["c"]) - 1, SO_NEN_BIEU_DO)
+            bd = bat_day_bieu_do(ds[m], SO_NEN_BIEU_DO)
+            if bd:
+                out["bd"] = bd
+                hang = next((r for r in kq_ma if r["ma"] == m), None)
+                if hang is not None:
+                    hang["bd"] = bd["tt"]
         json.dump(out, open(os.path.join(WEB, "nen", m + ".json"), "w"), separators=(",", ":"))
 
     now = datetime.now(VN)
