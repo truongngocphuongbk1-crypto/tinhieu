@@ -19,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - name: Lay code
         uses: actions/checkout@v4
@@ -33,7 +33,7 @@ jobs:
         run: pip install --quiet numpy pandas scikit-learn
 
       - name: Tai them du lieu nen ngay
-        timeout-minutes: 15
+        timeout-minutes: 35
         continue-on-error: true   # tải chưa xong vẫn cho AI chạy với dữ liệu đã có
         run: python -u ai/tai_du_lieu.py
 

@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 SO_NAM = 10                 # số năm lịch sử tải lần đầu
 TAI_LAI_NGAY = 15           # mỗi lần cập nhật, tải lại 15 ngày gần nhất để sửa phiên chưa chốt
-NGAN_SACH_GIAY = 12 * 60    # mỗi lần chạy chỉ tải tối đa 12 phút; mã chưa kịp tải sẽ được tải ở lần chạy sau
+NGAN_SACH_GIAY = 30 * 60    # mỗi lần chạy chỉ tải tối đa 30 phút; mã chưa kịp tải sẽ được tải ở lần chạy sau
 SO_LUONG = 1                # số mã tải cùng lúc (ít thôi để nguồn dữ liệu không chặn)
 NGHI = 3.0                  # nghỉ 3 giây sau mỗi lần gọi (DNSE chặn nếu gọi dồn dập)
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
