@@ -368,6 +368,7 @@
 "2026-12-07 13:00|CSV|bat_day_1h|s",
 "2026-12-07 13:00|DXP|bat_day_1h|s",
 "2026-12-07 13:00|DXP|supertrend_1h|b",
+"2026-12-07 13:00|GIL|bat_day_1h|s",
 "2026-12-07 13:00|GMD|supertrend_1h|b",
 "2026-12-07 13:00|LPS|bat_day_1h|s",
 "2026-12-07 13:00|SZC|bat_day_1h|s",
@@ -379,6 +380,7 @@
 "2026-12-07|MSB|supertrend|s",
 "2026-12-07|NVB|supertrend|b",
 "2026-12-07|PAC|bat_day|b",
+"2026-12-07|PC1|supertrend|b",
 "2026-12-07|TVS|bat_day|b",
 "2026-12-07|VTP|supertrend|b",
 "2026-12-07|VVS|bat_day|b"
