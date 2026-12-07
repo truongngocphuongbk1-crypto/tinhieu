@@ -10,12 +10,14 @@ ROBOT TẢI DỮ LIỆU NẾN NGÀY cho AI.
 
 Chạy trên máy:   python ai/tai_du_lieu.py
 """
-import csv, json, os, sys, time, urllib.request
-from concurrent.futures import ThreadPoolExecutor
+import csv, json, os, socket, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
 SO_NAM = 10                 # số năm lịch sử tải lần đầu
 TAI_LAI_NGAY = 15           # mỗi lần cập nhật, tải lại 15 ngày gần nhất để sửa phiên chưa chốt
+NGAN_SACH_GIAY = 12 * 60    # mỗi lần chạy chỉ tải tối đa 12 phút; mã chưa kịp tải sẽ được tải ở lần chạy sau
+SO_LUONG = 4                # số mã tải cùng lúc (ít thôi để nguồn dữ liệu không chặn)
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 
 VN = timezone(timedelta(hours=7))
@@ -35,7 +37,7 @@ def doc_danh_sach():
 
 def http_json(url):
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=15) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -90,7 +92,13 @@ def ghi_file(ma, hang):
             w.writerow([ngay, round(o, 4), round(h, 4), round(l, 4), round(c, 4), int(v)])
 
 
+HAN_CHOT = time.time() + NGAN_SACH_GIAY
+
+
 def cap_nhat(ma):
+    if time.time() > HAN_CHOT:
+        return ma, "HẸN", 0, "hết thời gian lượt này, tải ở lần sau", ""
+    bat_dau = time.time()
     cu = doc_file(ma)
     den = int(time.time()) + 86400
     if cu:
@@ -112,7 +120,7 @@ def cap_nhat(ma):
                     cu = {}
                 cu.update(moi)
                 ghi_file(ma, cu)
-                return ma, ten, len(cu), min(cu), max(cu)
+                return ma, ten, len(cu), min(cu), f"{max(cu)}, {time.time() - bat_dau:.0f}s"
             except Exception as e:
                 loi.append(f"{ten}: {e}")
                 time.sleep(1)
@@ -124,18 +132,22 @@ def main():
     ds = doc_danh_sach()
     if "--test" in sys.argv:
         ds = ds[:4]
-    print(f"Tải dữ liệu cho {len(ds)} mã...")
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        kq = list(ex.map(cap_nhat, ds))
-    loi = 0
-    for ma, nguon, n, a, b in kq:
-        if nguon == "LỖI":
-            loi += 1
-            print(f"  ✗ {ma}: {a}")
-        else:
-            print(f"  ✓ {ma}: {n} phiên ({a} → {b}) từ {nguon}")
-    print(f"Xong. Lỗi {loi}/{len(ds)} mã.")
-    if loi == len(ds):
+    socket.setdefaulttimeout(20)
+    # Mã đã có dữ liệu (chỉ cần tải vài phiên mới) chạy trước, mã mới (tải 10 năm) chạy sau
+    ds.sort(key=lambda m: not os.path.exists(os.path.join(THU_MUC, m + ".csv")))
+    print(f"Tải dữ liệu cho {len(ds)} mã...", flush=True)
+    dem = {"LỖI": 0, "HẸN": 0}
+    with ThreadPoolExecutor(max_workers=SO_LUONG) as ex:
+        for i, f in enumerate(as_completed([ex.submit(cap_nhat, m) for m in ds]), 1):
+            ma, nguon, n, a, b = f.result()
+            if nguon in dem:
+                dem[nguon] += 1
+                if nguon == "LỖI":
+                    print(f"  [{i}/{len(ds)}] ✗ {ma}: {a}", flush=True)
+            else:
+                print(f"  [{i}/{len(ds)}] ✓ {ma}: {n} phiên ({a} → {b}) từ {nguon}", flush=True)
+    print(f"Xong. Lỗi {dem['LỖI']} mã, hẹn lần sau {dem['HẸN']} mã.", flush=True)
+    if dem["LỖI"] == len(ds):
         sys.exit(1)
 
 
