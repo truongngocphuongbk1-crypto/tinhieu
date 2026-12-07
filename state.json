@@ -347,7 +347,8 @@
 "2026-12-04|MWG|bat_day|b",
 "2026-12-04|TCH|supertrend|s",
 "2026-12-04|VGI|supertrend|b",
-"2026-12-04|VTP|supertrend|b"
+"2026-12-04|VTP|supertrend|b",
+"2026-12-07 09:00|CEO|bat_day_1h|s"
 ],
 "tai_khoan": {
 "supertrend": {
