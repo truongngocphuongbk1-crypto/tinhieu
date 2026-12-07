@@ -234,7 +234,7 @@ const XU=x=>x===1?'<span class="up">▲ Tăng</span>':x===-1?'<span class="dn">�
 const knHtml=k=>`<span class="kn kn-${KN[k]||'THEO'}">${esc(k||'–')}</span>`;
 let K=null,sel=null,sortK='kn',sortDir=1,tab='n5',LV=null,DJ=null,BDK=null,REC=null,CH=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let STRAT=ls('ai_strat')||'cc',TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6),BDCC=ls('ai_bdcc')!=='0';
+let STRAT=ls('ai_strat')||'cc',TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6),BDCC=ls('ai_bdcc')!=='0',CCBD=ls('ai_ccbd')!=='0';
 const cacheN={},cacheH1={},cacheHD={};
 const OR='#f08c00';
 // ---- Giá thời gian thực: bot tín hiệu ghi ai_live.json + data.json mỗi 5 phút trong phiên ----
@@ -370,27 +370,27 @@ function serie(){
 const svg=$('svg');
 function lgd(){
   $('legend').innerHTML=STRAT==='cc'?'<span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span>'+(TF==='D'?'<span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span>':'')+'<span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>'+(BDCC?`<span><i style="border-top:1.5px dashed ${OR};height:0"></i>Dải ATX</span><span><b style="color:${OR}">●</b> Chờ mua / chờ bán</span><span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán (Bắt Đáy)</span>`:'')
-    :`<span><i style="border-top:1.5px dashed ${OR};height:0"></i>Dải ATX (EMA50 ± 2,5 ATR50)</span><span><b style="color:${OR}">●</b> Chờ mua (dưới) / chờ bán (trên)</span><span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán</span><span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>`;
+    :`<span><i style="border-top:1.5px dashed ${OR};height:0"></i>Dải ATX (EMA50 ± 2,5 ATR50)</span><span><b style="color:${OR}">●</b> Chờ mua (dưới) / chờ bán (trên)</span><span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán</span><span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>`+(CCBD?'<span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span>'+(TF==='D'?'<span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span>':''):'');
   document.querySelectorAll('[data-tf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===TF));
-  $('segBD').hidden=STRAT!=='cc';$('tgBD').setAttribute('aria-pressed',BDCC);
+  $('tgBD').textContent=STRAT==='cc'?'Hiện Bắt Đáy':'Hiện Cung – Cầu';$('tgBD').setAttribute('aria-pressed',STRAT==='cc'?BDCC:CCBD);
   document.querySelectorAll('[data-rg]').forEach(b=>{b.setAttribute('aria-pressed',TF!=='H'&&+b.dataset.rg===RG);b.disabled=TF==='H'});
   $('chartNote').textContent=TF==='H'?'Khung 1 giờ: hiện toàn bộ dữ liệu bot lưu (khoảng 1–1,5 tháng gần nhất), cập nhật mỗi 5 phút trong phiên.'
-    :STRAT==='cc'&&TF==='D'?'Nến dự kiến vẽ theo mức % AI dự báo cho 5 và 20 phiên, kèm vùng sai số khi kiểm tra. Mức % dự báo chưa chính xác hơn cách đoán "giá đứng yên", chỉ xem như kịch bản tham khảo.'
+    :(STRAT==='cc'||CCBD)&&TF==='D'?'Nến dự kiến vẽ theo mức % AI dự báo cho 5 và 20 phiên, kèm vùng sai số khi kiểm tra. Mức % dự báo chưa chính xác hơn cách đoán "giá đứng yên", chỉ xem như kịch bản tham khảo.'
     :TF==='W'&&STRAT==='bd'?'Bắt Đáy khung tuần: cùng công thức của bot áp lên nến tuần, chỉ để tham khảo (bot giao dịch theo khung ngày và 1 giờ).':''}
 function draw(){
   lgd();
   const S=serie(),W=svg.clientWidth,H=svg.clientHeight;
   if(!S||!W){svg.innerHTML=`<text x="12" y="30" fill="var(--mute)" font-size="14">${TF==='H'?'Chưa có dữ liệu khung 1 giờ cho mã này.':'Đang tải…'}</text>`;CH=null;return}
-  const r=REC||K.ma.find(x=>x.ma===sel),bdS=STRAT==='bd',ccS=STRAT==='cc';
+  const r=REC||K.ma.find(x=>x.ma===sel),bdS=STRAT==='bd',ccS=STRAT==='cc',ccL=ccS||(bdS&&CCBD);
   const soNen=TF==='H'?S.c.length:TF==='W'?{3:13,6:26,12:52}[RG]:{3:63,6:126,12:250}[RG];
-  const s=Math.max(0,S.c.length-soNen),N=S.c.length-s,F=ccS&&TF==='D'?20:0;
+  const s=Math.max(0,S.c.length-soNen),N=S.c.length-s,F=ccL&&TF==='D'?20:0;
   const D=S.c.slice(s).map((c,i)=>({t:S.t[s+i],o:S.o[s+i],h:S.h[s+i],l:S.l[s+i],c,v:S.v[s+i],live:s+i===S.live}));
   const last=D[N-1].c,fut=[];
   if(F){const atr=D.slice(-14).reduce((a,d)=>a+(d.h-d.l),0)/14,e5=(K.sai_so?.n5??3)/100,e20=(K.sai_so?.n20??7)/100,r5=(r?.r5??0)/100,r20=(r?.r20??0)/100;let prev=last;
     for(let k=1;k<=F;k++){const rr=k<=5?r5*k/5:r5+(r20-r5)*(k-5)/15,c=last*(1+rr),e=k<=5?e5*Math.sqrt(k/5):e5+(e20-e5)*(k-5)/15;
       fut.push({o:prev,c,h:Math.max(prev,c)+atr*.25,l:Math.min(prev,c)-atr*.25,bh:last*(1+rr+e),bl:last*(1+rr-e)});prev=c}}
-  const lvAI=ccS&&TF!=='W'&&r?.kn==='MUA'?[[r.sl,'Cắt lỗ','var(--dn)'],[r.t1,'MT1','var(--up)'],[r.t2,'MT2','var(--up)']]:[];
-  const zNear=ccS?(S.zones||[]).filter(z=>z.tren>=last*.75&&z.duoi<=last*1.3):[];
+  const pf=bdS?'CC ':'',lvAI=ccL&&TF!=='W'&&r?.kn==='MUA'?[[r.sl,pf+'Cắt lỗ','var(--dn)'],[r.t1,pf+'MT1','var(--up)'],[r.t2,pf+'MT2','var(--up)']]:[];
+  const zNear=ccL?(S.zones||[]).filter(z=>z.tren>=last*.75&&z.duoi<=last*1.3):[];
   const bd=bdS||(ccS&&BDCC)?S.bd:null,tt=bdS?S.bdtt:null;
   const bdLv=tt&&tt.eq?[[tt.eq,'Giá mua','var(--mute)'],[tt.sl,'Cắt lỗ','var(--dn)'],[tt.t1,'T1','var(--up)'],[tt.t2,'T2','var(--up)']].filter(x=>x[0]!=null):[];
   // Thang giá theo NẾN (+ nến dự kiến). Dải ATX, vùng, mức lệnh nằm ngoài khung thì bị cắt, không làm nến nhỏ lại
@@ -467,7 +467,7 @@ function datStrat(v){STRAT=v;ls('ai_strat',v);document.querySelectorAll('#stab b
 $('stab').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)datStrat(b.dataset.s)};
 document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TF=b.dataset.tf;ls('ai_tf',TF);if(sel)chon(sel,true)});
 document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{RG=+b.dataset.rg;ls('ai_rg',String(RG));draw()});
-$('tgBD').onclick=()=>{BDCC=!BDCC;ls('ai_bdcc',BDCC?'1':'0');draw()};
+$('tgBD').onclick=()=>{if(STRAT==='cc'){BDCC=!BDCC;ls('ai_bdcc',BDCC?'1':'0')}else{CCBD=!CCBD;ls('ai_ccbd',CCBD?'1':'0')}draw()};
 const fw=$('figwrap');
 $('fsb').onclick=async()=>{
   if(document.fullscreenElement){document.exitFullscreen();return}
