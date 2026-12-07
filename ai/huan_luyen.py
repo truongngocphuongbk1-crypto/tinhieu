@@ -33,7 +33,7 @@ TANG = {"n1": 1, "n5": 5, "n20": 20}     # các tầng dự đoán hướng: s�
 SO_NAM_KIEM_TRA = 4                     # kiểm tra cuốn chiếu trên 4 năm gần nhất
 NGUONG_TIN = 0.60                       # "tự tin" khi xác suất >= 60% hoặc <= 40%
 PHI = 0.25                              # % phí + thuế mỗi lượt mua-bán (giả lập lãi/lỗ)
-SO_NEN_BIEU_DO = 160                    # số nến gửi lên web để vẽ biểu đồ
+SO_NEN_BIEU_DO = 260                    # số nến gửi lên web để vẽ biểu đồ
 K_DS = (1.5, 2.0, 3.0)                  # độ 'mạnh' của cú chạy khỏi vùng cung-cầu (lần ATR), backtest tự chọn
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 # ====================================================
@@ -231,8 +231,9 @@ def doc_nganh():
         return {}
 
 
-def bat_day_bieu_do(df, so_nen):
-    """Kênh + tín hiệu chiến lược Bắt Đáy của bot (đúng hàm bat_day() trong bot.py) để vẽ lên biểu đồ."""
+def bat_day_bieu_do(df, so_nen, tuan=False):
+    """Kênh + tín hiệu chiến lược Bắt Đáy của bot (đúng hàm bat_day() trong bot.py) để vẽ lên biểu đồ.
+    tuan=True: df là nến tuần (không dùng bộ lọc thanh khoản của khung ngày)."""
     try:
         sys.path.insert(0, ROOT)
         sys.dont_write_bytecode = True
@@ -242,7 +243,7 @@ def bat_day_bieu_do(df, so_nen):
         return None
     d = dict(t=df.ngay.dt.strftime("%Y-%m-%d").tolist(), o=df.o.astype(float).tolist(), h=df.h.astype(float).tolist(),
              l=df.l.astype(float).tolist(), c=df.c.astype(float).tolist(), v=df.v.astype(float).tolist())
-    r = bot.bat_day(d, bot.loc_mua_ngay(d, {}), bot.atr_ngay(d))
+    r = bot.bat_day(d) if tuan else bot.bat_day(d, bot.loc_mua_ngay(d, {}), bot.atr_ngay(d))
     n = len(d["c"]); k0 = max(0, n - so_nen)
     cat = lambda a: [None if x is None else round(x, 2) for x in a[k0:]]
     rel = lambda a: [i - k0 for i in a if i >= k0]
@@ -431,6 +432,15 @@ def main():
         if m in ma_cp:
             P = PS[K][m]
             out["vung"] = cc.vung_bieu_do(P, len(P["c"]) - 1, SO_NEN_BIEU_DO)
+            # Nến TUẦN (2 năm gần nhất) + vùng cung cầu tuần + Bắt Đáy khung tuần
+            w = P["w"]; kw = max(0, len(w) - 104)
+            ww = w.iloc[kw:]
+            out["tuan"] = dict(t=ww.ngay.dt.strftime("%Y-%m-%d").tolist(), o=ww.o.round(2).tolist(), h=ww.h.round(2).tolist(),
+                               l=ww.l.round(2).tolist(), c=ww.c.round(2).tolist(), v=ww.v.astype(int).tolist(),
+                               vung=[dict(k="tuan", loai=z["loai"], duoi=round(z["duoi"], 2), tren=round(z["tren"], 2),
+                                          tu=max(0, z["goc"] - kw), moi=cc.moi(z, len(w)))
+                                     for z in cc.con_hieu_luc(P["vw"], len(w) - 1)[-10:]],
+                               bd=bat_day_bieu_do(w, 104, tuan=True))
             bd = bat_day_bieu_do(ds[m], SO_NEN_BIEU_DO)
             if bd:
                 out["bd"] = bd
