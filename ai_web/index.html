@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Dự Đoán Nến VN30</title>
+<title>AI Dự Đoán Nến</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -39,8 +39,8 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;opacity:.9}
 </style>
 <header class="band strip"><div class="wrap">
-<h1>AI dự đoán nến VN30 — có kết hợp VSA</h1>
-<p>Máy học trên 10 năm nến ngày, được kiểm tra cuốn chiếu từng năm (không nhìn trước tương lai), rồi dự đoán phiên tới, 5 phiên và 20 phiên.</p>
+<h1>AI dự đoán nến cổ phiếu — có kết hợp VSA</h1>
+<p>Máy học trên 10 năm nến ngày của các mã trong bảng tín hiệu, được kiểm tra cuốn chiếu từng năm (không nhìn trước tương lai), rồi dự đoán phiên tới, 5 phiên và 20 phiên.</p>
 <div class="meta"><span id="mCap">Đang tải dữ liệu…</span><span id="mData"></span><a href="../">← Về bảng tín hiệu</a></div>
 </div></header>
 
@@ -63,9 +63,10 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <section class="panel" aria-labelledby="hBang">
 <h2 id="hBang">Bảng dự đoán</h2>
 <div class="tools"><input id="tim" placeholder="Tìm mã…" aria-label="Tìm mã">
+<select id="nhom" aria-label="Lọc nhóm"><option value="">Mọi nhóm</option></select><select id="nganh" aria-label="Lọc ngành"><option value="">Mọi ngành</option></select>
 <select id="xep" aria-label="Sắp xếp"><option value="p5">Xếp theo: 5 phiên</option><option value="p1">Phiên tới</option><option value="p20">20 phiên</option><option value="ma">Tên mã</option></select></div>
 <div id="bang"><table><thead><tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="p1">Phiên tới</th><th data-k="p5">5 phiên</th><th data-k="p20">20 phiên</th><th>VSA 5 phiên</th></tr></thead><tbody id="tb"><tr><td colspan="6" class="mu">Đang tải…</td></tr></tbody></table></div>
-<p class="note">Số % là xác suất giá <b>tăng</b>. Xanh: ≥ 60% · Đỏ: ≤ 40% · Xám: chưa rõ hướng.</p>
+<p class="note"><span id="dem"></span> Số % là xác suất giá <b>tăng</b>. Xanh: ≥ 60% · Đỏ: ≤ 40% · Xám: chưa rõ hướng. Dấu * = mã có dưới 3 năm dữ liệu, chỉ để tham khảo.</p>
 </section>
 
 <style>
@@ -120,7 +121,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <section class="band vs"><div class="wrap">
 <h2>Tín hiệu VSA: sau khi xuất hiện, giá đi đâu?</h2>
 <p class="note" id="vsN" style="font-size:15px"></p>
-<div class="scroll"><table><thead><tr><th>Tín hiệu</th><th>Lý thuyết</th><th>Số lần</th><th>Tăng sau 5 phiên</th><th>Lãi TB 5 phiên</th><th>Tăng sau 20 phiên</th><th>Lãi TB 20 phiên</th></tr></thead><tbody id="vsb"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Tín hiệu</th><th>Lý thuyết</th><th>Thực tế</th><th>Số lần</th><th>Tăng sau 5 phiên</th><th>Lãi TB 5 phiên</th><th>Tăng sau 20 phiên</th><th>Lãi TB 20 phiên</th></tr></thead><tbody id="vsb"></tbody></table></div>
 <p class="note" id="vsMo"></p>
 </div></section>
 
@@ -131,7 +132,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <section class="band how"><div class="wrap">
 <h2 style="margin:0 0 8px;font-size:24px">AI học như thế nào?</h2>
 <ol>
-<li>Mỗi cây nến được ghi lại khoảng 65 đặc điểm: biến động 10 phiên trước, khoảng cách tới EMA 10/20/50/200, RSI, ATR, dải Bollinger, hình dạng thân và râu nến, khối lượng so với trung bình, bối cảnh VNINDEX và 10 tín hiệu VSA.</li>
+<li>Mỗi cây nến được ghi lại khoảng 70 đặc điểm: biến động 10 phiên trước, khoảng cách tới EMA 10/20/50/200, RSI, ATR, dải Bollinger, hình dạng thân và râu nến, khối lượng so với trung bình, bối cảnh VNINDEX, sức mạnh của ngành, độ rộng thị trường (bao nhiêu % mã trên EMA 50) và 10 tín hiệu VSA.</li>
 <li>Mô hình cây quyết định tăng cường (Gradient Boosting) học chung trên tất cả các mã. Cách học chung giúp có nhiều mẫu hơn và ít "học vẹt" hơn.</li>
 <li>Kiểm tra cuốn chiếu: học đến hết năm trước, dự đoán năm sau, lặp lại cho 4 năm gần nhất.</li>
 <li>Dữ liệu được robot tải mỗi ngày sau phiên và lưu lại trên GitHub, dùng lại được cho mọi lần backtest sau này.</li>
@@ -151,11 +152,13 @@ const cache={};
 
 function rowHtml(r){
   const v=(r.vsa5||[]).map(k=>`<span class="chip ${TANGV.has(k)?'up':'dn'}">${esc(K.vsa_ten[k]||k)}</span>`).join('');
-  return `<tr data-m="${esc(r.ma)}" class="${r.ma===sel?'on':''}" tabindex="0"><td><b>${esc(r.ma)}</b></td><td>${vn(r.gia,2)}</td>`+
+  return `<tr data-m="${esc(r.ma)}" class="${r.ma===sel?'on':''}" tabindex="0"><td><b>${esc(r.ma)}</b>${r.it_du_lieu?'*':''}</td><td>${vn(r.gia,2)}</td>`+
     ['p1','p5','p20'].map(k=>`<td class="p ${cls(r[k])}">${vn(r[k])}%</td>`).join('')+`<td style="text-align:left;white-space:normal">${v||'<span class="mu">–</span>'}</td></tr>`}
 function renderBang(){
   const q=$('tim').value.trim().toUpperCase();
-  const rows=K.ma.filter(r=>r.ma.includes(q)).sort((a,b)=>sortK==='ma'?a.ma.localeCompare(b.ma)*-sortDir:((b[sortK]??-1)-(a[sortK]??-1))*-sortDir);
+  const fn=$('nhom').value,fg=$('nganh').value;
+  const rows=K.ma.filter(r=>r.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)).sort((a,b)=>sortK==='ma'?a.ma.localeCompare(b.ma)*-sortDir:((b[sortK]??-1)-(a[sortK]??-1))*-sortDir);
+  $('dem').textContent=rows.length+' mã.';
   $('tb').innerHTML=rows.map(rowHtml).join('')||'<tr><td colspan="6" class="mu">Không có mã phù hợp</td></tr>'}
 
 function the(id,p,ret,saiSo){
@@ -166,7 +169,7 @@ function the(id,p,ret,saiSo){
 async function chon(m){
   sel=m;renderBang();location.hash=m;
   const r=K.ma.find(x=>x.ma===m);if(!r)return;
-  $('cMa').textContent=m+' · '+vn(r.gia,2);$('cNgay').textContent='Dữ liệu đến '+r.ngay.split('-').reverse().join('/')+' · RSI '+vn(r.rsi);
+  $('cMa').textContent=m+' · '+vn(r.gia,2);$('cNgay').textContent=(r.nganh&&r.nganh!=='Khác'?r.nganh+' · ':'')+'Dữ liệu đến '+r.ngay.split('-').reverse().join('/')+' · RSI '+vn(r.rsi);
   the('1',r.p1,null,null);the('5',r.p5,r.r5,K.sai_so?.n5);the('20',r.p20,r.r20,K.sai_so?.n20);
   const vs=(r.vsa||[]);
   $('vsaNay').innerHTML=vs.length?'<b>VSA phiên gần nhất:</b> '+vs.map(k=>{const d=K.vsa.find(x=>x.key===k);return `<span class="chip ${TANGV.has(k)?'up':'dn'}">${esc(K.vsa_ten[k])}</span> <span class="note">${esc(d?.mo_ta)}</span>`}).join('<br>'):'<span class="note">Phiên gần nhất không có tín hiệu VSA đặc biệt.</span>';
@@ -215,19 +218,22 @@ function renderVSA(){
   $('vsN').textContent=`Mốc so sánh: một phiên bất kỳ thì sau 5 phiên giá tăng ${vn(K.nen_tang.n5)}% số lần, sau 20 phiên tăng ${vn(K.nen_tang.n20)}%. Tín hiệu có ích khi lệch xa mốc này theo đúng hướng lý thuyết.`;
   $('vsb').innerHTML=K.vsa.map(r=>{const t=r.ky_vong==='tang',a=r.n5.ti_le_tang,b=r.n20.ti_le_tang;
     const ok5=a!=null&&(t?a>K.nen_tang.n5+2:a<K.nen_tang.n5-2),ok20=b!=null&&(t?b>K.nen_tang.n20+2:b<K.nen_tang.n20-2);
-    return `<tr><td title="${esc(r.mo_ta)}"><b>${esc(r.ten)}</b></td><td class="${t?'up':'dn'}">${t?'Tăng':'Giảm'}</td><td>${vn(r.n5.so_lan,0)}</td><td class="${ok5?'up':''}">${vn(a)}%</td><td>${vn(r.n5.lai_tb,2)}%</td><td class="${ok20?'up':''}">${vn(b)}%</td><td>${vn(r.n20.lai_tb,2)}%</td></tr>`}).join('');
-  $('vsMo').textContent='Ô màu xanh: tín hiệu đúng với lý thuyết VSA trên dữ liệu thật (lệch mốc so sánh hơn 2 điểm %). Rê chuột vào tên tín hiệu để xem định nghĩa.'}
+    const TT={tang:['Tăng','up'],giam:['Giảm','dn'],trung_tinh:['Không rõ','mu']}[r.thuc_te]||['Ít mẫu','mu'];
+    return `<tr><td title="${esc(r.mo_ta)}"><b>${esc(r.ten)}</b></td><td class="${t?'up':'dn'}">${t?'Tăng':'Giảm'}</td><td class="${TT[1]}">${TT[0]}${r.thuc_te&&r.thuc_te===r.ky_vong?' ✓':''}</td><td>${vn(r.n5.so_lan,0)}</td><td class="${ok5?'up':''}">${vn(a)}%</td><td>${vn(r.n5.lai_tb,2)}%</td><td class="${ok20?'up':''}">${vn(b)}%</td><td>${vn(r.n20.lai_tb,2)}%</td></tr>`}).join('');
+  $('vsMo').textContent='Cột "Thực tế": sau 5 phiên, giá nghiêng về hướng nào trên dữ liệu thật (lệch mốc so sánh hơn 2 điểm %). Dấu ✓ = đúng như lý thuyết VSA. AI tự học cả những tín hiệu "ngược lý thuyết" nên vẫn dùng được chúng. Rê chuột vào tên tín hiệu để xem định nghĩa.'}
 
 async function init(){
   try{K=await (await fetch('ket_qua.json',{cache:'no-cache'})).json()}catch(e){$('mCap').textContent='Chưa có kết quả AI. Hãy chạy quy trình "AI du doan" trên GitHub.';$('tb').innerHTML='<tr><td colspan="6" class="mu">Chưa có dữ liệu</td></tr>';return}
   $('mCap').textContent='Cập nhật '+K.cap_nhat;
   $('mData').textContent=`${K.ma.length} mã · dữ liệu ${K.du_lieu_tu.slice(0,4)}–${K.du_lieu_den.slice(0,4)} · ${vn(K.so_mau,0)} mẫu học`;
+  $('nhom').innerHTML+= (K.nhom||[]).map(x=>`<option>${esc(x)}</option>`).join('');
+  $('nganh').innerHTML+=(K.nganh||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   renderBang();renderBT();renderVSA();
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
   const best=[...K.ma].sort((a,b)=>b.p5-a.p5)[0];
   chon(K.ma.some(r=>r.ma===h)?h:best.ma)}
 
-$('tim').oninput=renderBang;
+$('tim').oninput=$('nhom').onchange=$('nganh').onchange=renderBang;
 $('xep').onchange=e=>{sortK=e.target.value;sortDir=-1;renderBang()};
 document.querySelector('#bang thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortDir=sortK===k?-sortDir:-1;sortK=k;renderBang()};
 $('tb').onclick=e=>{const tr=e.target.closest('tr[data-m]');if(tr)chon(tr.dataset.m)};

@@ -30,7 +30,7 @@ TANG = {"n1": 1, "n5": 5, "n20": 20}     # các tầng dự đoán hướng: s�
 SO_NAM_KIEM_TRA = 4                     # kiểm tra cuốn chiếu trên 4 năm gần nhất
 NGUONG_TIN = 0.60                       # "tự tin" khi xác suất >= 60% hoặc <= 40%
 PHI = 0.25                              # % phí + thuế mỗi lượt mua-bán (giả lập lãi/lỗ)
-SO_NEN_BIEU_DO = 260                    # số nến gửi lên web để vẽ biểu đồ
+SO_NEN_BIEU_DO = 160                    # số nến gửi lên web để vẽ biểu đồ
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 # ====================================================
 
@@ -40,16 +40,16 @@ DATA = os.path.join(ROOT, "data", "ngay")
 WEB = os.path.join(ROOT, "ai_web")
 
 VSA_TEN = {
-    "no_demand": ("No Demand", "giam", "Nến tăng, biên độ hẹp, khối lượng thấp hơn 2 phiên trước: phe mua yếu"),
-    "no_supply": ("No Supply", "tang", "Nến giảm, biên độ hẹp, khối lượng thấp hơn 2 phiên trước: phe bán cạn"),
-    "stopping_vol": ("Stopping Volume", "tang", "Đang giảm, khối lượng rất lớn nhưng giá đóng cửa nửa trên: có tiền đỡ"),
-    "selling_climax": ("Selling Climax", "tang", "Giảm mạnh, biên độ rộng, khối lượng đột biến sau chuỗi giảm"),
-    "buying_climax": ("Buying Climax", "giam", "Tăng mạnh, khối lượng đột biến sau chuỗi tăng, đóng cửa xa đỉnh"),
-    "upthrust": ("Upthrust", "giam", "Vượt đỉnh 10 phiên rồi bị đạp xuống, đóng cửa gần đáy nến"),
-    "spring": ("Spring / Shakeout", "tang", "Thủng đáy 10 phiên rồi kéo lên, đóng cửa gần đỉnh nến"),
-    "test": ("Test", "tang", "Thử đáy với khối lượng thấp, đóng cửa nửa trên: cung yếu"),
-    "effort_up": ("Nỗ lực tăng", "tang", "Nến tăng biên độ rộng, khối lượng lớn, đóng cửa gần đỉnh"),
-    "effort_down": ("Nỗ lực giảm", "giam", "Nến giảm biên độ rộng, khối lượng lớn, đóng cửa gần đáy"),
+    "no_demand": ("No Demand", "giam", "Trong xu hướng giảm: nến tăng biên độ hẹp, khối lượng thấp hơn 2 phiên trước"),
+    "no_supply": ("No Supply", "tang", "Trong xu hướng tăng: nến giảm biên độ hẹp, khối lượng thấp hơn 2 phiên trước"),
+    "stopping_vol": ("Stopping Volume", "tang", "Sau nhịp giảm >8%, khối lượng lớn, đóng cửa nửa trên; phiên sau giữ được đáy"),
+    "selling_climax": ("Selling Climax", "tang", "Sau nhịp giảm >8%, khối lượng đột biến, biên độ rộng; phiên sau tăng lại"),
+    "buying_climax": ("Buying Climax", "giam", "Sau nhịp tăng >10%, khối lượng đột biến, biên độ rộng, đóng cửa xa đỉnh"),
+    "upthrust": ("Upthrust", "giam", "Vượt đỉnh 20 phiên rồi bị đạp xuống đóng cửa gần đáy; phiên sau thủng đáy nến đó"),
+    "spring": ("Spring / Shakeout", "tang", "Thủng đáy 20 phiên rồi kéo lên đóng cửa cao; phiên sau vượt đỉnh nến đó"),
+    "test": ("Test", "tang", "Trong xu hướng tăng: thử đáy với khối lượng thấp, đóng cửa nửa trên"),
+    "effort_up": ("Nỗ lực tăng", "tang", "Bứt phá đỉnh 20 phiên: nến tăng biên độ rộng, khối lượng lớn, đóng gần đỉnh"),
+    "effort_down": ("Nỗ lực giảm", "giam", "Thủng đáy 20 phiên: nến giảm biên độ rộng, khối lượng lớn, đóng gần đáy"),
 }
 
 
@@ -78,33 +78,47 @@ def rsi(c, n=14):
 
 # ---------------- VSA ----------------
 def vsa(df):
+    """Tín hiệu VSA, bản 2 (chỉnh cho thị trường VN):
+    - Mỗi tín hiệu chỉ tính khi đúng BỐI CẢNH xu hướng (như sách VSA dạy), không tính mọi nơi.
+    - Spring, Upthrust, Stopping Volume, Selling Climax cần nến XÁC NHẬN ở phiên sau, nên được báo trễ
+      1 phiên (đánh dấu ở phiên xác nhận) -> AI không nhìn trước tương lai.
+    - Khối lượng / biên độ so với trung bình 20 phiên."""
     o, h, l, c, v = df.o, df.h, df.l, df.c, df.v.astype(float)
     sp = (h - l)
     sp_tb = sp.rolling(20).mean()
     v_tb = v.rolling(20).mean()
     cp = ((c - l) / sp.replace(0, np.nan)).fillna(0.5)          # vị trí đóng cửa trong nến: 0 = đáy, 1 = đỉnh
+    e20, e50 = ema(c, 20), ema(c, 50)
+    xu_tang = (c > e50) & (e20 > e20.shift(5))                    # xu hướng tăng
+    xu_giam = (c < e50) & (e20 < e20.shift(5))                    # xu hướng giảm
     len_ = c > c.shift(1)
     xuong = c < c.shift(1)
-    hep = sp < 0.75 * sp_tb
-    rong = sp > 1.3 * sp_tb
-    vthap = (v < v.shift(1)) & (v < v.shift(2)) & (v < 0.9 * v_tb)
-    vcao = v > 1.5 * v_tb
-    vdot = v > 2.2 * v_tb
-    giam_truoc = c.shift(1) < c.shift(6)                           # 5 phiên trước đang giảm
-    tang_truoc = c.shift(1) > c.shift(6)
-    dinh10 = h.shift(1).rolling(10).max()
-    day10 = l.shift(1).rolling(10).min()
+    hep = sp < 0.8 * sp_tb
+    rong = sp > 1.4 * sp_tb
+    vthap = (v < v.shift(1)) & (v < v.shift(2)) & (v < v_tb)
+    vcao = v > 1.6 * v_tb
+    vdot = v > 2.5 * v_tb
+    giam10 = c / c.shift(10) - 1 < -0.08                          # đã giảm > 8% trong 10 phiên
+    tang10 = c / c.shift(10) - 1 > 0.10                           # đã tăng > 10% trong 10 phiên
+    dinh20 = h.shift(1).rolling(20).max()
+    day20 = l.shift(1).rolling(20).min()
     s = pd.DataFrame(index=df.index)
-    s["no_demand"] = len_ & hep & vthap & (cp < 0.7)
-    s["no_supply"] = xuong & hep & vthap & (cp > 0.3)
-    s["stopping_vol"] = giam_truoc & vcao & (cp >= 0.5) & (c <= c.shift(1) * 1.01)
-    s["selling_climax"] = giam_truoc & vdot & rong & xuong & (cp > 0.35)
-    s["buying_climax"] = tang_truoc & vdot & rong & (cp < 0.65) & (h > dinh10)
-    s["upthrust"] = (h > dinh10) & (cp < 0.3) & (v > v_tb)
-    s["spring"] = (l < day10) & (cp > 0.7)
-    s["test"] = (l < l.shift(1)) & hep & vthap & (cp > 0.6) & giam_truoc
-    s["effort_up"] = len_ & rong & vcao & (cp > 0.7)
-    s["effort_down"] = xuong & rong & vcao & (cp < 0.3)
+    # Nến đơn, có bối cảnh
+    s["no_demand"] = len_ & hep & vthap & (cp < 0.6) & xu_giam              # hồi yếu trong xu hướng giảm
+    s["no_supply"] = xuong & hep & vthap & (cp > 0.4) & xu_tang             # chỉnh nhẹ trong xu hướng tăng
+    s["test"] = (l < l.shift(1)) & hep & vthap & (cp > 0.6) & xu_tang & (c > e20)
+    s["effort_up"] = len_ & rong & vcao & (cp > 0.7) & (c > dinh20)          # bứt phá có khối lượng
+    s["effort_down"] = xuong & rong & vcao & (cp < 0.3) & (c < day20)        # thủng nền có khối lượng
+    s["buying_climax"] = tang10 & vdot & rong & (cp < 0.6)                   # tăng nóng, khối lượng cực lớn, bị chốt lời
+    # Cần xác nhận ở phiên sau (tín hiệu gốc ở phiên trước, xác nhận ở phiên này)
+    spring0 = (l < day20) & (cp > 0.6)
+    s["spring"] = spring0.shift(1, fill_value=False) & (c > h.shift(1)) & (v < v.shift(1) * 1.5)
+    up0 = (h > dinh20) & (cp < 0.3) & (v > v_tb)
+    s["upthrust"] = up0.shift(1, fill_value=False) & (c < l.shift(1))
+    stop0 = giam10 & vcao & (cp >= 0.5)
+    s["stopping_vol"] = stop0.shift(1, fill_value=False) & (l >= l.shift(1)) & (c >= c.shift(1))
+    sc0 = giam10 & vdot & rong & (cp > 0.35)
+    s["selling_climax"] = sc0.shift(1, fill_value=False) & (c > c.shift(1))
     return s.fillna(False).astype(int)
 
 
@@ -189,6 +203,30 @@ def mo_hinh_hq():
                                          max_leaf_nodes=24, min_samples_leaf=200, random_state=7)
 
 
+def doc_nhom():
+    """Đọc tên nhóm (dòng '## ...') trong ai/danh-sach-ma.txt -> {mã: nhóm}."""
+    kq, ten = {}, "Khác"
+    for dong in open(os.path.join(ROOT, "ai", "danh-sach-ma.txt"), encoding="utf-8"):
+        if dong.startswith("##"):
+            ten = dong.lstrip("#").strip()
+            continue
+        for m in dong.split("#")[0].upper().split():
+            kq.setdefault(m, ten)
+    return kq
+
+
+def doc_nganh():
+    """Lấy bảng ngành có sẵn trong bot.py (mục NGANH)."""
+    try:
+        sys.path.insert(0, ROOT)
+        sys.dont_write_bytecode = True
+        import bot
+        return dict(bot.MA_NGANH)
+    except Exception as e:
+        print("Không đọc được ngành từ bot.py:", e)
+        return {}
+
+
 def pct(x, so=1):
     return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x) * 100, so)
 
@@ -203,7 +241,7 @@ def main():
     ma_cp = [m for m in ds if m not in CHI_SO and len(ds[m]) >= 250]
     print(f"{len(ma_cp)} mã cổ phiếu đủ dữ liệu, VNINDEX: {'có' if tt is not None else 'không'}")
 
-    khung, vsa_all, cuoi = [], {}, {}
+    khung, vsa_all = [], {}
     for m in ma_cp:
         df = ds[m]
         f, s = dac_trung(df, tt)
@@ -213,16 +251,25 @@ def main():
         x = x.iloc[60:]                       # bỏ 60 phiên đầu (chưa đủ chỉ báo)
         khung.append(x)
         vsa_all[m] = s
-        cuoi[m] = x.iloc[-1]
     D = pd.concat(khung, ignore_index=True)
-    COT = [c for c in D.columns if c not in ("ma", "ngay", "c") and not c.startswith(("n1", "n5", "n20", "ret_n"))]
+    # Bối cảnh NGÀNH và ĐỘ RỘNG thị trường (cùng ngày, không nhìn trước tương lai)
+    nhom, nganh = doc_nhom(), doc_nganh()
+    D["_ng"] = D.ma.map(lambda m: nganh.get(m, "Khác"))
+    g = D.groupby(["ngay", "_ng"])
+    D["ng_ret5"] = g["ret5"].transform("mean")
+    D["ng_ret20"] = g["ret20"].transform("mean")
+    D["ng_tren_ema50"] = g["ema50"].transform(lambda x: (x > 0).mean())
+    D["ng_lech5"] = D["ret5"] - D["ng_ret5"]                      # mạnh / yếu hơn ngành
+    D["do_rong_ema50"] = D.groupby("ngay")["ema50"].transform(lambda x: (x > 0).mean())
+    D["do_rong_ret5"] = D.groupby("ngay")["ret5"].transform("mean")
+    cuoi = {m: r for m, r in D.groupby("ma").tail(1).set_index("ma", drop=False).iterrows()}
+    COT = [c for c in D.columns if c not in ("ma", "ngay", "c", "_ng") and not c.startswith(("n1", "n5", "n20", "ret_n"))]
     print(f"{len(D)} mẫu, {len(COT)} đặc trưng")
 
     nam_cuoi = D.ngay.max().year
     nam_kt = list(range(nam_cuoi - SO_NAM_KIEM_TRA + 1, nam_cuoi + 1))
     bt = {k: [] for k in TANG}
     bt_hq = {k: [] for k in ("n5", "n20")}
-    du_doan_kt = []
     for nam in nam_kt:
         bd = pd.Timestamp(nam, 1, 1)
         for k, n in TANG.items():
@@ -244,8 +291,6 @@ def main():
                               n_mua=int(mua.sum()), lai_mua=round(float(lai.mean()), 2) if mua.any() else None,
                               lai_tb=round(float(kt["ret_" + k].mean() * 100 - PHI), 2),
                               thang_mua=pct((lai > 0).mean()) if mua.any() else None))
-            if k == "n5":
-                du_doan_kt.append(pd.DataFrame({"ngay": kt.ngay, "ma": kt.ma, "p": p}))
             if k in bt_hq:
                 hq = mo_hinh_hq().fit(hoc[COT], hoc["ret_" + k].clip(-0.5, 0.5))
                 rh = hq.predict(kt[COT])
@@ -266,6 +311,10 @@ def main():
                            so_lan_gan=int(len(gan)), ti_le_tang_gan=pct(gan[k].mean()) if len(gan) else None)
         vsa_tk.append(dong)
     nen_tang = {k: pct(D[k].mean()) for k in TANG}
+    for dong in vsa_tk:   # thực tế trên dữ liệu: tín hiệu nghiêng về tăng hay giảm (lệch mốc > 2 điểm %)
+        a = dong["n5"]["ti_le_tang"]
+        dong["thuc_te"] = None if a is None or dong["n5"]["so_lan"] < 30 else \
+            ("tang" if a > nen_tang["n5"] + 2 else "giam" if a < nen_tang["n5"] - 2 else "trung_tinh")
 
     # ---- Học lại trên toàn bộ dữ liệu, dự đoán phiên kế tiếp ----
     mh_cuoi = {}
@@ -292,6 +341,9 @@ def main():
         row["vsa5"] = [k for k in VSA_TEN if vsa_all[m][k].iloc[-5:].sum() > 0]
         row["rsi"] = round(float(cuoi[m]["rsi14"]) * 100, 1)
         row["tren_ema50"] = bool(cuoi[m]["ema50"] > 0)
+        row["nhom"] = nhom.get(m, "Khác")
+        row["nganh"] = nganh.get(m, "Khác")
+        row["it_du_lieu"] = len(ds[m]) < 750          # dưới 3 năm dữ liệu: chỉ để tham khảo
         kq_ma.append(row)
 
     # ---- Ghi file cho web ----
@@ -304,20 +356,13 @@ def main():
                    vsa=[[k for k in VSA_TEN if s.loc[j, k] == 1] for j in s.index])
         json.dump(out, open(os.path.join(WEB, "nen", m + ".json"), "w"), separators=(",", ":"))
 
-    # chuỗi xác suất 5 phiên của giai đoạn kiểm tra, để vẽ lên biểu đồ (chỉ 260 phiên cuối mỗi mã)
-    lich_su = {}
-    if du_doan_kt:
-        kt_all = pd.concat(du_doan_kt)
-        for m, g in kt_all.groupby("ma"):
-            g = g.tail(SO_NEN_BIEU_DO)
-            lich_su[m] = dict(t=g.ngay.dt.strftime("%Y-%m-%d").tolist(), p=(g.p * 100).round(1).tolist())
-
     now = datetime.now(VN)
     ket_qua = dict(cap_nhat=now.strftime("%H:%M %d/%m/%Y"), du_lieu_tu=D.ngay.min().strftime("%Y-%m-%d"),
                    du_lieu_den=D.ngay.max().strftime("%Y-%m-%d"), so_mau=int(len(D)), so_dac_trung=len(COT),
                    nam_kiem_tra=nam_kt, nguong_tin=NGUONG_TIN * 100, phi=PHI, nen_tang=nen_tang,
                    backtest=bt, backtest_hq=bt_hq, sai_so=sai_so, vsa_ten={k: v[0] for k, v in VSA_TEN.items()},
-                   vsa=vsa_tk, ma=kq_ma, lich_su_p5=lich_su)
+                   vsa=vsa_tk, ma=kq_ma, nhom=sorted(set(r['nhom'] for r in kq_ma)),
+                   nganh=sorted(set(r['nganh'] for r in kq_ma)))
     json.dump(ket_qua, open(os.path.join(WEB, "ket_qua.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     ghi_md(ket_qua)
@@ -354,10 +399,11 @@ def ghi_md(k):
             d.append(f"| {ten_tang[key]} | {r['nam']} | {so(r['sai_so'])} | {so(r['sai_so_doan_0'])} | {so(r['dung_huong'])} |")
     d.append("\n## Tín hiệu VSA: sau khi xuất hiện, giá đi đâu?\n")
     d.append(f"Mốc so sánh: mọi phiên bất kỳ, 5 phiên sau giá tăng {so(k['nen_tang']['n5'])} số lần; 20 phiên sau tăng {so(k['nen_tang']['n20'])}.\n")
-    d.append("| Tín hiệu | Kỳ vọng | Số lần | Tăng sau 5 phiên | Lãi TB 5 phiên | Tăng sau 20 phiên | Lãi TB 20 phiên |")
-    d.append("|---|---|---:|---:|---:|---:|---:|")
+    d.append("| Tín hiệu | Lý thuyết | Thực tế | Số lần | Tăng sau 5 phiên | Lãi TB 5 phiên | Tăng sau 20 phiên | Lãi TB 20 phiên |")
+    d.append("|---|---|---|---:|---:|---:|---:|---:|")
     for r in k["vsa"]:
-        d.append(f"| {r['ten']} | {'Tăng' if r['ky_vong'] == 'tang' else 'Giảm'} | {nghin(r['n5']['so_lan'])} | {so(r['n5']['ti_le_tang'])} | "
+        tt = {"tang": "Tăng", "giam": "Giảm", "trung_tinh": "Không rõ"}.get(r.get("thuc_te"), "Ít mẫu")
+        d.append(f"| {r['ten']} | {'Tăng' if r['ky_vong'] == 'tang' else 'Giảm'} | {tt} | {nghin(r['n5']['so_lan'])} | {so(r['n5']['ti_le_tang'])} | "
                  f"{so(r['n5']['lai_tb'])} | {so(r['n20']['ti_le_tang'])} | {so(r['n20']['lai_tb'])} |")
     d.append("\n*Đây là công cụ học tập, không phải khuyến nghị đầu tư.*\n")
     open(os.path.join(ROOT, "KET_QUA_AI.md"), "w", encoding="utf-8").write("\n".join(d))
