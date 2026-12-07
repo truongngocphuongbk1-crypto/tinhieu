@@ -17,7 +17,8 @@ from datetime import datetime, timedelta, timezone
 SO_NAM = 10                 # số năm lịch sử tải lần đầu
 TAI_LAI_NGAY = 15           # mỗi lần cập nhật, tải lại 15 ngày gần nhất để sửa phiên chưa chốt
 NGAN_SACH_GIAY = 12 * 60    # mỗi lần chạy chỉ tải tối đa 12 phút; mã chưa kịp tải sẽ được tải ở lần chạy sau
-SO_LUONG = 4                # số mã tải cùng lúc (ít thôi để nguồn dữ liệu không chặn)
+SO_LUONG = 2                # số mã tải cùng lúc (ít thôi để nguồn dữ liệu không chặn)
+NGHI = 1.0                  # nghỉ 1 giây sau mỗi lần gọi
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 
 VN = timezone(timedelta(hours=7))
@@ -42,19 +43,16 @@ def http_json(url):
 
 
 def dnse(ma, tu, den):
-    """Nến ngày từ DNSE (Entrade), tải từng đoạn 2 năm cho chắc."""
+    """Nến ngày từ DNSE (Entrade): 1 lần gọi cho cả khoảng thời gian (ít lần gọi -> ít bị chặn)."""
     loai = "index" if ma in CHI_SO else "stock"
+    url = (f"https://services.entrade.com.vn/chart-api/v2/ohlcs/{loai}?symbol={ma}"
+           f"&resolution=1D&from={tu}&to={den}")
+    j = http_json(url)
     hang = {}
-    a = tu
-    while a < den:
-        b = min(den, a + 86400 * 730)
-        url = (f"https://services.entrade.com.vn/chart-api/v2/ohlcs/{loai}?symbol={ma}"
-               f"&resolution=1D&from={a}&to={b}")
-        j = http_json(url)
-        for i, t in enumerate(j.get("t") or []):
-            ngay = datetime.fromtimestamp(t, VN).strftime("%Y-%m-%d")
-            hang[ngay] = [j["o"][i], j["h"][i], j["l"][i], j["c"][i], j["v"][i]]
-        a = b
+    for i, t in enumerate(j.get("t") or []):
+        ngay = datetime.fromtimestamp(t, VN).strftime("%Y-%m-%d")
+        hang[ngay] = [j["o"][i], j["h"][i], j["l"][i], j["c"][i], j["v"][i]]
+    time.sleep(NGHI)
     return hang
 
 
@@ -123,8 +121,8 @@ def cap_nhat(ma):
                 return ma, ten, len(cu), min(cu), f"{max(cu)}, {time.time() - bat_dau:.0f}s"
             except Exception as e:
                 loi.append(f"{ten}: {e}")
-                time.sleep(1)
-    return ma, "LỖI", 0, "; ".join(loi[-2:]), ""
+                time.sleep(10 if ten == "DNSE" else 1)     # bị chặn thì nghỉ lâu hơn rồi thử lại
+    return ma, "LỖI", 0, "; ".join(dict.fromkeys(loi)), ""
 
 
 def main():
