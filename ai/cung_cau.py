@@ -213,6 +213,15 @@ def khuyen_nghi(P, t, p5, nguong, xau):
         kq.update(kn="NẮM GIỮ", ghi="Cấu trúc tăng còn nguyên" + (f", cắt lỗ nếu đóng cửa dưới {cau_duoi[0]['duoi']:.2f}" if cau_duoi else ""))
     else:
         kq.update(kn="THEO DÕI", ghi="Chưa có điểm vào rõ ràng")
+    # Bảng điều kiện "cần gì để thành MUA"
+    cau_moi = sorted([z for z in hl if z["loai"] == "cau" and z["duoi"] < c[t] and moi(z, t + 1)], key=lambda z: -z["tren"])
+    z = cau_moi[0] if cau_moi else None
+    kq["dk"] = dict(tuan=bool(ok_tuan), ngay=bool(P["xu"][t] != -1),
+                    vung=[round(z["duoi"], 2), round(z["tren"], 2)] if z else None,
+                    trong_vung=bool(z and P["l"][t] <= z["tren"]),
+                    cach=round((z["tren"] / c[t] - 1) * 100, 1) if z else None,
+                    ai=bool(nguong is None or (p5 is not None and not np.isnan(p5) and p5 >= nguong)),
+                    nguong=None if nguong is None else round(nguong * 100), xau=bool(xau))
     if cung_tren:
         kq["cung_gan"] = [cung_tren[0]["duoi"], cung_tren[0]["tren"]]
     if cau_duoi:

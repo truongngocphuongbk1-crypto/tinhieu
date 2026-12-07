@@ -1,6 +1,6 @@
 # Kết quả kiểm tra AI dự đoán nến
 
-Cập nhật 14:42 07/12/2026 · dữ liệu ngày 2017-03-10 → 2026-12-04 · 373.856 mẫu · 71 đặc trưng.
+Cập nhật 18:12 07/12/2026 · dữ liệu ngày 2017-03-10 → 2026-12-04 · 373.856 mẫu · 71 đặc trưng.
 
 **Cách kiểm tra:** cuốn chiếu (walk-forward) — học đến hết năm trước, đoán năm sau, AI không được nhìn trước tương lai.
 
