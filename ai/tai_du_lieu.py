@@ -18,6 +18,7 @@ SO_NAM = 10                 # số năm lịch sử tải lần đầu
 TAI_LAI_NGAY = 15           # mỗi lần cập nhật, tải lại 15 ngày gần nhất để sửa phiên chưa chốt
 NGAN_SACH_GIAY = 30 * 60    # mỗi lần chạy chỉ tải tối đa 30 phút; mã chưa kịp tải sẽ được tải ở lần chạy sau
 SO_LUONG = 1                # số mã tải cùng lúc (ít thôi để nguồn dữ liệu không chặn)
+KIEM_TRA_MOI_NGAY = 15      # mỗi ngày tải lại 15 phiên gần nhất của 15 mã từ DNSE để phát hiện giá bị điều chỉnh (chia cổ tức...)
 NGHI = 3.0                  # nghỉ 3 giây sau mỗi lần gọi (DNSE chặn nếu gọi dồn dập)
 CHI_SO = {"VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 
@@ -94,12 +95,12 @@ HAN_CHOT = time.time() + NGAN_SACH_GIAY
 MOI_NHAT = None
 
 
-def cap_nhat(ma):
+def cap_nhat(ma, bat_buoc=False):
     if time.time() > HAN_CHOT:
         return ma, "HẸN", 0, "hết thời gian lượt này, tải ở lần sau", ""
     bat_dau = time.time()
     cu = doc_file(ma)
-    if cu and MOI_NHAT and max(cu) >= MOI_NHAT:
+    if cu and not bat_buoc and MOI_NHAT and max(cu) >= MOI_NHAT:
         return ma, "ĐỦ", len(cu), "", ""          # đã có phiên mới nhất -> không cần gọi
     den = int(time.time()) + 86400
     if cu:
@@ -128,74 +129,90 @@ def cap_nhat(ma):
     return ma, "LỖI", 0, "; ".join(dict.fromkeys(loi)), ""
 
 
-def bo_sung_hom_nay(ds):
-    """DNSE thường chỉ có nến ngày của hôm nay sau khi hết phiên một lúc.
-    Nếu chưa có, lấy nến hôm nay từ ai_live.json do bot tín hiệu ghi mỗi 5 phút (đã chốt sau 14h45).
-    Lần chạy sau robot tải lại 15 ngày gần nhất từ DNSE nên nến này sẽ được thay bằng số liệu chính thức."""
-    now = datetime.now(VN)
-    hom_nay = now.strftime("%Y-%m-%d")
-    if now.weekday() >= 5 or now.hour * 60 + now.minute < 14 * 60 + 50:
-        return
+def doc_ai_live():
+    """Nến mới nhất của mọi mã do bot tín hiệu ghi mỗi 5 phút (ai_live.json trên trang web).
+    Chỉ dùng khi nến đã CHỐT: thời điểm ghi sau 14h46 của chính ngày đó, hoặc sang ngày sau."""
     repo = os.environ.get("GITHUB_REPOSITORY", "truongngocphuongbk1-crypto/tinhieu")
     chu, ten = repo.split("/")
     try:
         j = http_json(f"https://{chu}.github.io/{ten}/ai_live.json?t={int(time.time())}")
+        t_asof = datetime.strptime(j.get("asof", ""), "%H:%M %d/%m/%Y")
     except Exception as e:
         print("Không đọc được ai_live.json:", e, flush=True)
-        return
-    asof = j.get("asof", "")                       # "HH:MM dd/mm/YYYY"
-    try:
-        t_asof = datetime.strptime(asof, "%H:%M %d/%m/%Y")
-    except ValueError:
-        return
-    if t_asof.strftime("%Y-%m-%d") != hom_nay or t_asof.hour * 60 + t_asof.minute < 14 * 60 + 46:
-        print(f"ai_live.json chưa chốt phiên hôm nay ({asof}) -> bỏ qua", flush=True)
-        return
-    them = 0
+        return {}, ""
+    ngay_asof = t_asof.strftime("%Y-%m-%d")
+    chot = {}
+    for ma, L in (j.get("ma") or {}).items():
+        if L and (L[0] < ngay_asof or (L[0] == ngay_asof and t_asof.hour * 60 + t_asof.minute >= 14 * 60 + 46)):
+            chot[ma] = L
+    return chot, j.get("asof", "")
+
+
+def bo_sung_tu_bot(ds, live, ngay_vni):
+    """Thêm nến đã chốt từ bot tín hiệu vào file của từng mã (không cần gọi DNSE).
+    Chỉ thêm khi file đã có đủ tới phiên giao dịch liền trước (không để lỗ hổng ngày)."""
+    them = []
     for ma in ds:
-        L = (j.get("ma") or {}).get(ma)
-        if not L or L[0] != hom_nay:
-            continue
+        L = live.get(ma)
         cu = doc_file(ma)
-        if not cu or hom_nay in cu:
+        if not L or not cu or L[0] in cu or L[0] < max(cu):
             continue
-        cu[hom_nay] = [L[1], L[2], L[3], L[4], L[5]]
+        truoc = [d for d in ngay_vni if d < L[0]]
+        if truoc and max(cu) < max(truoc):
+            continue                              # thiếu phiên ở giữa -> để DNSE tải bù
+        cu[L[0]] = [L[1], L[2], L[3], L[4], L[5]]
         ghi_file(ma, cu)
-        them += 1
-    print(f"Bổ sung nến hôm nay từ bot tín hiệu ({asof}) cho {them} mã", flush=True)
+        them.append(ma)
+    return them
 
 
 def main():
+    global MOI_NHAT
     os.makedirs(THU_MUC, exist_ok=True)
     ds = doc_danh_sach()
     if "--test" in sys.argv:
         ds = ds[:4]
     socket.setdefaulttimeout(20)
-    # Mã đã có dữ liệu (chỉ cần tải vài phiên mới) chạy trước, mã mới (tải 10 năm) chạy sau
-    ds.sort(key=lambda m: not os.path.exists(os.path.join(THU_MUC, m + ".csv")))
-    # Tải VNINDEX trước để biết phiên mới nhất là ngày nào
-    global MOI_NHAT
-    if "VNINDEX" in ds:
-        ds.remove("VNINDEX")
-        kq = cap_nhat("VNINDEX")
-        print("  ✓ VNINDEX:", kq[2], "phiên", flush=True)
-        vni = doc_file("VNINDEX")
-        MOI_NHAT = max(vni) if vni else None
-    print(f"Tải dữ liệu cho {len(ds)} mã...", flush=True)
+    # 1) Chỉ số thị trường: luôn tải từ DNSE (chỉ 2 lần gọi)
+    for cs in [m for m in ds if m in CHI_SO]:
+        kq = cap_nhat(cs, bat_buoc=True)
+        print(f"  {'✗' if kq[1] == 'LỖI' else '✓'} {cs}: {kq[2]} phiên {kq[3] if kq[1] == 'LỖI' else kq[4]}", flush=True)
+    vni = sorted(doc_file("VNINDEX"))
+    cp = [m for m in ds if m not in CHI_SO]
+    # 2) Nến hằng ngày của cổ phiếu: lấy từ bot tín hiệu (không gọi DNSE -> không bị chặn)
+    live, asof = doc_ai_live()
+    them = bo_sung_tu_bot(cp, live, vni)
+    print(f"Lấy nến từ bot tín hiệu ({asof}): thêm cho {len(them)} mã", flush=True)
+    moc = ([vni[-1]] if vni else []) + [L[0] for L in live.values()]
+    moi_nhat = max(moc) if moc else None            # phiên mới nhất đã chốt
+    MOI_NHAT = moi_nhat
+    # 3) Cần DNSE: mã mới chưa có file, mã còn thiếu phiên, và 15 mã kiểm tra xoay vòng (phát hiện giá điều chỉnh)
+    kt_file = os.path.join(THU_MUC, "_kiem_tra.json")
+    try:
+        kiem_tra = json.load(open(kt_file, encoding="utf-8"))
+    except Exception:
+        kiem_tra = {}
+    thieu = [m for m in cp if not doc_file(m) or (moi_nhat and max(doc_file(m)) < moi_nhat)]
+    xoay = sorted([m for m in cp if m not in thieu], key=lambda m: kiem_tra.get(m, ""))[:KIEM_TRA_MOI_NGAY]
+    viec = [(m, False) for m in sorted(thieu, key=lambda m: os.path.exists(os.path.join(THU_MUC, m + ".csv")), reverse=True)] + [(m, True) for m in xoay]
+    print(f"Gọi DNSE cho {len(thieu)} mã thiếu dữ liệu + {len(xoay)} mã kiểm tra xoay vòng...", flush=True)
     dem = {"LỖI": 0, "HẸN": 0, "ĐỦ": 0}
+    hom_nay = datetime.now(VN).strftime("%Y-%m-%d")
     with ThreadPoolExecutor(max_workers=SO_LUONG) as ex:
-        for i, f in enumerate(as_completed([ex.submit(cap_nhat, m) for m in ds]), 1):
+        tasks = [ex.submit(cap_nhat, m, bb) for m, bb in viec]
+        for i, f in enumerate(as_completed(tasks), 1):
             ma, nguon, n, a, b = f.result()
             if nguon in dem:
                 dem[nguon] += 1
                 if nguon == "LỖI":
-                    print(f"  [{i}/{len(ds)}] ✗ {ma}: {a}", flush=True)
+                    print(f"  [{i}/{len(viec)}] ✗ {ma}: {a}", flush=True)
             else:
-                print(f"  [{i}/{len(ds)}] ✓ {ma}: {n} phiên ({a} → {b}) từ {nguon}", flush=True)
-    bo_sung_hom_nay(ds)
-    print(f"Xong. Đã đủ sẵn {dem['ĐỦ']} mã, lỗi {dem['LỖI']} mã, hẹn lần sau {dem['HẸN']} mã.", flush=True)
-    if dem["LỖI"] == len(ds):
-        sys.exit(1)
+                kiem_tra[ma] = hom_nay
+                print(f"  [{i}/{len(viec)}] ✓ {ma}: {n} phiên ({a} → {b}) từ {nguon}", flush=True)
+    json.dump(kiem_tra, open(kt_file, "w", encoding="utf-8"), indent=0, sort_keys=True)
+    # 4) Mã vừa tải bù từ DNSE nhưng DNSE chưa có nến hôm nay -> thêm lại từ bot
+    them2 = bo_sung_tu_bot(cp, live, sorted(doc_file("VNINDEX")))
+    print(f"Xong. Từ bot: {len(them) + len(them2)} mã · DNSE lỗi {dem['LỖI']} mã, hẹn lần sau {dem['HẸN']} mã.", flush=True)
 
 
 if __name__ == "__main__":
