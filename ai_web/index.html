@@ -139,6 +139,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <div class="ctool">
 <div class="seg" role="group" aria-label="Khung nến"><button data-tf="W">1 tuần</button><button data-tf="D">1 ngày</button><button data-tf="H">1 giờ</button></div>
 <div class="seg" role="group" aria-label="Khoảng thời gian"><button data-rg="3">3 tháng</button><button data-rg="6">6 tháng</button><button data-rg="12">1 năm</button></div>
+<div class="seg" id="segBD" role="group" aria-label="Lớp Bắt Đáy"><button id="tgBD" type="button">Hiện Bắt Đáy</button></div>
 <button class="fsb" id="fsb" type="button" aria-label="Xem toàn màn hình">⛶ Toàn màn hình</button>
 </div>
 <div class="legend" id="legend"></div>
@@ -231,7 +232,7 @@ const XU=x=>x===1?'<span class="up">▲ Tăng</span>':x===-1?'<span class="dn">�
 const knHtml=k=>`<span class="kn kn-${KN[k]||'THEO'}">${esc(k||'–')}</span>`;
 let K=null,sel=null,sortK='kn',sortDir=1,tab='n5',LV=null,DJ=null,BDK=null,REC=null,CH=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let STRAT=ls('ai_strat')||'cc',TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6);
+let STRAT=ls('ai_strat')||'cc',TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6),BDCC=ls('ai_bdcc')!=='0';
 const cacheN={},cacheH1={},cacheHD={};
 const OR='#f08c00';
 // ---- Giá thời gian thực: bot tín hiệu ghi ai_live.json + data.json mỗi 5 phút trong phiên ----
@@ -366,9 +367,10 @@ function serie(){
 
 const svg=$('svg');
 function lgd(){
-  $('legend').innerHTML=STRAT==='cc'?'<span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span>'+(TF==='D'?'<span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span>':'')+'<span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>'
+  $('legend').innerHTML=STRAT==='cc'?'<span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span>'+(TF==='D'?'<span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span>':'')+'<span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>'+(BDCC?`<span><i style="border-top:1.5px dashed ${OR};height:0"></i>Dải ATX</span><span><b style="color:${OR}">●</b> Chờ mua / chờ bán</span><span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán (Bắt Đáy)</span>`:'')
     :`<span><i style="border-top:1.5px dashed ${OR};height:0"></i>Dải ATX (EMA50 ± 2,5 ATR50)</span><span><b style="color:${OR}">●</b> Chờ mua (dưới) / chờ bán (trên)</span><span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán</span><span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>`;
   document.querySelectorAll('[data-tf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===TF));
+  $('segBD').hidden=STRAT!=='cc';$('tgBD').setAttribute('aria-pressed',BDCC);
   document.querySelectorAll('[data-rg]').forEach(b=>{b.setAttribute('aria-pressed',TF!=='H'&&+b.dataset.rg===RG);b.disabled=TF==='H'});
   $('chartNote').textContent=TF==='H'?'Khung 1 giờ: hiện toàn bộ dữ liệu bot lưu (khoảng 1–1,5 tháng gần nhất), cập nhật mỗi 5 phút trong phiên.'
     :STRAT==='cc'&&TF==='D'?'Nến dự kiến vẽ theo mức % AI dự báo cho 5 và 20 phiên, kèm vùng sai số khi kiểm tra. Mức % dự báo chưa chính xác hơn cách đoán "giá đứng yên", chỉ xem như kịch bản tham khảo.'
@@ -387,39 +389,41 @@ function draw(){
       fut.push({o:prev,c,h:Math.max(prev,c)+atr*.25,l:Math.min(prev,c)-atr*.25,bh:last*(1+rr+e),bl:last*(1+rr-e)});prev=c}}
   const lvAI=ccS&&TF!=='W'&&r?.kn==='MUA'?[[r.sl,'Cắt lỗ','var(--dn)'],[r.t1,'MT1','var(--up)'],[r.t2,'MT2','var(--up)']]:[];
   const zNear=ccS?(S.zones||[]).filter(z=>z.tren>=last*.75&&z.duoi<=last*1.3):[];
-  const bd=bdS?S.bd:null,tt=bdS?S.bdtt:null;
+  const bd=bdS||(ccS&&BDCC)?S.bd:null,tt=bdS?S.bdtt:null;
   const bdLv=tt&&tt.eq?[[tt.eq,'Giá mua','var(--mute)'],[tt.sl,'Cắt lỗ','var(--dn)'],[tt.t1,'T1','var(--up)'],[tt.t2,'T2','var(--up)']].filter(x=>x[0]!=null):[];
-  const bdv=[];if(bd)for(let i=0;i<N;i++){for(const a of [bd.u,bd.dl]){const v=a?.[s+i];if(v!=null)bdv.push(v)}}
-  const vals=D.flatMap(d=>[d.h,d.l]).concat(fut.flatMap(f=>[f.bh,f.bl]),lvAI.map(x=>x[0]),zNear.flatMap(z=>[z.duoi,z.tren]),bdv,bdLv.map(x=>x[0]));
+  // Thang giá theo NẾN (+ nến dự kiến). Dải ATX, vùng, mức lệnh nằm ngoài khung thì bị cắt, không làm nến nhỏ lại
+  const vals=D.flatMap(d=>[d.h,d.l]).concat(fut.flatMap(f=>[f.bh,f.bl]));
   let hi=Math.max(...vals),lo=Math.min(...vals);const pad=(hi-lo)*.04||hi*.02;hi+=pad;lo-=pad;
   const pl=4,pr=W<520?44:58,pt=8,pv=H*.13,pb=22,ph=H-pt-pb-pv,cw=(W-pl-pr)/(N+F+1);
   const Y=v=>pt+(hi-v)/(hi-lo)*ph,X=i=>pl+cw*i+cw/2,vmax=Math.max(...D.map(d=>d.v))||1,xEnd=W-pr;
-  let o='';
+  let o=`<defs><clipPath id="cp"><rect x="${pl}" y="${pt}" width="${xEnd-pl}" height="${ph}"/></clipPath></defs>`;
   for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4;o+=`<line x1="${pl}" x2="${xEnd}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${xEnd+5}" y="${Y(v)+4}" font-size="11" fill="var(--mute)">${esc(vn(v,v>=100?0:2))}</text>`}
   const dd=t=>TF==='H'?t.slice(8,10)+'/'+t.slice(5,7)+(W<520?'':' '+t.slice(11,13)+'h'):t.slice(8,10)+'/'+t.slice(5,7)+(W<520?'':'/'+t.slice(2,4));
   const buoc=Math.max(TF==='W'?2:5,Math.round(N/(W<520?3:7)));
   for(let i=N-1;i>=0;i-=buoc){if(i<buoc/2&&i!==N-1)break;
     o+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)" stroke-opacity=".6"/><text x="${X(i)}" y="${H-5}" font-size="11" text-anchor="middle" fill="var(--mute)">${esc(dd(D[i].t))}</text>`}
+  o+='<g clip-path="url(#cp)">';
   for(const z of zNear){const x0=z.k==='tuan'&&TF!=='W'?pl:Math.max(pl,X(z.tu-s)-cw/2),y1=Y(Math.min(hi,z.tren)),y2=Y(Math.max(lo,z.duoi));if(y2<=pt||y1>=pt+ph)continue;
     const col=z.loai==='cau'?'11,138,76':'217,48,37';
     o+=z.k==='tuan'?`<rect x="${x0}" y="${y1}" width="${xEnd-x0}" height="${Math.max(2,y2-y1)}" fill="rgba(${col},${TF==='W'?(z.moi?.26:.13):.07})" stroke="rgb(${col})" stroke-dasharray="6 4" stroke-width="1.2"/>`
       :`<rect x="${x0}" y="${y1}" width="${xEnd-x0}" height="${Math.max(2,y2-y1)}" fill="rgba(${col},${z.moi?.26:.13})"/>`}
+  o+='</g>';
   const xf=k=>X(N+k);
   if(F){o+=`<path d="M${X(N-1)},${Y(last)} ${fut.map((f,k)=>`L${xf(k)},${Y(f.bh)}`).join(' ')} ${fut.map((f,k)=>`L${xf(F-1-k)},${Y(fut[F-1-k].bl)}`).join(' ')} Z" fill="#4f7bff" fill-opacity=".12"/><line x1="${X(N-.5)}" x2="${X(N-.5)}" y1="${pt}" y2="${pt+ph}" stroke="var(--mute)" stroke-dasharray="2 3"/>`;
     fut.forEach((f,k)=>{const x=xf(k),bw=Math.max(1,cw*.6),y1=Y(Math.max(f.o,f.c)),y2=Y(Math.min(f.o,f.c)),up=f.c>=f.o;
       o+=`<line x1="${x}" x2="${x}" y1="${Y(f.h)}" y2="${Y(f.l)}" stroke="#4f7bff" stroke-opacity=".7"/><rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${up?'#4f7bff':'none'}" fill-opacity=".55" stroke="#4f7bff"/>`});
-    o+=`<text x="${xf(F-1)}" y="${H-5}" font-size="11" text-anchor="end" fill="#4f7bff" font-weight="600">+20 phiên</text>`}
+    o+=`<text x="${xf(F-1)}" y="${pt+12}" font-size="11" text-anchor="end" fill="#4f7bff" font-weight="600">+20 phiên dự kiến</text>`}
   // dải ATX: chỉ 2 đường nét đứt mảnh, không tô nền
   if(bd){const ln=a=>{let p='',m=false;for(let i=0;i<N;i++){const v=a?.[s+i];if(v==null){m=false;continue}p+=(m?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)+' ';m=true}return p};
-    o+=`<path d="${ln(bd.u)}" fill="none" stroke="${OR}" stroke-width="1" stroke-dasharray="4 3"/><path d="${ln(bd.dl)}" fill="none" stroke="${OR}" stroke-width="1" stroke-dasharray="4 3"/>`}
+    o+=`<g clip-path="url(#cp)"><path d="${ln(bd.u)}" fill="none" stroke="${OR}" stroke-width="1" stroke-dasharray="4 3"/><path d="${ln(bd.dl)}" fill="none" stroke="${OR}" stroke-width="1" stroke-dasharray="4 3"/></g>`}
   D.forEach((d,i)=>{const x=X(i),up=d.c>=d.o,col=up?'var(--up)':'var(--dn)',bw=Math.max(1,cw*.66),y1=Y(Math.max(d.o,d.c)),y2=Y(Math.min(d.o,d.c));
     o+=`<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${col}"/><rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;
     if(d.live)o+=`<rect x="${x-bw/2-2}" y="${Y(d.h)-2}" width="${bw+4}" height="${Y(d.l)-Y(d.h)+4}" fill="none" stroke="var(--wa)" stroke-width="1.5" rx="2"/>`;
     const vh=d.v/vmax*(pv-6);o+=`<rect x="${x-bw/2}" y="${H-pb-vh}" width="${bw}" height="${vh}" fill="${col}" fill-opacity=".35"/>`});
-  if(bd){const tri=(i,up)=>{const x=X(i),y=up?Y(D[i].l)+6:Y(D[i].h)-6,w=Math.max(4,Math.min(7,cw*.8));return up?`<path d="M${x},${y} L${x-w},${y+w*1.5} L${x+w},${y+w*1.5} Z" fill="var(--up)"/>`:`<path d="M${x},${y} L${x-w},${y-w*1.5} L${x+w},${y-w*1.5} Z" fill="var(--dn)"/>`};
+  if(bd){const w=Math.max(7,Math.min(11,cw*1.4)),tri=(i,up)=>{const x=X(i),y=up?Y(D[i].l)+9:Y(D[i].h)-9;return up?`<path d="M${x},${y} L${x-w},${y+w*1.7} L${x+w},${y+w*1.7} Z" fill="#12b76a" stroke="#fff" stroke-width="1.2"/>`:`<path d="M${x},${y} L${x-w},${y-w*1.7} L${x+w},${y-w*1.7} Z" fill="#f04438" stroke="#fff" stroke-width="1.2"/>`};
     const vis=a=>(a||[]).map(i=>i-s).filter(i=>i>=0&&i<N);
-    for(const i of vis(bd.cd))o+=`<circle cx="${X(i)}" cy="${Y(D[i].l)+4}" r="2.6" fill="${OR}"/>`;
-    for(const i of vis(bd.ct))o+=`<circle cx="${X(i)}" cy="${Y(D[i].h)-4}" r="2.6" fill="${OR}"/>`;
+    for(const i of vis(bd.cd))o+=`<circle cx="${X(i)}" cy="${Y(D[i].l)+4}" r="3" fill="${OR}"/>`;
+    for(const i of vis(bd.ct))o+=`<circle cx="${X(i)}" cy="${Y(D[i].h)-4}" r="3" fill="${OR}"/>`;
     for(const i of vis(bd.b))o+=tri(i,true);for(const i of vis(bd.s))o+=tri(i,false)}
   if(bdLv.length){const ix=chiSo(D.map(d=>d.t));let i0=N-1;
     const md=tt.d&&/(\d\d)\/(\d\d)\/(\d{4})(?: (\d\d:\d\d))?/.exec(tt.d);
@@ -461,6 +465,7 @@ function datStrat(v){STRAT=v;ls('ai_strat',v);document.querySelectorAll('#stab b
 $('stab').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)datStrat(b.dataset.s)};
 document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TF=b.dataset.tf;ls('ai_tf',TF);if(sel)chon(sel,true)});
 document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{RG=+b.dataset.rg;ls('ai_rg',String(RG));draw()});
+$('tgBD').onclick=()=>{BDCC=!BDCC;ls('ai_bdcc',BDCC?'1':'0');draw()};
 const fw=$('figwrap');
 $('fsb').onclick=async()=>{
   if(document.fullscreenElement){document.exitFullscreen();return}
