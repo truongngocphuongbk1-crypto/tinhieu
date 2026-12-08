@@ -99,14 +99,15 @@ GIO_TONG_KET = 15                   # sau 15h (giờ VN) gửi 1 tin tổng kế
 NGANH = """
 Ngân hàng: ABB ACB BID BVB CTG EIB HDB KLB LPB MBB MSB NAB NVB OCB SHB SSB STB TCB TPB VCB VIB VPB
 Chứng khoán: AGR BSI BVS CTS FTS LPS ORS SBS SHS SSI TCX TVS VCI VCK VDS VFS VIX VND VPX
+Bảo hiểm & Tài chính: BVH EVF
 BĐS dân cư: CEO DIG DXG DXS EVG HDC KDH KHG KOS LDG NLG NTL NVL PDR TCH VHM VIC VPI VPL VRE
 BĐS KCN: BCM GVR IDC KBC SIP SZC VGC
-Xây dựng & Đầu tư công: CII CTD DPG FCN HBC HHV HUT LCG
-Vật liệu XD & Nhựa: AAA APH BMP HII HT1 NTP
-Thép: HPG HSG NKG TVN VGS
+Xây dựng & Đầu tư công: CII CTD DPG FCN HBC HHV HUT LCG VVS
+Vật liệu, Nhựa & Công nghiệp: AAA APH BMP HII HT1 NTP DHC PAC
+Thép & Khoáng sản: HPG HSG NKG TVN VGS CST KSV MSR
 Dầu khí: BSR GAS OIL PLC PLX PVB PVC PVD PVP PVS PVT
 Điện & Năng lượng: GEE GEG GEL GEX HDG PC1 POW PPC QTP REE SJD TV2
-Hóa chất & Phân bón: BFC CSV DCM DDV DGC DPM LAS
+Hóa chất, Phân bón & Dược: BFC CSV DCM DDV DGC DPM LAS DCL
 Cao su: CSM DPR DRC DRI PHR
 Thủy sản: ANV ASM FMC IDI VHC
 Dệt may: GIL MSH TCM TNG VGT
@@ -114,11 +115,6 @@ Bán lẻ & Phân phối: DGW FRT MWG PET PNJ
 Thực phẩm & Nông nghiệp: BAF HAG HNG MCH MML MSN PAN SAB VNM
 Cảng, Vận tải & Hàng không: DXP GMD HAH HHS PHP VJC VOS VSC VTO VTP
 Công nghệ & Viễn thông: CMG CTR FOX FPT VGI
-Bảo hiểm & Tài chính: BVH EVF
-Khoáng sản & Than: CST KSV MSR
-Dược phẩm & Y tế: DCL
-Giấy & Bao bì: DHC
-Công nghiệp & Máy móc: PAC VVS
 """
 MA_NGANH = {m: dong.split(":")[0].strip() for dong in NGANH.strip().splitlines() for m in dong.split(":")[1].split()}
 # ========================================================
