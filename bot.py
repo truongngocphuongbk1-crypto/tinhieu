@@ -116,6 +116,9 @@ Cảng, Vận tải & Hàng không: DXP GMD HAH HHS PHP VJC VOS VSC VTO VTP
 Công nghệ & Viễn thông: CMG CTR FOX FPT VGI
 Bảo hiểm & Tài chính: BVH EVF
 Khoáng sản & Than: CST KSV MSR
+Dược phẩm & Y tế: DCL
+Giấy & Bao bì: DHC
+Công nghiệp & Máy móc: PAC VVS
 """
 MA_NGANH = {m: dong.split(":")[0].strip() for dong in NGANH.strip().splitlines() for m in dong.split(":")[1].split()}
 # ========================================================
@@ -1070,6 +1073,83 @@ def xep_nganh(rows):
     return kq
 
 
+# Bảng xếp hạng sức mạnh RS: Ngày = 1 phiên, Tuần = 5 phiên, Tháng = 20 phiên
+KY_RS = {"ngay": 1, "tuan": 5, "thang": 20}
+
+
+def _loi_nhuan(c, n, lui=0):
+    """% thay đổi giá sau n phiên, tính lùi lại `lui` phiên (lui=1 -> số liệu của phiên trước)."""
+    k = len(c) - 1 - lui
+    if k - n < 0 or not c[k - n]:
+        return None
+    return (c[k] / c[k - n] - 1) * 100
+
+
+def _thu_hang(vals):
+    """Hạng 1 = cao nhất. Trả về list hạng theo đúng thứ tự vals."""
+    th = sorted(range(len(vals)), key=lambda i: -vals[i])
+    out = [0] * len(vals)
+    for r, i in enumerate(th):
+        out[i] = r + 1
+    return out
+
+
+def _diem_rs(vals):
+    """Điểm RS 1-99 theo phần trăm thứ hạng (99 = mạnh nhất, 1 = yếu nhất)."""
+    n = len(vals)
+    if n == 1:
+        return [50]
+    th = sorted(range(n), key=lambda i: vals[i])
+    out = [0] * n
+    for r, i in enumerate(th):
+        out[i] = 1 + round(98 * r / (n - 1))
+    return out
+
+
+def xep_hang_rs(co, kq_idx):
+    """Xếp hạng RS cho từng mã và từng nhóm ngành theo 3 kỳ Ngày / Tuần / Tháng."""
+    vni = kq_idx.get("VNINDEX")
+    vni_c = vni["c"] if isinstance(vni, dict) else None
+    out = {}
+    for ky, n in KY_RS.items():
+        ds = []
+        for m, d in co.items():
+            c = d["c"]
+            r0, r1 = _loi_nhuan(c, n), _loi_nhuan(c, n, 1)
+            if r0 is None:
+                continue
+            ds.append(dict(m=m, ng=MA_NGANH.get(m, "Khác"), p=c[-1], r=r0, r1=r1 if r1 is not None else r0))
+        if not ds:
+            continue
+        rs = _diem_rs([x["r"] for x in ds])
+        h0, h1 = _thu_hang([x["r"] for x in ds]), _thu_hang([x["r1"] for x in ds])
+        v0 = _loi_nhuan(vni_c, n) if vni_c else None
+        ma = []
+        for x, a, b, s in zip(ds, h0, h1, rs):
+            x.update(rs=s)
+            ma.append([x["m"], x["ng"], round(x["p"], 2), round(x["r"], 2), s, a, b,
+                       round(x["r"] - v0, 2) if v0 is not None else None])
+        ma.sort(key=lambda z: z[5])
+        # Nhóm ngành: sức mạnh = trung vị % thay đổi các mã trong ngành (không bị 1 mã kéo lệch)
+        nhom = {}
+        for x in ds:
+            nhom.setdefault(x["ng"], []).append(x)
+        ten = list(nhom)
+        g0 = [trung_vi([x["r"] for x in nhom[t]]) for t in ten]
+        g1 = [trung_vi([x["r1"] for x in nhom[t]]) for t in ten]
+        gh0, gh1, grs = _thu_hang(g0), _thu_hang(g1), _diem_rs(g0)
+        ng = []
+        for i, t in enumerate(ten):
+            xs = nhom[t]
+            manh = max(xs, key=lambda x: x["r"])
+            ng.append([t, len(xs), round(g0[i], 2), grs[i], gh0[i], gh1[i],
+                       round(100 * sum(1 for x in xs if x["r"] > 0) / len(xs)),
+                       round(sum(x["rs"] for x in xs) / len(xs)), manh["m"], round(manh["r"], 2)])
+        ng.sort(key=lambda z: z[4])
+        out[ky] = dict(n=n, vni=round(v0, 2) if v0 is not None else None, ma=ma, nganh=ng)
+    return out
+
+
 def fmt_ngay(s):
     return f"{s[8:10]}/{s[5:7]}/{s[0:4]}" + (f" {s[11:16]}" if len(s) > 10 else "")
 
@@ -1248,6 +1328,7 @@ def main():
     print("Cơ hội / Rủi ro:", ch)
     data = dict(asof=now.strftime("%H:%M %d/%m/%Y"), idx=idx, tabs=tabs, dt=dt, ch=ch,
                 nganh={t: xep_nganh(r) for t, r in nganh_raw.items()}, symbols=ds, missing=thieu,
+                rs=_safe(xep_hang_rs, co, kq_idx),   # bảng xếp hạng sức mạnh RS Ngày / Tuần / Tháng
                 phien=cs["t"][-150:],   # danh sách ngày giao dịch gần nhất (trang Giao dịch thử dùng để tính T+2)
                 telegram=os.environ.get("TELEGRAM_LINK", ""))
     # ----- Tài khoản ảo: chốt giao dịch 1 lần/phiên sau giờ đóng cửa -----

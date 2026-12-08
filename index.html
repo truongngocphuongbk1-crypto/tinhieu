@@ -105,6 +105,13 @@ td small{color:var(--mut)}
 #dcv{width:100%;max-width:680px;aspect-ratio:1/1;display:block;margin:0 auto;cursor:pointer}
 .pu{color:#a855f7;font-weight:700}
 .dtnote{color:var(--mut);font-size:12px;text-align:center;margin:6px 0 10px;line-height:1.5}
+.rsh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.rsh h3{margin:0;color:var(--hd);font-size:17px}.rsh small{color:var(--mut)}
+.rsbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px;background:var(--c)}
+.rsv{display:inline-block;min-width:34px;text-align:center;padding:1px 6px;border-radius:4px;font-weight:800;color:#fff}
+.rsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:18px}
+#rsw select{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:4px 6px;font:inherit}
+#rsw td.ng{text-align:left;white-space:normal}#rsw tr.rsel td{background:rgba(232,164,44,.16)}#rsw tr[data-g]{cursor:pointer}
 #dtip{position:fixed;pointer-events:none;background:rgba(15,23,42,.94);color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.5;display:none;z-index:50}
 </style>
 </head>
@@ -136,6 +143,17 @@ td small{color:var(--mut)}
   <div class="tw" style="max-height:520px"><table style="min-width:620px"><thead><tr><th>Mã CK</th><th>Giá</th><th>+/-</th><th>KL so với TB</th><th>Mua - Bán chủ động</th><th>GTGD (tỷ)</th><th>Điểm</th><th class="ctr">Nhóm</th></tr></thead><tbody id="dtb"></tbody></table></div>
 </div>
 <div id="dtip"></div>
+<div id="rsw" hidden>
+  <h2 style="margin-bottom:6px">BẢNG XẾP HẠNG SỨC MẠNH RS</h2>
+  <div style="text-align:center"><div class="vw" id="rsk"></div></div>
+  <div class="rsgrid">
+    <div><div class="rsh"><h3>Xếp hạng nhóm ngành</h3><small id="rsgn"></small></div>
+      <div class="tw" style="max-height:640px"><table style="min-width:560px"><thead><tr><th class="ctr">Hạng</th><th style="text-align:left">Nhóm ngành</th><th>Số mã</th><th>+/- ngành</th><th>Điểm RS</th><th>% mã tăng</th><th>Mã mạnh nhất</th></tr></thead><tbody id="rsgb"></tbody></table></div></div>
+    <div><div class="rsh"><h3>Xếp hạng cổ phiếu</h3><select id="rsng"></select></div>
+      <div class="tw" style="max-height:640px"><table style="min-width:560px"><thead><tr><th class="ctr">Hạng</th><th>Mã CK</th><th style="text-align:left">Ngành</th><th>Giá</th><th>+/-</th><th>So VNINDEX</th><th>Điểm RS</th></tr></thead><tbody id="rsb"></tbody></table></div></div>
+  </div>
+  <p class="dtnote">Điểm RS 1–99: so % tăng/giảm của mỗi mã với tất cả các mã còn lại trong cùng kỳ (99 = mạnh nhất). Ngày = 1 phiên, Tuần = 5 phiên, Tháng = 20 phiên.<br>Sức mạnh ngành = trung vị % tăng/giảm các mã trong ngành. Mũi tên ▲▼ = số bậc hạng tăng/giảm so với phiên trước. Bấm vào nhóm ngành để lọc mã, bấm vào mã để xem đồ thị.</p>
+</div>
 <div id="tkw" hidden></div>
       <details id="miss"><summary id="ms"></summary><div id="ml"></div></details>
     </div>
@@ -207,11 +225,11 @@ async function load(){
 const tx=s=>s==null?s:String(s).replace(/MUA/g,'XANH').replace(/BÁN/g,'HỒNG').replace(/Mua/g,'Xanh').replace(/Bán/g,'Hồng').replace(/mua/g,'xanh').replace(/bán/g,'hồng');
 function rbClass(r){return/^MUA$/i.test(r)?'rb buy':/^BÁN$/i.test(r)?'rb sell':'rb hold'}
 function render(){
-$('vw').innerHTML='';[['tin','Bảng tín hiệu'],['nganh','Theo ngành'],['dt','Dòng tiền'],['tk','Tài khoản ảo']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=v===view?'on':'';b.onclick=async()=>{view=v;flt="Tất cả";try{localStorage.setItem('sbview',v)}catch(e){}if(v==='tk'&&tkMode==='bot')await tkLoad();render()};$('vw').appendChild(b)});
+$('vw').innerHTML='';[['tin','Bảng tín hiệu'],['nganh','Theo ngành'],['rs','Sức mạnh RS'],['dt','Dòng tiền'],['tk','Tài khoản ảo']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=v===view?'on':'';b.onclick=async()=>{view=v;flt="Tất cả";try{localStorage.setItem('sbview',v)}catch(e){}if(v==='tk'&&tkMode==='bot')await tkLoad();render()};$('vw').appendChild(b)});
  $('tabs').innerHTML='';TABN.filter(t=>!is1h(t)).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.className=t===goc(tab)?'on':'';b.onclick=()=>{tab=t;flt="Tất cả";try{localStorage.setItem('sbtab',t)}catch(e){}render()};$('tabs').appendChild(b)});
  // Nút chọn khung thời gian (tab nào có Khung 1 giờ thì hiện)
  const g0=goc(tab);
- const an=view==='dt'||view==='tk';$('tabs').hidden=an;$('kh').hidden=!H1[g0]||an;$('flt').hidden=view==='tk';$('kh').innerHTML='';
+ const an=view==='dt'||view==='tk'||view==='rs';$('tabs').hidden=an;$('kh').hidden=!H1[g0]||an;$('flt').hidden=view==='tk';$('kh').innerHTML='';
  (H1[g0]?[[g0,'Khung 1 ngày'],[H1[g0],'Khung 1 giờ']]:[]).forEach(([t,nh])=>{const b=document.createElement('button');b.textContent=nh;b.className=t===tab?'on':'';b.onclick=()=>{tab=t;flt="Tất cả";try{localStorage.setItem('sbtab',t)}catch(e){}render()};$('kh').appendChild(b)});
  const dem=demTH();$('flt').innerHTML='';(view!=='tin'?[]:["Tất cả","MUA","NẮM GIỮ","BÁN"]).forEach(f=>{const b=document.createElement('button');b.textContent=tx(f)+' ('+dem[f]+')';b.className=f===flt?'on':'';b.onclick=()=>{flt=f;render()};$('flt').appendChild(b)});
  const i=document.createElement('input');i.placeholder='Tìm mã…';i.value=q;i.oninput=e=>{q=e.target.value.toUpperCase();rows()};$('flt').appendChild(i);
@@ -225,7 +243,7 @@ function demTH(){const cur=D.tabs[tab]||{},d={"Tất cả":0,"MUA":0,"NẮM GI�
   if(/^CHỜ MUA$/i.test(rb))d.cx++;else if(!/CHỜ/i.test(rb)){d["Tất cả"]++;if(/^MUA$/i.test(rb))d.MUA++;else if(/^BÁN$/i.test(rb))d["BÁN"]++;else if(/GIỮ/i.test(rb))d["NẮM GIỮ"]++}
   if(r.ws!=null)d.ch++});return d}   // thứ tự nhóm trong bảng tín hiệu
 function rows(){
-$('tbw').hidden=view!=='tin';$('ngw').hidden=view!=='nganh';$('dtw').hidden=view!=='dt';$('tkw').hidden=view!=='tk';if(view==='nganh')rowsN();if(view==='dt')rowsD();if(view==='tk')rowsTK();
+$('tbw').hidden=view!=='tin';$('ngw').hidden=view!=='nganh';$('dtw').hidden=view!=='dt';$('tkw').hidden=view!=='tk';$('rsw').hidden=view!=='rs';if(view==='rs')rowsRS();if(view==='nganh')rowsN();if(view==='dt')rowsD();if(view==='tk')rowsTK();
  const cur0=D.tabs[tab]||{},cur=Object.assign({},cur0);
  // Đang tìm mã: tìm trong TẤT CẢ các mã (bỏ qua nút lọc); mã không có tín hiệu vẫn hiện, ghi ĐỨNG NGOÀI / CHỜ XANH
  if(q)(D.symbols||[]).filter(m=>m.includes(q)).forEach(m=>{const r=cur0[m];if(r&&r.p!=null&&!/CHỜ/i.test(r.rb))return;const x=(D.dt||{})[m];
@@ -270,6 +288,28 @@ const st=x.hn?(xa?'<span class="lb mua">XANH</span>':'<span class="lb ban">HỒN
 const lv=x.muc==null?'–':xa?`SL <b>${nf(x.muc,dec)}</b>`:`Vào lại &gt; <b>${nf(x.muc,dec)}</b>`;
 h+=`<tr class="${x.hn?(xa?'buyrow':'sellrow'):''}"><td class="tkc ${xa?'sx':'sh'}" data-m="${x.m}" tabindex="0">${x.m}</td><td class="${cls(x.c)}">${nf(x.p,dec)}</td><td class="${cls(x.c)}">${arrow(x.c)}${nf(Math.abs(x.c))}%</td><td class="ctr">${st}</td><td class="${cls(x.pl)}">${sg(x.pl)}%</td><td>T+${x.t} <small class="${xa?'xg':'hg'}">${xa?'giữ':'ngoài'}</small></td><td>${lv}</td><td>${dot(x.sm)} <b>${x.sm}</b> <small>(${sg(x.r)}%)</small></td></tr>`})});
 $('ngb').innerHTML=h||`<tr><td colspan="8" class="empty">${G.length?'Không có mã phù hợp.':'Chưa có dữ liệu ngành, chờ bot chạy lượt kế tiếp (khoảng 5 phút).'}</td></tr>`;
+}
+// ================= SỨC MẠNH RS =================
+let rsKy='ngay',rsNg='';try{rsKy=localStorage.getItem('sbrsky')||rsKy}catch(e){}
+const RSKY=[['ngay','Ngày'],['tuan','Tuần'],['thang','Tháng']];
+const rsMau=v=>v>=80?'#16a34a':v>=60?'#65a30d':v>=40?'#ca8a04':v>=20?'#ea580c':'#dc2626';
+const rsO=v=>`<span class="rsv" style="background:${rsMau(v)}">${v}</span>`;
+const rsDoi=(a,b)=>{const d=b-a;return d?`<small class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</small>`:'<small>■</small>'};
+const sg2=v=>v==null?'–':(v>0?'+':'')+nf(v)+'%';
+function rowsRS(){
+ const R=(D.rs&&typeof D.rs==='object')?D.rs:{},X=R[rsKy];
+ $('rsk').innerHTML=RSKY.map(([k,t])=>`<button data-k="${k}" class="${k===rsKy?'on':''}">${t}</button>`).join('');
+ $('rsk').querySelectorAll('button').forEach(b=>b.onclick=()=>{rsKy=b.dataset.k;try{localStorage.setItem('sbrsky',rsKy)}catch(e){}rowsRS()});
+ if(!X){$('rsgb').innerHTML=$('rsb').innerHTML='<tr><td colspan="7" class="empty">Chưa có dữ liệu RS, chờ bot chạy lượt kế tiếp (khoảng 5 phút).</td></tr>';$('rsng').innerHTML='';$('rsgn').textContent='';return}
+ const ten=RSKY.find(z=>z[0]===rsKy)[1];
+ $('rsgn').innerHTML=`${X.nganh.length} nhóm · VNINDEX ${ten.toLowerCase()} <b class="${cls(X.vni||0)}">${sg2(X.vni)}</b>`;
+ if(rsNg&&!X.nganh.some(g=>g[0]===rsNg))rsNg='';
+ $('rsgb').innerHTML=X.nganh.map(g=>`<tr data-g="${g[0]}" class="${g[0]===rsNg?'rsel':''}"><td class="ctr"><b>${g[4]}</b> ${rsDoi(g[4],g[5])}</td><td class="ng"><b>${g[0]}</b></td><td>${g[1]}</td><td class="${cls(g[2])}">${sg2(g[2])}</td><td><span class="rsbar" style="width:${Math.max(4,g[3]*0.6)}px;--c:${rsMau(g[3])}"></span>${rsO(g[3])}</td><td>${g[6]}%</td><td>${g[8]} <small class="${cls(g[9])}">${sg2(g[9])}</small></td></tr>`).join('');
+ $('rsgb').querySelectorAll('tr[data-g]').forEach(t=>t.onclick=()=>{rsNg=rsNg===t.dataset.g?'':t.dataset.g;rowsRS()});
+ $('rsng').innerHTML=`<option value="">Tất cả ${X.ma.length} mã</option>`+X.nganh.map(g=>`<option ${g[0]===rsNg?'selected':''}>${g[0]}</option>`).join('');
+ $('rsng').onchange=e=>{rsNg=e.target.value;rowsRS()};
+ const ds=X.ma.filter(x=>(!rsNg||x[1]===rsNg)&&(!q||x[0].includes(q)));
+ $('rsb').innerHTML=ds.map(x=>{const dec=x[2]>1000?1:2;return`<tr><td class="ctr"><b>${x[5]}</b> ${rsDoi(x[5],x[6])}</td><td class="tkc" data-m="${x[0]}" tabindex="0">${x[0]}</td><td class="ng"><small>${x[1]}</small></td><td>${nf(x[2],dec)}</td><td class="${cls(x[3])}">${sg2(x[3])}</td><td class="${cls(x[7]||0)}">${sg2(x[7])}</td><td>${rsO(x[4])}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Không có mã phù hợp.</td></tr>';
 }
 // ================= TÀI KHOẢN ẢO =================
 // Mật khẩu -> mã SHA-256 -> tên file tk_xxxx.json do bot tạo. Sai mật khẩu = không tìm thấy file.
@@ -634,7 +674,7 @@ function hover(e){
  const k=Math.min(cn,hcur.c.length),r=$('cv').getBoundingClientRect(),bw=(r.width-CPL-CPR)/k,i=Math.floor((e.clientX-r.left-CPL)/bw);
  const nx=(i<0||i>=k)?null:i;if(nx!==hx){hx=nx;drawChart()}
 }
-['body','wb','sb','ngb','dtb','tkw'].forEach(id=>{
+['body','wb','sb','ngb','dtb','tkw','rsb'].forEach(id=>{
  $(id).addEventListener('click',e=>{const t=e.target.closest('[data-m]');if(t)openChart(t.dataset.m)});
  $(id).addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-m]');if(t)openChart(t.dataset.m)}});
 });
