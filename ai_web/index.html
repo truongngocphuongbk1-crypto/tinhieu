@@ -257,10 +257,17 @@ const giaOf=r=>{const L=live(r);return L?L[4]:r.gia};
 function mucGiu(r){
   const tk=(K?.tai_khoan?.dang_giu||[]).find(g=>g.ma===r.ma);
   if(tk)return {vao:tk.gia_mua,sl:tk.cat,t1:tk.t1,t2:tk.t2,ngay:tk.mua,tk:true};
-  const c=giaOf(r);if(!r.cau_gan||!c)return null;
-  const sl=r.cau_gan[0],R=c-sl;if(R<=0)return null;
+  const c=giaOf(r);if(!c)return null;
+  const dg=dayGan(cacheN[r.ma],c),slXa=r.cau_gan?r.cau_gan[0]:null;
+  const sl=dg?dg.v:slXa;if(sl==null)return null;const R=c-sl;if(R<=0)return null;
   const a=r.cung_gan&&r.cung_gan[0]>c+.5*R?r.cung_gan[0]:null,b=c+2*R;
-  return {vao:c,sl,t1:a?Math.min(a,b):b,t2:a?Math.max(a,b):c+4*R,tk:false}}
+  return {vao:c,sl,t1:a?Math.min(a,b):b,t2:a?Math.max(a,b):c+4*R,tk:false,dg,slXa}}
+// Đáy gần nhất (swing low) dưới giá hiện tại: nến có giá thấp nhất thấp hơn 3 nến trước và 3 nến sau, trong 60 phiên gần nhất.
+// Giá đóng cửa thủng đáy này = gãy cấu trúc tăng (đỉnh sau cao hơn, đáy sau cao hơn).
+function dayGan(n,c){if(!n?.l)return null;const L=n.l,N=L.length;
+  for(let i=N-4;i>=3&&N-i<=60;i--){const v=L[i];let ok=v<c*.995;for(let k=i-3;ok&&k<=i+3;k++)if(k!==i&&L[k]<v)ok=false;if(ok)return {v,t:n.t[i]}}
+  const k=Math.max(0,N-10),v=Math.min(...L.slice(k));if(v<c){const t=n.t[k+L.slice(k).indexOf(v)];return {v,t,sat:true}}   // đang giảm sát đáy: lấy đáy thấp nhất 10 phiên
+  return null}
 const bdOf=(m,gio)=>DJ?.tabs?.[gio?'Bắt Đáy (1 giờ)':'Bắt Đáy']?.[m]||null;   // trạng thái Bắt Đáy đúng như bot tín hiệu
 const BD_TT=['MUA','BÁN','CHỜ MUA','Giữ 1/2','NẮM GIỮ','CHỜ BÁN'];
 const bdKn=rb=>!rb?'<span class="mu">–</span>':`<span class="kn ${rb==='MUA'?'kn-MUA':rb==='BÁN'?'kn-BAN':rb==='CHỜ MUA'?'kn-CHO':rb==='CHỜ BÁN'?'kn-BD':'kn-GIU'}">${esc(rb)}</span>`;
@@ -312,6 +319,8 @@ const pc=(a,b)=>(b>=a?'+':'')+vn((b/a-1)*100,1)+'%';
 async function chon(m,lamMoi){
   sel=m;if(!lamMoi)renderBang();try{history.replaceState(null,'','#'+m)}catch(e){}
   const r0=K.ma.find(x=>x.ma===m);if(!r0)return;
+  try{if(!cacheN[m])cacheN[m]=await (await fetch('nen/'+encodeURIComponent(m)+'.json')).json()}catch(e){}
+  if(sel!==m)return;
   const g0=STRAT==='cc'?dmOf(r0):null,sg=g0?null:liveSig(r0),L=live(r0),r=g0?{...r0,kn:'NẮM GIỮ',vao:g0.vao,sl:g0.cat,t1:g0.t1,t2:g0.t2,ghi:r0.kn==='BÁN'?'Đang giữ – AI báo BÁN: '+(r0.ghi||''):'Robot đã mua, giữ đến khi chạm cắt lỗ hoặc mục tiêu'}:sg?{...r0,kn:'MUA',...sg,ghi:'Tín hiệu MUA đang hình thành trong phiên (giá thời gian thực)'}:r0;
   REC=r;
   $('cMa').textContent=m+' · '+vn(giaOf(r0),2);
@@ -324,7 +333,7 @@ async function chon(m,lamMoi){
     const lv=$('lv');
     if(g0){lv.hidden=false;lv.innerHTML=`<div><span>Giá mua</span><b>${vn(g0.vao,2)}</b> <i class="${(g0.lai??0)>=0?'up':'dn'}">Lãi ${(g0.lai??0)>=0?'+':''}${vn(g0.lai,1)}%</i></div><div><span>Cắt lỗ${g0.nua?' (giá mua)':''}</span><b class="dn">${vn(g0.cat,2)}</b><i class="dn">${pc(g0.vao,g0.cat)}</i></div><div><span>Mục tiêu 1 (bán 1/2)</span><b class="up">${vn(g0.t1,2)}</b><i class="up">${pc(g0.vao,g0.t1)}</i></div><div><span>Mục tiêu 2</span><b class="up">${vn(g0.t2,2)}</b><i class="up">${pc(g0.vao,g0.t2)}</i></div>`}
     else if(r.kn==='NẮM GIỮ'&&mucGiu(r0)){const m=mucGiu(r0),gn=giaOf(r0);lv.hidden=false;
-      lv.innerHTML=`<div><span>${m.tk?'Giá mua (TK ảo '+m.ngay.split('-').reverse().join('/')+')':'Giá tham chiếu (hiện tại)'}</span><b>${vn(m.vao,2)}</b>${m.tk?` <i class="${gn>=m.vao?'up':'dn'}">Lãi ${pc(m.vao,gn)}</i>`:''}</div><div><span>Cắt lỗ (SL)</span><b class="dn">${vn(m.sl,2)}</b><i class="dn">${pc(gn,m.sl)}</i></div><div><span>TP1 (bán 1/2)</span><b class="up">${vn(m.t1,2)}</b><i class="up">${pc(gn,m.t1)}</i></div><div><span>TP2</span><b class="up">${vn(m.t2,2)}</b><i class="up">${pc(gn,m.t2)}</i></div>`+(m.tk?'':`<div style="grid-column:1/-1;font-size:12px;color:var(--mute)">Mức tham khảo theo giá hiện tại: cắt lỗ khi đóng cửa dưới đáy vùng cầu gần nhất; TP theo vùng cung phía trên hoặc 2 lần / 4 lần khoảng rủi ro.</div>`)}
+      lv.innerHTML=`<div><span>${m.tk?'Giá mua (TK ảo '+m.ngay.split('-').reverse().join('/')+')':'Giá tham chiếu (hiện tại)'}</span><b>${vn(m.vao,2)}</b>${m.tk?` <i class="${gn>=m.vao?'up':'dn'}">Lãi ${pc(m.vao,gn)}</i>`:''}</div><div><span>Cắt lỗ (SL)</span><b class="dn">${vn(m.sl,2)}</b><i class="dn">${pc(gn,m.sl)}</i></div><div><span>TP1 (bán 1/2)</span><b class="up">${vn(m.t1,2)}</b><i class="up">${pc(gn,m.t1)}</i></div><div><span>TP2</span><b class="up">${vn(m.t2,2)}</b><i class="up">${pc(gn,m.t2)}</i></div>`+(m.tk?'':`<div style="grid-column:1/-1;font-size:12px;color:var(--mute)">Mức tham khảo theo giá hiện tại. ${m.dg?`SL = đáy gần nhất ngày ${m.dg.t.split('-').reverse().join('/')}: đóng cửa dưới mức này là <strong class="dn">gãy cấu trúc tăng</strong>.${m.dg.sat?' <strong class="wa">Giá đang sát đáy, cấu trúc ngắn hạn đã yếu.</strong>':''}`:'Chưa có đáy gần, SL = đáy vùng cầu gần nhất.'}${m.dg&&m.slXa?` Mốc xa hơn (đáy vùng cầu): ${vn(m.slXa,2)} (${pc(gn,m.slXa)}).`:''} TP theo vùng cung phía trên hoặc 2 lần / 4 lần khoảng rủi ro.</div>`)}
     else if(r.kn==='MUA'){lv.hidden=false;lv.innerHTML=`<div><span>Giá vào</span><b>${vn(r.vao,2)}</b></div><div><span>Cắt lỗ</span><b class="dn">${vn(r.sl,2)}</b><i class="dn">${pc(r.vao,r.sl)}</i></div><div><span>Mục tiêu 1 (bán 1/2)</span><b class="up">${vn(r.t1,2)}</b><i class="up">${pc(r.vao,r.t1)}</i></div><div><span>Mục tiêu 2</span><b class="up">${vn(r.t2,2)}</b><i class="up">${pc(r.vao,r.t2)}</i></div>`}
     else if(r.kn==='CHỜ MUA'&&r.vung){lv.hidden=false;lv.innerHTML=`<div class="vcm" style="grid-column:1/-1"><span>Vùng chờ mua (vùng cầu còn mới)</span><b class="up">${vn(r.vung[0],2)} – ${vn(r.vung[1],2)}</b> <i>cách giá hiện tại ${pc(giaOf(r0),r.vung[1])}</i></div>`}
     else lv.hidden=true;
