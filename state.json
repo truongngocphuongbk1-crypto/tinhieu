@@ -431,6 +431,8 @@
 "2026-12-09 10:00|VIX|bat_day_1h|b",
 "2026-12-09 10:00|VND|bat_day_1h|b",
 "2026-12-09 11:00|GMD|supertrend_1h|s",
+"2026-12-09 11:00|PVD|supertrend_1h|s",
+"2026-12-09 11:00|TVS|bat_day_1h|s",
 "2026-12-09|BFC|bat_day|s",
 "2026-12-09|BSR|bat_day|s",
 "2026-12-09|EIB|bat_day|s",
