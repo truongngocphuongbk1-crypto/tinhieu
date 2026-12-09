@@ -418,7 +418,9 @@
 "2026-12-09 10:00|CTR|supertrend_1h|s",
 "2026-12-09 10:00|CTS|bat_day_1h|b",
 "2026-12-09 10:00|CTS|supertrend_1h|b",
+"2026-12-09 10:00|DPR|supertrend_1h|b",
 "2026-12-09 10:00|FPT|supertrend_1h|s",
+"2026-12-09 10:00|MSH|bat_day_1h|b",
 "2026-12-09 10:00|SHS|bat_day_1h|b",
 "2026-12-09 10:00|SSI|supertrend_1h|b",
 "2026-12-09 10:00|TCH|bat_day_1h|b",
@@ -432,6 +434,7 @@
 "2026-12-09|FOX|supertrend|b",
 "2026-12-09|OIL|bat_day|s",
 "2026-12-09|PVB|bat_day|s",
+"2026-12-09|VDS|bat_day|b",
 "2026-12-09|VGS|supertrend|s"
 ],
 "tai_khoan": {
