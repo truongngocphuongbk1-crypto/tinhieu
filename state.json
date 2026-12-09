@@ -420,6 +420,7 @@
 "2026-12-09 10:00|CTS|supertrend_1h|b",
 "2026-12-09 10:00|DPR|supertrend_1h|b",
 "2026-12-09 10:00|FPT|supertrend_1h|s",
+"2026-12-09 10:00|MML|supertrend_1h|b",
 "2026-12-09 10:00|MSH|bat_day_1h|b",
 "2026-12-09 10:00|SHS|bat_day_1h|b",
 "2026-12-09 10:00|SSI|supertrend_1h|b",
@@ -432,6 +433,7 @@
 "2026-12-09|EIB|bat_day|s",
 "2026-12-09|EVF|bat_day|s",
 "2026-12-09|FOX|supertrend|b",
+"2026-12-09|MML|bat_day|b",
 "2026-12-09|OIL|bat_day|s",
 "2026-12-09|PVB|bat_day|s",
 "2026-12-09|VDS|bat_day|b",
@@ -1119,5 +1121,7 @@
 "bat_dau": "2026-11-19"
 }
 },
-"tk_ngay": "2026-12-08"
+"tk_ngay": "2026-12-08",
+"ai_da_mua": {},
+"ai_da_dong": []
 }
