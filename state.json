@@ -453,13 +453,17 @@
 "2026-12-09 13:00|VGS|bat_day_1h|b",
 "2026-12-09 13:00|VHM|supertrend_1h|b",
 "2026-12-09 14:00|AGR|supertrend_1h|b",
+"2026-12-09 14:00|BID|supertrend_1h|b",
 "2026-12-09 14:00|DPR|supertrend_1h|b",
 "2026-12-09 14:00|DXS|supertrend_1h|b",
 "2026-12-09 14:00|FTS|supertrend_1h|b",
 "2026-12-09 14:00|GEX|supertrend_1h|b",
 "2026-12-09 14:00|GMD|supertrend_1h|b",
+"2026-12-09 14:00|HAG|supertrend_1h|b",
 "2026-12-09 14:00|HII|supertrend_1h|b",
+"2026-12-09 14:00|OIL|bat_day_1h|b",
 "2026-12-09 14:00|ORS|bat_day_1h|s",
+"2026-12-09 14:00|REE|supertrend_1h|b",
 "2026-12-09 14:00|TV2|bat_day_1h|s",
 "2026-12-09 14:00|TV2|supertrend_1h|b",
 "2026-12-09 14:00|VDS|supertrend_1h|b",
@@ -1205,6 +1209,58 @@
 }
 },
 "tk_ngay": "2026-12-09",
-"ai_da_mua": {},
+"ai_da_mua": {
+"ASM": {
+"mua": "2026-12-09",
+"gio": "Cuối phiên",
+"vao": 3.83,
+"sl": 3.61,
+"t1": 4.27,
+"t2": 4.35,
+"vung": [
+3.62,
+3.86
+],
+"cat": 3.61,
+"nua": false,
+"it": true,
+"gia": 3.75,
+"lai": -2.09
+},
+"MSB": {
+"mua": "2026-12-09",
+"gio": "Cuối phiên",
+"vao": 15.45,
+"sl": 14.71,
+"t1": 16.94,
+"t2": 18.43,
+"vung": [
+14.75,
+14.95
+],
+"cat": 14.71,
+"nua": false,
+"it": true,
+"gia": 15.5,
+"lai": 0.32
+},
+"TCH": {
+"mua": "2026-12-09",
+"gio": "Cuối phiên",
+"vao": 12.2,
+"sl": 11.32,
+"t1": 13.97,
+"t2": 15.18,
+"vung": [
+11.35,
+12.05
+],
+"cat": 11.32,
+"nua": false,
+"it": true,
+"gia": 12.2,
+"lai": 0.0
+}
+},
 "ai_da_dong": []
 }
