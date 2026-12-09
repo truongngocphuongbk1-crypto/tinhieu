@@ -1181,6 +1181,88 @@ def so(x, d=2):
 
 
 # ---------------- Chương trình chính ----------------
+def tin_hieu_trong_phien(r, L):
+    """Giống liveSig() trên trang AI: nến hôm nay (đang chạy) có đủ điều kiện MUA của Cung – Cầu + AI không."""
+    d = r.get("dk") or {}
+    if not L or L[0] <= r.get("ngay", "") or r.get("kn") == "MUA" or not (d.get("tuan") and d.get("ngay") and d.get("ai")):
+        return None
+    _, o, h, l, c = L[:5]
+    if not c > o:
+        return None
+    for z in d.get("ung_vien") or []:
+        if l <= z[1] and z[0] < c <= z[1] * 1.04:
+            sl = z[0] * d.get("sl_he_so", 0.997)
+            R = c - sl
+            if R <= 0 or R / c > 0.15:
+                return None
+            cg = r.get("cung_gan")
+            a = cg[0] if cg and cg[0] > c + 0.5 * R else None
+            b = c + 2 * R
+            return dict(vao=round(c, 2), sl=round(sl, 2), t1=round(min(a, b) if a else b, 2),
+                        t2=round(max(a, b) if a else c + 4 * R, 2), vung=z)
+    return None
+
+
+def ai_da_mua(state, ai_live, now):
+    """Danh sách ĐÃ MUA của trang AI (Cung – Cầu + AI).
+    Mã vào danh sách ngay lần đầu có tín hiệu MUA (trong phiên hoặc cuối phiên) và GIỮ NGUYÊN dù sau đó giá
+    chạy khỏi vùng mua (ví dụ tăng trần). Chỉ ra khỏi danh sách khi: chạm mục tiêu 2, đóng cửa dưới mức cắt lỗ
+    (sau khi chạm mục tiêu 1 thì cắt lỗ dời về giá mua) hoặc giữ quá 60 phiên. Tôn trọng T+2,5."""
+    try:
+        kq = json.load(open(os.path.join(ROOT, "ai_web", "ket_qua.json"), encoding="utf-8"))
+    except Exception:
+        return {}, []
+    dm = state.setdefault("ai_da_mua", {})
+    dong = state.setdefault("ai_da_dong", [])
+    sau_atc = now.weekday() < 5 and now.hour * 60 + now.minute >= 14 * 60 + 45
+    for r in kq.get("ma", []):
+        m = r["ma"]
+        if m in dm:
+            continue
+        L = ai_live.get(m)
+        if r.get("kn") == "MUA" and r.get("vao"):
+            moi = dict(mua=r["ngay"], gio="Cuối phiên", vao=r["vao"], sl=r["sl"], t1=r["t1"], t2=r["t2"],
+                       vung=r.get("vung"))
+        else:
+            sg = tin_hieu_trong_phien(r, L)
+            if not sg:
+                continue
+            moi = dict(mua=L[0], gio=now.strftime("%H:%M"), **sg)
+        if any(x["ma"] == m and x["mua"] >= moi["mua"] for x in dong):
+            continue                                  # lệnh này đã đóng rồi, không mua lại cùng tín hiệu
+        moi.update(cat=moi["sl"], nua=False, it=bool((r.get("dk") or {}).get("xau")))
+        dm[m] = moi
+        print(f"AI ĐÃ MUA {m} giá {moi['vao']} ({moi['gio']} {moi['mua']})")
+    for m in list(dm):
+        g, L = dm[m], ai_live.get(m)
+        if not L:
+            continue
+        g["gia"] = L[4]
+        g["lai"] = round((L[4] / g["vao"] - 1) * 100, 2)
+        if L[0] <= g["mua"]:
+            continue
+        d0, d1 = datetime.strptime(g["mua"], "%Y-%m-%d"), datetime.strptime(L[0], "%Y-%m-%d")
+        phien = sum((d0 + timedelta(days=i)).weekday() < 5 for i in range(1, (d1 - d0).days + 1))
+        if phien < 2:                                 # T+2,5: chưa có hàng để bán
+            continue
+        ly, gia_ra = None, None
+        if L[2] >= g["t2"]:
+            ly, gia_ra = "Chạm mục tiêu 2", g["t2"]
+        elif not g["nua"] and L[2] >= g["t1"]:
+            g["nua"], g["cat"] = True, g["vao"]       # chạm mục tiêu 1: bán 1/2, dời cắt lỗ về giá mua
+        if not ly and sau_atc and L[4] < g["cat"]:
+            ly, gia_ra = ("Về giá mua sau mục tiêu 1" if g["nua"] else "Đóng cửa dưới cắt lỗ"), L[4]
+        if not ly and phien >= 60:
+            ly, gia_ra = "Quá 60 phiên", L[4]
+        if ly:
+            lai = ((g["t1"] / g["vao"] - 1) * 50 + (gia_ra / g["vao"] - 1) * 50) if g["nua"] else (gia_ra / g["vao"] - 1) * 100
+            dong.append(dict(ma=m, mua=g["mua"], ban=L[0], vao=g["vao"], ra=round(gia_ra, 2), lai=round(lai - 0.4, 2), ly=ly))
+            del dm[m]
+            print(f"AI ĐÓNG {m}: {ly}")
+    del dong[:-30]
+    return dm, dong
+
+
 def main():
     test = "--test" in sys.argv
     ds = list(dict.fromkeys(DANH_SACH_MA.split()))
@@ -1338,7 +1420,8 @@ def main():
         print("Tài khoản ảo:", {k: (round(v["lich_su"][-1]["nav"]), len(v["ma"])) for k, v in tk_all.items()})
     ghi_tai_khoan(tk_all, ind_ngay, now, state.get("tk_ngay") == hom_nay)
 
-    json.dump(dict(asof=now.strftime("%H:%M %d/%m/%Y"), ma=ai_live), open(os.path.join(SITE, "ai_live.json"), "w"),
+    da_mua, da_dong = ({}, []) if test else ai_da_mua(state, ai_live, now)
+    json.dump(dict(asof=now.strftime("%H:%M %d/%m/%Y"), ma=ai_live, da_mua=da_mua, da_dong=da_dong), open(os.path.join(SITE, "ai_live.json"), "w"),
               separators=(",", ":"))
     json.dump(data, open(os.path.join(SITE, "data.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
