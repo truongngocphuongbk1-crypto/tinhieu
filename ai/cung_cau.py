@@ -202,8 +202,8 @@ def khuyen_nghi(P, t, p5, nguong, xau):
                   ghi="Thị trường xấu: chỉ mua 1/3 vị thế" if xau else "")
     elif "pha_cau" in sk or (P["xu"][t] == -1 and t > 0 and P["xu"][t - 1] != -1):
         kq.update(kn="BÁN", ghi="Đóng cửa thủng vùng cầu / cấu trúc ngày chuyển giảm")
-    elif any(P["h"][t] >= z["duoi"] for z in con_hieu_luc(P["vung"], t) if z["loai"] == "cung" and z["duoi"] <= P["h"][t] <= z["tren"] * 1.02 and z["tao"] < t) and P["xu"][t] != 1:
-        kq.update(kn="BÁN", ghi="Giá chạm vùng cung phía trên: cân nhắc chốt lời")
+    # (Đã bỏ quy tắc "chạm vùng cung -> BÁN": backtest 10 năm cho thấy sau khi chạm vùng cung, 5 phiên sau giá
+    #  tăng 50,5% số lần, TB +0,74% — còn tốt hơn mốc 48,4% / +0,33%, nên đó KHÔNG phải tín hiệu bán.)
     elif not ok_tuan and xt == -1:
         kq.update(kn="ĐỨNG NGOÀI", ghi="Cấu trúc tuần đang giảm")
     elif ok_tuan and P["xu"][t] != -1 and cau_duoi and moi(cau_duoi[0], t + 1) and (c[t] / cau_duoi[0]["tren"] - 1) < 0.10:
@@ -233,6 +233,11 @@ def khuyen_nghi(P, t, p5, nguong, xau):
             uv.append([round(z["duoi"], 2), round(z["tren"], 2)])
     kq["dk"]["ung_vien"] = sorted(uv, key=lambda v: -v[1])[:4]
     kq["dk"]["sl_he_so"] = 0.997
+    if kq["kn"] == "THEO DÕI":
+        dang = [z for z in hl if z["loai"] == "cung" and z["tao"] < t and z["duoi"] <= P["h"][t] <= z["tren"] * 1.02]
+        if dang:
+            z = dang[-1]
+            kq["ghi"] = f"Giá đang thử vùng cung {z['duoi']:.2f}–{z['tren']:.2f}: chờ đóng cửa vượt hẳn vùng cung (phá vỡ) hoặc bị đẩy lùi"
     if cung_tren:
         kq["cung_gan"] = [cung_tren[0]["duoi"], cung_tren[0]["tren"]]
     if cau_duoi:
