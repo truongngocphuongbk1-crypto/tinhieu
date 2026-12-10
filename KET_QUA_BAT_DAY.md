@@ -1,6 +1,6 @@
 # Backtest chiến lược Bắt Đáy (khung ngày)
 
-Cập nhật 09/12/2026 · 169 mã · dữ liệu từ 2016-12-08 · phí + thuế 0,4%/lệnh · T+2 · dùng đúng hàm `bat_day()` của bot.
+Cập nhật 10/12/2026 · 169 mã · dữ liệu từ 2016-12-08 · phí + thuế 0,4%/lệnh · T+2 · dùng đúng hàm `bat_day()` của bot.
 
 ## Kết quả chính
 
