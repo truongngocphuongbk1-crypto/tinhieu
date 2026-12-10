@@ -487,7 +487,8 @@
 "2026-12-09|VDS|bat_day|b",
 "2026-12-09|VGS|supertrend|s",
 "2026-12-09|VHM|bat_day|b",
-"2026-12-10 09:00|NTP|supertrend_1h|b"
+"2026-12-10 09:00|NTP|supertrend_1h|b",
+"2026-12-10|OIL|bat_day|s"
 ],
 "tai_khoan": {
 "supertrend": {
