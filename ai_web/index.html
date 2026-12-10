@@ -275,9 +275,16 @@ async function taiLive(){
   try{const [a,b]=await Promise.all([fetch('../ai_live.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null),fetch('../data.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);
     if(a)LV=a;if(b)DJ=b;
     if(LV)$('mLive').textContent=`Giá thời gian thực ${LV.asof} (tự làm mới mỗi 5 phút)`;
-    for(const k in cacheH1)delete cacheH1[k];for(const k in cacheHD)delete cacheHD[k];
+    for(const k in cacheH1)delete cacheH1[k];for(const k in cacheHD)delete cacheHD[k];for(const k in PHD)delete PHD[k];for(const k in PH1)delete PH1[k];
     if(K){renderLoc();renderBang();if(sel)chon(sel,true)}}catch(e){}}
-const ft=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const ft=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+// Tải song song + nhớ lời hứa tải để không tải trùng; tải sẵn vài mã kế tiếp
+const PN={},PHD={},PH1={};
+const layNen=m=>PN[m]||(PN[m]=fetch('nen/'+encodeURIComponent(m)+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j)cacheN[m]=j;else delete PN[m];return j}).catch(()=>{delete PN[m];return null}));
+const layHD=m=>PHD[m]||(PHD[m]=ft('../h/'+encodeURIComponent(m)+'.json').then(j=>cacheHD[m]=j));
+const layH1=m=>PH1[m]||(PH1[m]=ft('../h1/'+encodeURIComponent(m)+'.json').then(j=>cacheH1[m]=j));
+function taiSan(m){const ds=[...document.querySelectorAll('#tb tr[data-m]')].map(t=>t.dataset.m),i=ds.indexOf(m);if(i<0)return;
+  for(const x of [...ds.slice(i+1,i+4),...ds.slice(Math.max(0,i-1),i)])layNen(x)}
 
 // ---- Bảng ----
 function renderHead(){
@@ -319,7 +326,10 @@ const pc=(a,b)=>(b>=a?'+':'')+vn((b/a-1)*100,1)+'%';
 async function chon(m,lamMoi){
   sel=m;if(!lamMoi)renderBang();try{history.replaceState(null,'','#'+m)}catch(e){}
   const r0=K.ma.find(x=>x.ma===m);if(!r0)return;
-  try{if(!cacheN[m])cacheN[m]=await (await fetch('nen/'+encodeURIComponent(m)+'.json')).json()}catch(e){}
+  // đổi mã: cập nhật tên ngay, xóa biểu đồ mã cũ, tải các file song song
+  const pHD=STRAT==='bd'||TF!=='W'||BDCC?layHD(m):null,pH1=TF==='H'?layH1(m):null;
+  if(!cacheN[m]){$('cMa').textContent=m+' · '+vn(giaOf(r0),2);CH=null;svg.innerHTML=`<text x="12" y="30" fill="var(--mute)" font-size="14">Đang tải biểu đồ ${esc(m)}…</text>`}
+  await layNen(m);
   if(sel!==m)return;
   const g0=STRAT==='cc'?dmOf(r0):null,sg=g0?null:liveSig(r0),L=live(r0),r=g0?{...r0,kn:'NẮM GIỮ',vao:g0.vao,sl:g0.cat,t1:g0.t1,t2:g0.t2,ghi:r0.kn==='BÁN'?'Đang giữ – AI báo BÁN: '+(r0.ghi||''):'Robot đã mua, giữ đến khi chạm cắt lỗ hoặc mục tiêu'}:sg?{...r0,kn:'MUA',...sg,ghi:'Tín hiệu MUA đang hình thành trong phiên (giá thời gian thực)'}:r0;
   REC=r;
@@ -340,11 +350,10 @@ async function chon(m,lamMoi){
     $('dk').hidden=!!g0;if(!g0)renderDK(r);$('sW').innerHTML=XU(r.xu_tuan);$('sD').innerHTML=XU(r.xu_ngay);
     card('5',r.p5,r.r5,K.sai_so?.n5);card('20',r.p20,r.r20,K.sai_so?.n20)}
   else renderBDPanel(m);
-  try{if(!cacheN[m])cacheN[m]=await (await fetch('nen/'+encodeURIComponent(m)+'.json')).json()}catch(e){}
-  if(STRAT==='bd'||TF!=='W'){const k=encodeURIComponent(m);
-    if(cacheHD[m]===undefined)cacheHD[m]=await ft('../h/'+k+'.json');
-    if(TF==='H'&&cacheH1[m]===undefined)cacheH1[m]=await ft('../h1/'+k+'.json')}
-  if(sel===m)draw()}
+  if(sel===m)draw();                         // vẽ nến ngay, không chờ file của bot
+  const ps=[pHD,pH1].filter(Boolean);
+  if(ps.length){await Promise.all(ps);if(sel===m)draw()}
+  taiSan(m)}
 
 function bdHop(x,tieuDe,m){
   const gia=giaOf(K.ma.find(r=>r.ma===m)),f=v=>vn(v,2);
@@ -406,7 +415,7 @@ function lgd(){
 function draw(){
   lgd();
   const S=serie(),W=svg.clientWidth,H=svg.clientHeight;
-  if(!S||!W){svg.innerHTML=`<text x="12" y="30" fill="var(--mute)" font-size="14">${TF==='H'?'Chưa có dữ liệu khung 1 giờ cho mã này.':'Đang tải…'}</text>`;CH=null;return}
+  if(!S||!W){svg.innerHTML=`<text x="12" y="30" fill="var(--mute)" font-size="14">${TF==='H'&&cacheH1[sel]!==undefined?'Chưa có dữ liệu khung 1 giờ cho mã này.':'Đang tải biểu đồ…'}</text>`;CH=null;return}
   const r=REC||K.ma.find(x=>x.ma===sel),bdS=STRAT==='bd',ccS=STRAT==='cc',ccL=ccS||(bdS&&CCBD);
   const soNen=TF==='H'?S.c.length:TF==='W'?{3:13,6:26,12:52}[RG]:{3:63,6:126,12:250}[RG];
   const s=Math.max(0,S.c.length-soNen),N=S.c.length-s,F=ccL&&TF==='D'?20:0;
@@ -594,6 +603,11 @@ async function init(){
 $('tim').oninput=$('nhom').onchange=$('nganh').onchange=$('loc').onchange=renderBang;
 $('th').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortDir=sortK===k?-sortDir:1;sortK=k;renderBang()};
 $('tb').onclick=e=>{const tr=e.target.closest('tr[data-m]');if(tr)chon(tr.dataset.m)};
+$('tb').addEventListener('pointerover',e=>{const tr=e.target.closest('tr[data-m]');if(tr)layNen(tr.dataset.m)});
+document.addEventListener('keydown',e=>{if((e.key!=='ArrowDown'&&e.key!=='ArrowUp')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+  const ds=[...document.querySelectorAll('#tb tr[data-m]')],i=ds.findIndex(t=>t.dataset.m===sel),j=i+(e.key==='ArrowDown'?1:-1);
+  if(j<0||j>=ds.length)return;e.preventDefault();const tr=ds[j];chon(tr.dataset.m);
+  const q=document.querySelector(`#tb tr[data-m="${CSS.escape(tr.dataset.m)}"]`);q?.scrollIntoView({block:'nearest'})});
 $('tb').onkeydown=e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-m]');if(tr)chon(tr.dataset.m)}};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderBT()}};
 init();
