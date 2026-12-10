@@ -499,12 +499,16 @@
 "2026-12-10 09:00|VPI|bat_day_1h|s",
 "2026-12-10 11:00|PAN|bat_day_1h|s",
 "2026-12-10 11:00|PVS|supertrend_1h|b",
+"2026-12-10 13:00|CST|bat_day_1h|s",
 "2026-12-10|AAA|bat_day|b",
 "2026-12-10|BCM|bat_day|b",
+"2026-12-10|CST|bat_day|s",
 "2026-12-10|DGC|bat_day|b",
 "2026-12-10|DPM|bat_day|b",
 "2026-12-10|GVR|supertrend|b",
-"2026-12-10|OIL|bat_day|s"
+"2026-12-10|HDB|bat_day|b",
+"2026-12-10|OIL|bat_day|s",
+"2026-12-10|VPI|bat_day|s"
 ],
 "tai_khoan": {
 "supertrend": {
@@ -1242,8 +1246,8 @@
 "cat": 3.61,
 "nua": false,
 "it": true,
-"gia": 3.78,
-"lai": -1.31
+"gia": 3.77,
+"lai": -1.57
 },
 "MSB": {
 "mua": "2026-12-09",
@@ -1259,8 +1263,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.65,
-"lai": 1.29
+"gia": 15.6,
+"lai": 0.97
 },
 "TCH": {
 "mua": "2026-12-09",
@@ -1276,8 +1280,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 12.1,
-"lai": -0.82
+"gia": 12.05,
+"lai": -1.23
 }
 },
 "ai_da_dong": []
