@@ -22,9 +22,10 @@ CHI_SO = ["VNINDEX", "VN30"]
 CHIEN_LUOC = {                      # khóa nội bộ -> tên hiện trên web/Telegram
     "supertrend": "SuperTrend (10, 3)",
     "bat_day": "Bắt Đáy",
+    "st_nc": "SuperTrend nâng cao",
 }
 # Tên tab Khung 1 giờ của từng chiến lược (trên web là nút "Khung 1 giờ" bên trong tab chính)
-TEN_1H_CL = {"supertrend": "SuperTrend (1 giờ)", "bat_day": "Bắt Đáy (1 giờ)"}
+TEN_1H_CL = {"supertrend": "SuperTrend (1 giờ)", "bat_day": "Bắt Đáy (1 giờ)", "st_nc": "SuperTrend nâng cao (1 giờ)"}
 # ----- Bộ lọc & quản lý lệnh: áp dụng cho CẢ 2 chiến lược -----
 LOC = dict(
     gtgd_min=1,       # chỉ MUA mã có giá trị giao dịch TB 20 phiên >= bấy nhiêu TỶ đồng (đặt 0 = tắt)
@@ -90,6 +91,16 @@ TAI_KHOAN = dict(
     phi_mua=0.15,       # % phí khi mua
     phi_ban=0.25,       # % phí + thuế khi bán (0,15% phí + 0,1% thuế)
     gio_chot=15,        # từ giờ này (giờ VN) bot mới chốt giao dịch của phiên, theo giá đóng cửa
+)
+# SuperTrend nâng cao: vào pha tăng khi giá vượt SuperTrend (10, 3) -> CHỜ MUA; giá lùi về vùng mua
+# (từ giữa [đỉnh pha tăng – đường SuperTrend] xuống tới đường SuperTrend) thì tìm điểm mua.
+ST_NC = dict(
+    vung=0.5,         # vùng mua = đường SuperTrend + 50% khoảng cách tới đỉnh của pha tăng
+    cham=1.01,        # điểm mua 1: đáy nến chạm/xuyên đường SuperTrend (sát trong 1%)
+    kl_p1=1.3,        # điểm mua 1 kiểu rút chân: khối lượng >= 1,3 lần TB 20 phiên (nến test cung thì khối lượng thấp)
+    cua_so=20,        # tối đa 20 nến kể từ lúc giá vào vùng mua
+    hop=20,           # hộp tích lũy: tối đa 20 nến gần nhất trong vùng mua; điểm mua 2 = đóng cửa vượt đỉnh hộp
+    hop_atr=2.5,      # chiều cao hộp tích lũy <= 2,5 ATR
 )
 CHO_MUA_CACH = 0.03                 # giá cách điểm kích hoạt <= 3% thì đưa vào "Chờ mua"
 SO_NEN_LUU_DO_THI = 150             # số phiên lưu cho đồ thị trên web
@@ -666,6 +677,97 @@ def chay_supertrend(d, mo=None, atr_ng=None, tg=None, ra=None):
                 t1=t1, t2=t2, tp1=tp1, tp2=tp2, sl=sl)
 
 
+def chay_st_nc(d, mo=None):
+    """Chiến lược SUPERTREND NÂNG CAO (kết quả backtest 10 năm: KET_QUA_ST_NANG_CAO.md):
+    - Giá vượt SuperTrend (10, 3) -> vào PHA TĂNG -> CHỜ MUA.
+    - Vùng mua: từ giữa [đỉnh pha tăng – đường SuperTrend] xuống tới đường SuperTrend, đóng cửa vẫn trên SuperTrend.
+    - MUA điểm 1: trong vùng mua, nến RÚT CHÂN (khối lượng lớn) hoặc nến TEST CUNG (khối lượng thấp) có đáy chạm/xuyên
+      đường SuperTrend rồi đóng cửa trên. Mỗi lượt điều chỉnh (giá rời vùng mua rồi quay lại) báo tối đa 1 lần.
+    - MUA điểm 2: nến tăng đóng cửa vượt đỉnh HỘP TÍCH LŨY (các nến từ lúc vào vùng mua), khối lượng > TB 20 phiên.
+    - BÁN: đóng cửa thủng mức cắt lỗ (đáy nến tín hiệu / đáy hộp, không thấp hơn SuperTrend) hoặc SuperTrend đảo xuống.
+      Chỉ bán được từ T+2."""
+    P = ST_NC
+    o, h, l, c, v, t = d["o"], d["h"], d["l"], d["c"], d["v"], d["t"]
+    n = len(c)
+    st, up = supertrend(h, l, c, SUPERTREND["n"], SUPERTREND["he_so"])
+    atr = rma(true_range(h, l, c), 14)
+    rg = [h[i] - l[i] for i in range(n)]
+    rg20, v20 = sma(rg, 20), sma(v, 20)
+    di = chi_so_ngay(t)
+    b, b2, s, ly, ly_b, lenh = [], [], [], {}, {}, []
+    giu, vao, i_vao, sl, cho_ra = False, None, None, None, None
+    pha = False; dinh = vao_vung = None; da_p1 = da_p2 = False; ra_vung = True
+    for i in range(2, n):
+        if up[i] is None or up[i - 1] is None:
+            continue
+        dao_len, dao_xuong = up[i] == 1 and up[i - 1] == 0, up[i] == 0 and up[i - 1] == 1
+        # ----- quản lý lệnh đang giữ -----
+        if giu and i > i_vao:
+            if not cho_ra:
+                if dao_xuong or up[i] == 0:
+                    cho_ra = "SuperTrend đảo chiều giảm"
+                elif c[i] < sl:
+                    cho_ra = "Đóng cửa thủng mức cắt lỗ"
+            if cho_ra and di[i] - di[i_vao] >= 2:
+                s.append(i); ly[i] = cho_ra; giu = False
+                lenh.append(ghi_lenh(vao, i_vao, i, c[i], [], cho_ra, di, t)); cho_ra = None
+                continue
+        elif dao_xuong and not (s and s[-1] == i):
+            s.append(i); ly[i] = "SuperTrend đảo chiều giảm – hết pha tăng"
+        # ----- theo dõi pha tăng -----
+        if dao_len:
+            pha, dinh, vao_vung, da_p1, da_p2, ra_vung = True, h[i], None, False, False, True
+            continue
+        if up[i] != 1:
+            pha = False
+            continue
+        if not pha or atr[i] is None or rg20[i] is None or v20[i] is None:
+            continue
+        dinh_truoc = dinh
+        dinh = max(dinh, h[i])
+        if dinh_truoc - st[i] < atr[i]:
+            continue
+        giua = st[i] + P["vung"] * (dinh_truoc - st[i])
+        trong = l[i] <= giua and c[i] > st[i]
+        if not trong and l[i] > giua:
+            ra_vung = True
+        if trong and ra_vung:                       # lượt điều chỉnh mới
+            vao_vung, da_p1, da_p2, ra_vung = i, False, False, False
+        if vao_vung is None or i - vao_vung > P["cua_so"]:
+            continue
+        tin = None
+        if not da_p1 and trong and l[i] <= st[i] * P["cham"]:
+            r_, cp = rg[i], (c[i] - l[i]) / rg[i] if rg[i] > 0 else 0.5
+            than, rau = abs(c[i] - o[i]), min(o[i], c[i]) - l[i]
+            rut = r_ > 0 and rau >= 2 * max(than, 1e-9) and rau >= 0.5 * r_ and cp >= 0.6 and v[i] >= P["kl_p1"] * v20[i]
+            test = l[i] < l[i - 1] and cp >= 0.5 and v[i] < v[i - 1] and v[i] < v[i - 2] and v[i] < v20[i]
+            if rut or test:
+                da_p1 = True
+                tin = ("Điểm mua 1: " + ("nến rút chân test SuperTrend" if rut else "nến test cung tại SuperTrend"),
+                       min(l[i], st[i]) * 0.995)
+        if not tin and not da_p2 and i - vao_vung >= 3:
+            j0 = max(vao_vung, i - P["hop"])
+            dh, dl = max(h[j0:i]), min(l[j0:i])
+            if c[i] > dh and c[i] > o[i] and dh - dl <= P["hop_atr"] * atr[i] and v[i] > v20[i]:
+                da_p2 = True
+                tin = ("Điểm mua 2: vượt hộp tích lũy", max(min(dl, st[i]) * 0.995, 0))
+                b2.append(i)
+        if tin and not giu and (mo is None or mo[i]):
+            if 0 < c[i] - tin[1] <= 0.15 * c[i]:
+                b.append(i); ly_b[i] = tin[0]
+                giu, vao, i_vao, sl, cho_ra = True, c[i], i, tin[1], None
+    # trạng thái cuối: còn trong pha tăng? vùng mua, hộp tích lũy hiện tại
+    cho = None
+    if pha and up[-1] == 1 and dinh is not None and st[-1] is not None:
+        giua = st[-1] + P["vung"] * (dinh - st[-1])
+        cho = dict(giua=giua, st=st[-1], dinh=dinh)
+        if vao_vung is not None and n - 1 - vao_vung <= P["cua_so"]:
+            j0 = max(vao_vung, n - 1 - P["hop"])
+            cho.update(hop_tren=max(h[j0:]), hop_duoi=min(l[j0:]), trong_vung=True)
+    return dict(st=st, up=up, b=b, b2=b2, s=s, ly=ly, ly_b=ly_b, lenh=lenh, giu=giu, vao=vao, i_vao=i_vao,
+                sl=max(sl, st[-1] or 0) if giu and sl else sl, t1=None, t2=None, tp1=False, tp2=False, cho=cho)
+
+
 # ---------------- Bộ lọc MUA ----------------
 def chi_so_deu(ds_data):
     """CHỈ SỐ ĐỀU: mỗi ngày lấy TRUNG BÌNH % tăng/giảm của tất cả các mã (mã nào cũng có trọng số như nhau),
@@ -726,7 +828,7 @@ def loc_mua_gio(dg, d, ok_ngay, ind_ngay):
     cam = ind_ngay["bd"]["cam_duoi"]
     bst, bbd = ind_ngay["stt"]["b"], ind_ngay["bd"]["b"]
     if cs_ == "T" and cb_ == "T":
-        return {"supertrend": None, "bat_day": None}
+        return {"supertrend": None, "bat_day": None, "st_nc": None}
     gan = lambda ds, j, k: bisect.bisect_right(ds, j) > bisect.bisect_right(ds, j - k)   # có phần tử trong (j-k, j]
     st_ok, bd_ok = [], []
     for x in dg["t"]:
@@ -744,7 +846,7 @@ def loc_mua_gio(dg, d, ok_ngay, ind_ngay):
         if "C" in cb_:
             b = b and gan(bbd, j, w)
         st_ok.append(a); bd_ok.append(b)
-    return {"supertrend": st_ok, "bat_day": bd_ok}
+    return {"supertrend": st_ok, "bat_day": bd_ok, "st_nc": st_ok}
 
 
 def ra_theo_ngay(dg, d, ind_ngay):
@@ -808,6 +910,23 @@ def trang_thai_st(d, stt, cho_phep=True):
     return None
 
 
+def trang_thai_nc(d, nc, cho_phep=True):
+    """Trạng thái ROBOT của tab SuperTrend nâng cao."""
+    c, t, n = d["c"], d["t"], len(d["c"])
+    if nc["giu"]:
+        i = nc["i_vao"]
+        return dict(rb="MUA" if i == n - 1 else "NẮM GIỮ", eq=nc["vao"], t=so_phien(t, i), d=fmt_ngay(t[i]),
+                    sl=nc["sl"], ly=nc["ly_b"].get(i))
+    if nc["s"] and nc["s"][-1] == n - 1:
+        return dict(rb="BÁN", eq=None, t=None, d=fmt_ngay(t[-1]), ly=nc["ly"][n - 1])
+    ch = nc["cho"]
+    if ch and cho_phep:
+        if ch.get("trong_vung"):
+            return dict(rb="CHỜ MUA", bn=ch["hop_tren"], ly=f"Đang trong vùng mua: chờ nến rút chân / test cung chạm SuperTrend {ch['st']:.2f}, hoặc đóng cửa vượt hộp {ch['hop_tren']:.2f} (điểm mua 2)")
+        return dict(rb="CHỜ MUA", ly=f"Pha tăng: chờ giá lùi về vùng mua {ch['st']:.2f} – {ch['giua']:.2f}")
+    return None
+
+
 def tinh_chien_luoc(d, mo=None, atr_ng=None, tg=None, ra=None):
     """Trả về chỉ báo + danh sách chỉ số nến MUA (b) / BÁN (s) cho từng chiến lược.
     mo = {"supertrend": [True/False...], "bat_day": [...]}: nến nào được phép MUA (None = không lọc).
@@ -817,8 +936,10 @@ def tinh_chien_luoc(d, mo=None, atr_ng=None, tg=None, ra=None):
         atr_ng = atr_ngay(d)
     stt = chay_supertrend(d, mo.get("supertrend"), atr_ng, tg, ra)
     bd = bat_day(d, mo.get("bat_day"), atr_ng, tg, ra)
-    g = {"supertrend": {"b": stt["b"], "s": stt["s"]}, "bat_day": {"b": bd["b"], "s": bd["s"]}}
-    return dict(st=stt["st"], u=stt["up"], g=g, bd=bd, stt=stt, mo=mo)
+    nc = chay_st_nc(d, mo.get("st_nc"))
+    g = {"supertrend": {"b": stt["b"], "s": stt["s"]}, "bat_day": {"b": bd["b"], "s": bd["s"]},
+         "st_nc": {"b": nc["b"], "s": nc["s"], "p2": [i for i in nc["b"] if i in set(nc["b2"])]}}
+    return dict(st=stt["st"], u=stt["up"], g=g, bd=bd, stt=stt, nc=nc, mo=mo)
 
 
 def tinh_chien_luoc_gio(dg, d, ok_ngay, ind):
@@ -842,6 +963,8 @@ def trang_thai(d, ind, key):
     cho_phep = m is None or (bool(m) and m[-1])
     if key == "bat_day":
         return trang_thai_bd(d, ind["bd"], cho_phep)
+    if key == "st_nc":
+        return trang_thai_nc(d, ind["nc"], cho_phep)
     return trang_thai_st(d, ind["stt"], cho_phep)
 
 
@@ -890,6 +1013,8 @@ def trang_thai_nganh(d, ind, key):
     i, s = ev[-1]
     if key == "supertrend":
         muc = ind["stt"]["sl"] if s > 0 else ind["st"][-1]
+    elif key == "st_nc":
+        muc = ind["nc"]["sl"] if s > 0 else ind["st"][-1]
     else:   # bat_day
         bd = ind["bd"]
         muc = bd["sl"] if s > 0 else (d["h"][-1] if bd["cho_mua"] else None)
@@ -939,7 +1064,7 @@ def tk_xu_ly_phien(tk, key, ind_ngay, hom_nay):
             continue
         d, ind = ind_ngay[m]
         t, n = d["t"], len(d["t"])
-        cl = ind["stt"] if key == "supertrend" else ind["bd"]
+        cl = ind[{"supertrend": "stt", "bat_day": "bd", "st_nc": "nc"}[key]]
         i0 = t.index(p["ngay"]) if p["ngay"] in t else None
         tplus = so_phien(t, i0) if i0 is not None else 99
         con_giu = cl["giu"] and i0 is not None and cl["i_vao"] == i0
@@ -960,7 +1085,7 @@ def tk_xu_ly_phien(tk, key, ind_ngay, hom_nay):
                 p["tp1"] = True; tk_ban(tk, m, 1 / 3, gia[m], hom_nay, "Chạm Target 1 - chốt 1/3")
             if m in tk["ma"] and cl["tp2"] and not p.get("tp2"):
                 p["tp2"] = True; tk_ban(tk, m, 1 / 3, gia[m], hom_nay, "Chạm Target 2 - chốt thêm 1/3")
-        elif cl["tp1"] and not p.get("tp1"):
+        elif key == "bat_day" and cl["tp1"] and not p.get("tp1"):
             p["tp1"] = True; tk_ban(tk, m, 1 / 2, gia[m], hom_nay, "Chạm Target 1 - chốt 1/2")
     # 2) MUA: mã có tín hiệu XANH đúng phiên hôm nay; nhiều tín hiệu thì ưu tiên mã thanh khoản cao
     nav = tk_nav(tk, gia)
@@ -968,7 +1093,7 @@ def tk_xu_ly_phien(tk, key, ind_ngay, hom_nay):
     for m, (d, ind) in ind_ngay.items():
         if m in tk["ma"] or m not in gia:
             continue
-        cl = ind["stt"] if key == "supertrend" else ind["bd"]
+        cl = ind[{"supertrend": "stt", "bat_day": "bd", "st_nc": "nc"}[key]]
         if cl["giu"] and cl["i_vao"] == len(d["c"]) - 1:
             gt = sum(v * c for v, c in zip(d["v"][-21:-1], d["c"][-21:-1]))
             ung.append((gt, m))
@@ -1314,7 +1439,7 @@ def main():
         ai_live[m] = [d["t"][-1], round(d["o"][-1], 2), round(d["h"][-1], 2), round(d["l"][-1], 2),
                       round(d["c"][-1], 2), int(d["v"][-1]), round(d["c"][-2], 2) if len(d["c"]) > 1 else None]
         ok_ngay = loc_mua_ngay(d, vni)
-        ind = tinh_chien_luoc(d, {"supertrend": ok_ngay, "bat_day": ok_ngay})
+        ind = tinh_chien_luoc(d, {"supertrend": ok_ngay, "bat_day": ok_ngay, "st_nc": ok_ngay})
         ds_ind.append((d, ind))
         ind_ngay[m] = (d, ind)
         c = d["c"]
@@ -1347,7 +1472,7 @@ def main():
                     m20=cut(sma(c, 20)), bu=cut(bu), bl=cut(bl),
                     kg=cut(bd["giua"]), kt=cut(bd["tren"]), kd=cut(bd["duoi"]),
                     ct=[i - k0 for i in bd["cam_tren"] if i >= k0], cd=[i - k0 for i in bd["cam_duoi"] if i >= k0],
-                    g={k: {"b": [i - k0 for i in v["b"] if i >= k0], "s": [i - k0 for i in v["s"] if i >= k0]}
+                    g={k: {x: [i - k0 for i in v[x] if i >= k0] for x in v}
                        for k, v in ind["g"].items()})
         json.dump(hist, open(os.path.join(SITE, "h", m + ".json"), "w"), separators=(",", ":"))
 
@@ -1381,7 +1506,7 @@ def main():
                          m20=cg(sma(dg["c"], 20)),
                          bu=cg(gu), bl=cg(gl), kg=cg(bdg["giua"]), kt=cg(bdg["tren"]), kd=cg(bdg["duoi"]),
                          ct=[i - k1 for i in bdg["cam_tren"] if i >= k1], cd=[i - k1 for i in bdg["cam_duoi"] if i >= k1],
-                         g={k: {"b": [i - k1 for i in v["b"] if i >= k1], "s": [i - k1 for i in v["s"] if i >= k1]}
+                         g={k: {x: [i - k1 for i in v[x] if i >= k1] for x in v}
                             for k, v in indg["g"].items()})
             json.dump(hist1, open(os.path.join(SITE, "h1", m + ".json"), "w"), separators=(",", ":"))
 
@@ -1437,6 +1562,11 @@ def main():
         dong = [f"<b>📡 TÍN HIỆU MỚI</b> — {now.strftime('%H:%M %d/%m')}"]
         for loai, m, ten, p, chg, key, ind in sorted(tin_moi, key=lambda x: (x[0], x[1])):
             if loai == "b":
+                if key == "st_nc":
+                    nc = ind["nc"]
+                    dong.append(f"\n🟢 <b>MUA {m}</b> · {ten}\n{nc['ly_b'].get(len(ind['st']) - 1, '')}\nGiá {so(p)} ({'+' if chg >= 0 else ''}{so(chg)}%)"
+                                + (f" · Cắt lỗ {so(nc['sl'])} (đóng cửa dưới)" if nc["sl"] else ""))
+                    continue
                 if key == "bat_day":
                     bd = ind["bd"]
                     t1, t2, sl = bd["t1"], bd["t2"], bd["sl"]
@@ -1446,7 +1576,7 @@ def main():
                 dong.append(f"\n🟢 <b>XANH {m}</b> · {ten}\nGiá {so(p)} ({'+' if chg >= 0 else ''}{so(chg)}%)"
                             f" · T1 {so(t1)} · T2 {so(t2)} · Cắt lỗ {so(sl)}")
             else:
-                nguon = ind["bd"] if key == "bat_day" else ind["stt"]
+                nguon = ind[{"supertrend": "stt", "bat_day": "bd", "st_nc": "nc"}[key]]
                 ly = nguon["ly"].get(len(ind["st"]) - 1)
                 dong.append(f"\n🔴 <b>HỒNG {m}</b> · {ten}\nGiá {so(p)} ({'+' if chg >= 0 else ''}{so(chg)}%)"
                             + (f"\nLý do: {ly}" if ly else ""))

@@ -198,9 +198,9 @@ td small{color:var(--mut)}
   <div class="nohist" id="nh" hidden></div>
 </div></div>
 <script>
-const TABKEY={"SuperTrend (10, 3)":"supertrend","SuperTrend (1 giờ)":"supertrend","Bắt Đáy":"bat_day","Bắt Đáy (1 giờ)":"bat_day"};
+const TABKEY={"SuperTrend (10, 3)":"supertrend","SuperTrend (1 giờ)":"supertrend","Bắt Đáy":"bat_day","Bắt Đáy (1 giờ)":"bat_day","SuperTrend nâng cao":"st_nc","SuperTrend nâng cao (1 giờ)":"st_nc"};
 // Tab chính -> tab Khung 1 giờ tương ứng
-const H1={"SuperTrend (10, 3)":"SuperTrend (1 giờ)","Bắt Đáy":"Bắt Đáy (1 giờ)"};
+const H1={"SuperTrend (10, 3)":"SuperTrend (1 giờ)","Bắt Đáy":"Bắt Đáy (1 giờ)","SuperTrend nâng cao":"SuperTrend nâng cao (1 giờ)"};
 const GOC=Object.fromEntries(Object.entries(H1).map(([a,b])=>[b,a]));
 const is1h=t=>t in GOC,goc=t=>GOC[t]||t;
 let TABN=Object.keys(TABKEY),D={tabs:{},idx:{},symbols:[],missing:[]},tab=TABN[0],flt="Tất cả",q="";
@@ -600,7 +600,7 @@ function drawChart(){
  const O=sl(h.o),Hh=sl(h.h),L=sl(h.l),C=sl(h.c),V=sl(h.v),T=sl(h.t);
  const cUp=css('--up'),cDn=css('--dn'),cAc=css('--ac'),cRf=css('--rf'),cMut=css('--mut'),cBd=css('--bd'),blue='#3b82f6';
  const lines=[];let legend=[];
- if(key==='supertrend'){lines.push({a:sl(h.st),u:sl(h.u)});legend=[[cUp,'SuperTrend, xu hướng tăng','SuperTrend'],[cDn,'SuperTrend, xu hướng giảm','SuperTrend']]}
+ if(key==='supertrend'||key==='st_nc'){lines.push({a:sl(h.st),u:sl(h.u)});legend=[[cUp,'SuperTrend, xu hướng tăng','SuperTrend'],[cDn,'SuperTrend, xu hướng giảm','SuperTrend']]}
  else if(key==='bat_day'){const kc='#14b8a6',km='rgba(20,184,166,.5)';lines.push({a:sl(h.kt||[]),c:kc},{a:sl(h.kg||[]),c:km},{a:sl(h.kd||[]),c:kc});legend=[[kc,'Dải trên (Target 2)','Dải trên'],[km,'Đường giữa (Target 1)','Đường giữa'],[kc,'Dải dưới','Dải dưới']]}
  let lo=Math.min(...L),hi=Math.max(...Hh);const pLo=lo,pHi=hi;
  const M20=sl(h.m20);let CHN=null;   // M20 chỉ dùng làm đường giữa dải Bollinger, không vẽ riêng
@@ -611,7 +611,7 @@ function drawChart(){
  if(gg){gg.b.forEach(q=>ev0.push([q,1]));gg.s.forEach(q=>ev0.push([q,-1]));ev0.sort((p,q)=>p[0]-q[0])}
  const stt=[];{let s=0,e=0;for(let i=0;i<k;i++){while(e<ev0.length&&ev0[e][0]<=i0+i){s=ev0[e][1];e++}stt.push(s)}}
  // Tab SuperTrend: màu mây đi theo đường SuperTrend (xanh = xu hướng tăng, hồng = xu hướng giảm), kể cả đoạn quá khứ
- if(key==='supertrend'&&h.u){for(let i=0;i<k;i++){const v=h.u[i0+i];stt[i]=v===1?1:v===0?-1:stt[i]}}
+ if((key==='supertrend'||key==='st_nc')&&h.u){for(let i=0;i<k;i++){const v=h.u[i0+i];stt[i]=v===1?1:v===0?-1:stt[i]}}
  lines.forEach(o=>o.a.forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));
  const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;
  const plotH=H-CPT-CPB-CGAP,ph=Math.round(plotH*.76),vh=plotH-ph;
@@ -651,7 +651,7 @@ function drawChart(){
   (h.cd||[]).forEach(j=>{const i=j-i0;if(i>=0&&i<k)dot(i,Math.min(Y(L[i])+6,CPT+ph-4))})}
  if(gg){
   const lim={l:x0,r:x1,t:CPT,b:CPT+ph};let lb=-1e9,ls=-1e9;
-  gg.b.forEach(j=>{const i=j-i0;if(i<0||i>=k)return;const x=X(i),y=Math.min(Y(L[i])+13,CPT+ph-28);tri(ctx,x,y,'up',cUp);if(x-lb>38){tag(ctx,x,y+17,'XANH','#15803d',lim);lb=x}});
+  gg.b.forEach(j=>{const i=j-i0;if(i<0||i>=k)return;const x=X(i),y=Math.min(Y(L[i])+13,CPT+ph-28);tri(ctx,x,y,'up',cUp);if(x-lb>38){tag(ctx,x,y+17,key==='st_nc'?((gg.p2||[]).includes(j)?'MUA 2':'MUA 1'):'XANH','#15803d',lim);lb=x}});
   gg.s.forEach(j=>{const i=j-i0;if(i<0||i>=k)return;const x=X(i),y=Math.max(Y(Hh[i])-13,CPT+28);tri(ctx,x,y,'dn',cDn);if(x-ls>38){tag(ctx,x,y-17,'HỒNG','#b91c1c',lim);ls=x}});
  }
  if(hx!=null&&hx<k){ctx.strokeStyle=cMut;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(Math.round(X(hx))+.5,CPT);ctx.lineTo(Math.round(X(hx))+.5,CPT+ph+CGAP+vh);ctx.stroke();ctx.setLineDash([])}
