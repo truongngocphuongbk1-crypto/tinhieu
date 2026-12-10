@@ -512,6 +512,7 @@
 "2026-12-10|DGC|bat_day|b",
 "2026-12-10|DGC|st_nc|b",
 "2026-12-10|DPM|bat_day|b",
+"2026-12-10|GEG|bat_day|b",
 "2026-12-10|GVR|supertrend|b",
 "2026-12-10|HDB|bat_day|b",
 "2026-12-10|HSG|bat_day|b",
@@ -1272,8 +1273,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.6,
-"lai": 0.97
+"gia": 15.65,
+"lai": 1.29
 },
 "TCH": {
 "mua": "2026-12-09",
@@ -1289,8 +1290,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 12.05,
-"lai": -1.23
+"gia": 12,
+"lai": -1.64
 }
 },
 "ai_da_dong": []
