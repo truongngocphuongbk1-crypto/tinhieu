@@ -364,3 +364,92 @@ def tai_khoan(PS, p5, xau_ngay, tu_ngay, nguong, von=1e9, toi_da=10):
                 for m, g in giu.items()]
     return dict(von=von, tu=str(tu_ngay)[:10], tien=round(tien), nav=nav_ds, dang_giu=dang_giu, lenh=lenh[-200:],
                 so_lenh=len(lenh))
+
+
+# ---------------- Tài khoản ảo CỐ ĐỊNH (sổ giao dịch không bị viết lại) ----------------
+def tk_tu_snapshot(tk):
+    """Chuyển kết quả tài khoản cũ (dạng hiển thị) thành sổ để ghi tiếp."""
+    giu = {}
+    for g in tk["dang_giu"]:
+        nua = any(l["ma"] == g["ma"] and l["mua"] == g["mua"] and "mục tiêu 1" in l["ly"] for l in tk["lenh"])
+        giu[g["ma"]] = dict(ngay=g["mua"], vao=g["gia_mua"], gia=g["gia"], sl=g["sl"], sl0=g["sl"] * (2 if nua else 1),
+                            cat=g["gia_mua"] if nua else g["cat"], cat0=g["cat"], t1=g["t1"], t2=g["t2"], it=g.get("it", False), nua=nua)
+    return dict(von=tk["von"], tu=tk["tu"], tien=tk["tien"], nav=tk["nav"], lenh=tk["lenh"], so_lenh=tk.get("so_lenh", len(tk["lenh"])),
+                giu=giu, ngay_cuoi=tk["nav"][-1][0] if tk["nav"] else tk["tu"])
+
+
+def tk_ghi_tiep(so, PS, p5, xau_ngay, nguong, toi_da=10):
+    """Xử lý CHỈ các phiên mới sau so['ngay_cuoi']: bán theo mức đã ghi lúc mua (cắt lỗ / mục tiêu / quá 60 phiên),
+    rồi mua tín hiệu mới. Lệnh cũ không bao giờ bị tính lại."""
+    lich = {}
+    for m, P in PS.items():
+        ngay = pd.to_datetime(P["ngay"]).strftime("%Y-%m-%d")
+        for t in range(len(ngay)):
+            if ngay[t] > so["ngay_cuoi"]:
+                lich.setdefault(ngay[t], []).append((m, t))
+    for d in sorted(lich):
+        hom = dict(lich[d])
+        # 1) bán
+        for m in list(so["giu"]):
+            if m not in hom:
+                continue
+            g, P, t = so["giu"][m], PS[m], hom[m]
+            o, h, l, c = P["o"][t], P["h"][t], P["l"][t], P["c"][t]
+            g["gia"] = float(c)
+            ngay_m = pd.to_datetime(P["ngay"]).strftime("%Y-%m-%d").tolist()
+            i_mua = ngay_m.index(g["ngay"]) if g["ngay"] in ngay_m else t - 99
+            if t - i_mua < T_MIN:
+                continue
+            def ban(sl_, gia, ly):
+                so["tien"] += sl_ * gia * 1000 * (1 - 0.0025); g["sl"] -= sl_; so["so_lenh"] += 1
+                so["lenh"].append(dict(ma=m, mua=g["ngay"], ban=d, gia_mua=round(g["vao"], 2), gia_ban=round(float(gia), 2),
+                                       sl=int(sl_), lai=round((gia / g["vao"] - 1) * 100 - 0.4, 2), ly=ly))
+            if not g["nua"] and h >= g["t1"]:
+                nua_sl = min(int(round(g["sl0"] / 2 / 100)) * 100, g["sl"])
+                if 0 < nua_sl < g["sl"]:
+                    ban(nua_sl, max(g["t1"], o), "Chạm mục tiêu 1")
+                g["nua"], g["cat"] = True, g["vao"]
+            if g["sl"] > 0 and h >= g["t2"]:
+                ban(g["sl"], max(g["t2"], o), "Chạm mục tiêu 2")
+            elif g["sl"] > 0 and c < g["cat"]:
+                ban(g["sl"], c, "Đóng cửa thủng vùng cầu" if not g["nua"] else "Về giá mua sau mục tiêu 1")
+            elif g["sl"] > 0 and t - i_mua >= GIU_TOI_DA:
+                ban(g["sl"], c, "Quá 60 phiên")
+            if g["sl"] <= 0:
+                del so["giu"][m]
+        nav = so["tien"] + sum(g["sl"] * g["gia"] * 1000 for g in so["giu"].values())
+        # 2) mua
+        xau = pd.Timestamp(d) in xau_ngay
+        cands = []
+        for m, t in lich[d]:
+            if m in so["giu"]:
+                continue
+            q = p5[m][t] if m in p5 else np.nan
+            sig = tin_hieu_mua(PS[m], t, q, nguong)
+            if sig:
+                cands.append((-(0 if np.isnan(q) else q), m, t, sig))
+        for _, m, t, (z, sl_, t1, t2) in sorted(cands):
+            if len(so["giu"]) >= toi_da:
+                break
+            gia = float(PS[m]["c"][t])
+            muc = nav / toi_da * (1 / 3 if xau else 1)
+            sl = int(min(muc, so["tien"]) / (gia * 1000 * 1.0015) / 100) * 100
+            if sl < 100:
+                continue
+            so["tien"] -= sl * gia * 1000 * 1.0015
+            so["giu"][m] = dict(ngay=d, vao=gia, gia=gia, sl=sl, sl0=sl, cat=round(float(sl_), 2), cat0=round(float(sl_), 2),
+                                t1=round(float(t1), 2), t2=round(float(t2), 2), it=bool(xau), nua=False)
+        nav = so["tien"] + sum(g["sl"] * g["gia"] * 1000 for g in so["giu"].values())
+        so["nav"].append([d, round(nav)])
+        so["ngay_cuoi"] = d
+    so["lenh"] = so["lenh"][-300:]
+    return so
+
+
+def tk_hien_thi(so):
+    """Dạng tài khoản cho trang web (giống trước)."""
+    dang_giu = [dict(ma=m, mua=g["ngay"], gia_mua=round(g["vao"], 2), gia=round(g["gia"], 2), sl=int(g["sl"]),
+                     lai=round((g["gia"] / g["vao"] - 1) * 100, 2), cat=round(g["cat"], 2), t1=g["t1"], t2=g["t2"], it=g["it"])
+                for m, g in so["giu"].items()]
+    return dict(von=so["von"], tu=so["tu"], tien=round(so["tien"]), nav=so["nav"], dang_giu=dang_giu,
+                lenh=so["lenh"][-200:], so_lenh=so["so_lenh"], co_dinh=True)

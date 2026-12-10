@@ -398,7 +398,17 @@ def main():
     chon = max(hop_le, key=lambda r: r["tong_w"]) if hop_le else max(bang_cl, key=lambda r: r["lai_tb"] or -99)
     K, NG = chon["K"], chon["nguong"]
     print(f"Chiến lược chọn: K={K}, ngưỡng AI={NG}, {chon['n']} lệnh, lãi TB {chon['lai_tb']}%/lệnh ({time.time() - t0:.0f}s)")
-    tk = cc.tai_khoan(PS[K], P5, xau_ngay, pd.Timestamp(nam_cuoi, 1, 1), NG)
+    # Tài khoản ảo: SỔ CỐ ĐỊNH lưu ở ai_web/tk_ai_so.json, mỗi lần chạy chỉ ghi thêm phiên mới
+    f_so = os.path.join(WEB, "tk_ai_so.json")
+    try:
+        so_tk = json.load(open(f_so, encoding="utf-8"))
+    except Exception:
+        so_tk = None
+    if not so_tk:
+        so_tk = cc.tk_tu_snapshot(cc.tai_khoan(PS[K], P5, xau_ngay, pd.Timestamp(nam_cuoi, 1, 1), NG))
+    so_tk = cc.tk_ghi_tiep(so_tk, PS[K], P5, xau_ngay, NG)
+    json.dump(so_tk, open(f_so, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    tk = cc.tk_hien_thi(so_tk)
     giu = {g["ma"] for g in tk["dang_giu"]}
     xau_nay = bool(den is not None and den.diem.iloc[-1] <= -2)
     for row in kq_ma:
