@@ -9,7 +9,7 @@ Cập nhật 10/12/2026 · 169 mã · dữ liệu từ 2016-12-08 · phí + thu�
 | Target (TP) | R 2 / 4 (sàn 5/10%) – đang dùng | **R 2 / 4 (sàn 5/10%) – đang dùng** |
 | Cắt lỗ tối đa (SL) | 7% | **10%** |
 | Quá hạn chưa tới T1 | 20 | **20** |
-| Số lệnh | 2.878 | 2.845 |
+| Số lệnh | 2.877 | 2.845 |
 | Tỷ lệ thắng | 49,5% | **50,9%** |
 | Lãi TB / lệnh | 1,94% | **2,04%** |
 | Lãi TB lệnh thắng / lỗ TB lệnh thua | 10,89% / -6,83% | 10,99% / -7,23% |
