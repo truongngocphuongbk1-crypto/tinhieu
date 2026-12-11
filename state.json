@@ -503,9 +503,11 @@
 "2026-12-11 10:00|SHS|bat_day_1h|s",
 "2026-12-11 10:00|VTO|supertrend_1h|b",
 "2026-12-11 11:00|NAB|bat_day_1h|s",
+"2026-12-11 13:00|ASM|st_nc_1h|b",
 "2026-12-11 13:00|CII|supertrend_1h|b",
 "2026-12-11 13:00|HDC|supertrend_1h|b",
 "2026-12-11 13:00|NTP|bat_day_1h|s",
+"2026-12-11 13:00|VSC|st_nc_1h|b",
 "2026-12-11|BCM|bat_day|b",
 "2026-12-11|CII|bat_day|b",
 "2026-12-11|CMG|bat_day|s",
@@ -1293,8 +1295,8 @@
 "cat": 3.61,
 "nua": false,
 "it": true,
-"gia": 3.94,
-"lai": 2.87
+"gia": 3.88,
+"lai": 1.31
 },
 "MSB": {
 "mua": "2026-12-09",
