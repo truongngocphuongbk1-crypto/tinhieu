@@ -487,6 +487,7 @@
 "2026-12-11 09:00|VFS|st_nc_1h|s",
 "2026-12-11 09:00|VFS|supertrend_1h|s",
 "2026-12-11|CMG|bat_day|s",
+"2026-12-11|GEG|supertrend|b",
 "2026-12-11|HDC|bat_day|b",
 "2026-12-11|IDC|supertrend|b",
 "2026-12-11|MCH|st_nc|s",
