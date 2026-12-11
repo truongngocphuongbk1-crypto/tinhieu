@@ -518,6 +518,8 @@
 "2026-12-11 13:00|PHP|bat_day_1h|s",
 "2026-12-11 13:00|VPL|bat_day_1h|s",
 "2026-12-11 13:00|VSC|st_nc_1h|b",
+"2026-12-11 14:00|DPR|bat_day_1h|s",
+"2026-12-11 14:00|VPI|supertrend_1h|b",
 "2026-12-11|BCM|bat_day|b",
 "2026-12-11|CII|bat_day|b",
 "2026-12-11|CMG|bat_day|s",
@@ -1322,8 +1324,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.7,
-"lai": 1.62
+"gia": 15.65,
+"lai": 1.29
 },
 "TCH": {
 "mua": "2026-12-09",
@@ -1339,8 +1341,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 11.95,
-"lai": -2.05
+"gia": 11.8,
+"lai": -3.28
 }
 },
 "ai_da_dong": []
