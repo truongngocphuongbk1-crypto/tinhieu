@@ -468,7 +468,9 @@
 "2026-12-10|PAN|supertrend|b",
 "2026-12-10|TCM|bat_day|b",
 "2026-12-10|VPI|bat_day|s",
-"2026-12-10|VVS|bat_day|b"
+"2026-12-10|VVS|bat_day|b",
+"2026-12-11 09:00|BVS|supertrend_1h|s",
+"2026-12-11 09:00|PLC|supertrend_1h|b"
 ],
 "tai_khoan": {
 "supertrend": {
