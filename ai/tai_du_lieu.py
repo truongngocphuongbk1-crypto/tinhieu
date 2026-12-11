@@ -148,14 +148,27 @@ def doc_ai_live():
     return chot, j.get("asof", "")
 
 
-def bo_sung_tu_bot(ds, live, ngay_vni):
+def bo_sung_tu_bot(ds, live, ngay_vni, asof=""):
     """Thêm nến đã chốt từ bot tín hiệu vào file của từng mã (không cần gọi DNSE).
     Chỉ thêm khi file đã có đủ tới phiên giao dịch liền trước (không để lỗ hổng ngày)."""
-    them = []
+    them, sua = [], []
+    try:
+        t = datetime.strptime(asof, "%H:%M %d/%m/%Y")
+        muon = t.hour * 60 + t.minute >= 15 * 60          # ảnh chụp từ 15h trở đi đã có giá khớp ATC
+    except Exception:
+        muon = False
     for ma in ds:
         L = live.get(ma)
         cu = doc_file(ma)
-        if not L or not cu or L[0] in cu or L[0] < max(cu):
+        if not L or not cu or L[0] < max(cu):
+            continue
+        if L[0] in cu:
+            # Nến hôm nay đã thêm lúc ~14h50 (có thể TRƯỚC khi có giá khớp ATC) -> lượt sau 15h ghi đè bằng giá chốt
+            moi = [L[1], L[2], L[3], L[4], L[5]]
+            if muon and L[0] == max(cu) and any(abs(float(a) - float(b)) > 1e-9 for a, b in zip(cu[L[0]][:4], moi[:4])):
+                cu[L[0]] = moi
+                ghi_file(ma, cu)
+                sua.append(ma)
             continue
         truoc = [d for d in ngay_vni if d < L[0]]
         if truoc and max(cu) < max(truoc):
@@ -163,6 +176,8 @@ def bo_sung_tu_bot(ds, live, ngay_vni):
         cu[L[0]] = [L[1], L[2], L[3], L[4], L[5]]
         ghi_file(ma, cu)
         them.append(ma)
+    if sua:
+        print(f"Sửa nến cuối phiên theo giá chốt ATC cho {len(sua)} mã: {', '.join(sua[:20])}{'…' if len(sua) > 20 else ''}", flush=True)
     return them
 
 
@@ -181,7 +196,7 @@ def main():
     cp = [m for m in ds if m not in CHI_SO]
     # 2) Nến hằng ngày của cổ phiếu: lấy từ bot tín hiệu (không gọi DNSE -> không bị chặn)
     live, asof = doc_ai_live()
-    them = bo_sung_tu_bot(cp, live, vni)
+    them = bo_sung_tu_bot(cp, live, vni, asof)
     print(f"Lấy nến từ bot tín hiệu ({asof}): thêm cho {len(them)} mã", flush=True)
     moc = ([vni[-1]] if vni else []) + [L[0] for L in live.values()]
     moi_nhat = max(moc) if moc else None            # phiên mới nhất đã chốt
