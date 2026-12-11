@@ -492,6 +492,7 @@
 "2026-12-11 09:00|VFS|supertrend_1h|s",
 "2026-12-11 09:00|VOS|st_nc_1h|s",
 "2026-12-11 09:00|VOS|supertrend_1h|s",
+"2026-12-11 10:00|ASM|supertrend_1h|b",
 "2026-12-11 10:00|BCM|supertrend_1h|b",
 "2026-12-11 10:00|HT1|supertrend_1h|b",
 "2026-12-11 10:00|LCG|supertrend_1h|b",
@@ -1280,8 +1281,8 @@
 "cat": 3.61,
 "nua": false,
 "it": true,
-"gia": 3.82,
-"lai": -0.26
+"gia": 3.94,
+"lai": 2.87
 },
 "MSB": {
 "mua": "2026-12-09",
