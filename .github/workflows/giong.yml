@@ -1,0 +1,29 @@
+name: Tao giong NamMinh
+on:
+  push:
+    paths: ['giong/vao/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: giong
+  cancel-in-progress: false
+jobs:
+  giong:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts
+      - run: python -u giong/tao.py
+      - name: Luu file giong
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add giong/mp3
+          git diff --cached --quiet && exit 0
+          git commit -m "Tao giong NamMinh"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 5; done
