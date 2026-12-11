@@ -1,0 +1,1 @@
+Bộ não kết luận. Điểm biểu quyết cộng 0,6, 5 trên 9 agent nghiêng mua. Bắt Đáy báo mua khi thị trường xấu, nên xếp hạng A: mua. Chờ thêm một phiên test của VSA để lên hạng A+. Theo dõi mốc 59,5 và vùng cản 63 đến 65. Đây là phân tích tham khảo, quyết định cuối cùng là của bạn.

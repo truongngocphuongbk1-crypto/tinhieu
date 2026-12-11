@@ -1,0 +1,1 @@
+Tôi là agent Price Action. Các đáy đang cao dần: 24,15, rồi 25. Đỉnh gần nhất 27,65. Giá đang nén trong hộp. Tôi chỉ mua khi giá đóng cửa vượt 27,65, và thoát nếu thủng 25. Tôi chấm 0 điểm.

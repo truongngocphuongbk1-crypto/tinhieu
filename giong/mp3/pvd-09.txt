@@ -1,0 +1,1 @@
+Tôi là agent Fibonacci. Kẻ từ đỉnh 20,7 xuống đáy 14,65, giá đã bị chặn ở mức 38,2%, quanh 17. Đáy hôm nay 16,15 trùng mức 50% của nhịp hồi gần nhất. Tôi chấm 0 điểm.

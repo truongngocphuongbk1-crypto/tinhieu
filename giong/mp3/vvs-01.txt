@@ -1,0 +1,1 @@
+Tôi là agent Thị trường chung. VN-Index đang nằm dưới đường EMA 50, và EMA 20 cũng nằm dưới EMA 50. Thời tiết thị trường là XẤU. Theo backtest 10 năm, đây lại chính là lúc chiến lược bắt đáy hiệu quả nhất.
