@@ -91,6 +91,14 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .bdk .kn{font-size:15px;padding:5px 11px;margin-bottom:8px}
 .bdk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:6px 0 0}.bdk dt{color:var(--mute)}.bdk dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .kn-BD{border:1.5px solid #f08c00;color:#f08c00}
+.hg{display:inline-block;min-width:44px;text-align:center;font-size:13px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.hg-Ap{background:#0ca678;color:#fff;box-shadow:0 0 0 2px #63e6be}.hg-A{background:var(--up);color:#fff}.hg-B{background:#94d82d;color:#1b2b00}
+.hg-C{border:1.5px solid #f5b72e;color:#f5b72e}.hg-CB{border:1.5px solid #94d82d;color:#94d82d}.hg-CX{border:1.5px solid var(--mute);color:var(--mute)}
+#bang tr.grp td{background:var(--zone);text-align:left;font-weight:800;font-size:15px;cursor:default;padding:10px}
+#bang tr.grp:hover td{background:var(--zone)}
+.hdp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:14px}
+.hdp .tp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hdp .tp span{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13px}
+.hdp .tp .p2{background:var(--up);color:#fff;border-color:var(--up)}.hdp .tp .p1{border-color:var(--up);color:var(--up)}.hdp .tp .m1{border-color:#f08c00;color:#f08c00}.hdp .tp .m2{background:var(--dn);color:#fff;border-color:var(--dn)}
 .figwrap{margin-top:8px}
 #chartNote{margin:4px 0 6px}
 .ct .fig{min-height:440px}
@@ -109,7 +117,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .figwrap:fullscreen .fig,.figwrap.full .fig{flex:1;min-height:0}
 </style>
 <main class="band"><div class="wrap">
-<div class="stab" role="tablist" id="stab"><button role="tab" data-s="cc" aria-selected="true">Cung – Cầu + AI</button><button role="tab" data-s="bd" aria-selected="false">Bắt Đáy</button></div>
+<div class="stab" role="tablist" id="stab"><button role="tab" data-s="cc" aria-selected="true">Cung – Cầu + AI</button><button role="tab" data-s="bd" aria-selected="false">Bắt Đáy</button><button role="tab" data-s="hd" aria-selected="false">🧠 Hội đồng AI</button></div>
 <div class="main">
 <section class="panel" aria-labelledby="hBang">
 <h2 id="hBang">Bảng khuyến nghị</h2>
@@ -134,6 +142,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <div class="fig"><svg id="svg" role="img" aria-label="Biểu đồ nến"></svg></div>
 </div>
 <p class="note" id="chartNote"></p>
+<div id="pHDv" hidden></div>
 <div id="pCC">
 <div class="rec"><span class="kn kn-THEO" id="rKn">—</span><b id="rGhi" style="font-size:15px">—</b><span class="note" id="rCt"></span></div>
 <div class="lv" id="lv" hidden></div>
@@ -235,7 +244,7 @@ const XU=x=>x===1?'<span class="up">▲ Tăng</span>':x===-1?'<span class="dn">�
 const knHtml=k=>`<span class="kn kn-${KN[k]||'THEO'}">${esc(k||'–')}</span>`;
 let K=null,sel=null,sortK='kn',sortDir=1,tab='n5',LV=null,DJ=null,BDK=null,REC=null,CH=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let STRAT=ls('ai_strat')||'cc',TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6),BDCC=ls('ai_bdcc')!=='0',CCBD=ls('ai_ccbd')!=='0';
+let VIEW=ls('ai_strat')||'cc',STRAT=VIEW==='hd'?'bd':VIEW,HDJ=null,TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6),BDCC=ls('ai_bdcc')!=='0',CCBD=ls('ai_ccbd')!=='0';
 const cacheN={},cacheH1={},cacheHD={};
 const OR='#f08c00';
 // ---- Giá thời gian thực: bot tín hiệu ghi ai_live.json + data.json mỗi 5 phút trong phiên ----
@@ -288,12 +297,15 @@ function taiSan(m){const ds=[...document.querySelectorAll('#tb tr[data-m]')].map
 
 // ---- Bảng ----
 function renderHead(){
+  if(VIEW==='hd'){$('th').innerHTML='<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="hg">Hạng</th><th>Vào · Cắt lỗ</th><th>Mục tiêu 1</th></tr>';$('hBang').textContent='Hội đồng AI: khuyến nghị đã lọc';
+    $('bangNote').innerHTML=HDJ?`Thị trường <b class="${HDJ.thoi_tiet==='XAU'?'dn':HDJ.thoi_tiet==='TOT'?'up':''}">${esc(HDJ.thoi_tiet_vn)}</b> (VN-Index ${vn(HDJ.vni,2)}). Hội đồng 9 trường phái lọc theo luật đã backtest 10 năm, dữ liệu đến ${esc(HDJ.ngay.split('-').reverse().join('/'))}, cập nhật ${esc(HDJ.cap_nhat)}. <b>A+</b>/<b>A</b>: mua đủ vị thế · <b>B</b>: mua 1/2 · Chờ: đặt cảnh báo giá kích hoạt.`:'Chưa có dữ liệu Hội đồng AI.';return}
   $('th').innerHTML=STRAT==='cc'?'<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="kn">Khuyến nghị</th><th data-k="p5">5 phiên</th><th data-k="p20">20 phiên</th></tr>'
     :'<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="bd">Khung ngày</th><th data-k="bdh">Khung 1 giờ</th><th data-k="lai">Lãi từ giá mua</th></tr>';
   $('hBang').textContent=STRAT==='cc'?'Bảng khuyến nghị Cung – Cầu + AI':'Bảng tín hiệu Bắt Đáy';
   $('bangNote').innerHTML=STRAT==='cc'?'% = xác suất AI cho giá <b>tăng</b> (xanh ≥ 60%, đỏ ≤ 40%). Bấm tiêu đề cột để sắp xếp.':'Trạng thái lấy trực tiếp từ bot tín hiệu, cập nhật mỗi 5 phút trong phiên. Bấm tiêu đề cột để sắp xếp.'}
 function renderLoc(){
   const cur=$('loc').value,cnt={};
+  if(VIEW==='hd'){const a=hdRows('mua').length,b=hdRows('cho').length;$('loc').innerHTML=`<option value="">Cả 2 bảng</option><option value="mua">MUA – có tín hiệu (${a})</option><option value="cho">CHỜ MUA (${b})</option>`;if([...$('loc').options].some(o=>o.value===cur))$('loc').value=cur;return}
   if(STRAT==='cc'){K.ma.forEach(r=>{const k=knOf(r);cnt[k]=(cnt[k]||0)+1});
     $('loc').innerHTML='<option value="">Mọi khuyến nghị</option>'+KN_TT.filter(k=>cnt[k]).map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join('')}
   else{K.ma.forEach(r=>{const k=bdOf(r.ma)?.rb||'';if(k)cnt[k]=(cnt[k]||0)+1});
@@ -307,7 +319,30 @@ function rowHtml(r){
     return head+`<td>${sg?'<span class="kn kn-MUA" title="Tín hiệu đang hình thành trong phiên">MUA ⚡</span>':knHtml(r.kn)}</td>`+['p5','p20'].map(k=>`<td class="p ${cls(r[k])}">${vn(r[k])}%</td>`).join('')+'</tr>'}
   const a=bdOf(r.ma),b=bdOf(r.ma,1),eq=a?.eq,lai=eq?(giaOf(r)/eq-1)*100:null;
   return head+`<td>${bdKn(a?.rb)}</td><td>${bdKn(b?.rb)}</td><td class="p ${lai==null?'mu':lai>=0?'up':'dn'}">${lai==null?'–':(lai>=0?'+':'')+vn(lai,1)+'%'}</td></tr>`}
+const HGC={'A+':'hg-Ap','A':'hg-A','B':'hg-B','Chờ A+':'hg-C','Chờ A':'hg-C','Chờ B':'hg-CB','Chờ (thị trường TỐT)':'hg-CX'};
+const hdRows=k=>(HDJ?.[k]||[]).filter(x=>K.ma.some(r=>r.ma===x.ma));
+const hdOf=m=>HDJ?(HDJ.mua.find(x=>x.ma===m)?{...HDJ.mua.find(x=>x.ma===m),bang:'mua'}:HDJ.cho.find(x=>x.ma===m)?{...HDJ.cho.find(x=>x.ma===m),bang:'cho'}:null):null;
+function renderBangHD(){
+  const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
+  const ok=x=>{const r=K.ma.find(y=>y.ma===x.ma);return x.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)};
+  const srt=a=>sortK==='ma'?a.sort((x,y)=>x.ma.localeCompare(y.ma)*sortDir):sortK==='gia'?a.sort((x,y)=>(y.gia-x.gia)*sortDir):a;
+  const tr=(x,b)=>{const r=K.ma.find(y=>y.ma===x.ma),L=live(r),g=giaOf(r),ch=L&&L[6]?(L[4]/L[6]-1)*100:null;
+    return `<tr data-m="${esc(x.ma)}" class="${x.ma===sel?'on':''}" tabindex="0"><td><b>${esc(x.ma)}</b></td><td>${vn(g,2)}${ch==null?'':`<div class="${ch>=0?'up':'dn'}" style="font-size:12px">${ch>=0?'+':''}${vn(ch,2)}%</div>`}</td><td><span class="hg ${HGC[x.hang]||'hg-CX'}">${esc(x.hang.replace('Chờ (thị trường TỐT)','Chờ'))}</span>${b==='mua'?`<div class="mu" style="font-size:12px">${esc(x.vi_the)}</div>`:''}</td>`
+      +(b==='mua'?`<td>${vn(x.vao,2)}<div class="dn" style="font-size:12px">${vn(x.sl,2)}</div></td><td class="up">${vn(x.t1,2)}<div style="font-size:12px">${pc(x.vao,x.t1)}</div></td>`
+      :`<td colspan="2" style="text-align:left;white-space:normal;font-size:13px">${x.kich_hoat?`Mua khi đóng cửa &gt; <b>${vn(x.kich_hoat,2)}</b>`:'Chờ phiên test cung'}<div class="mu" style="font-size:12px">${esc(x.nguon)}</div></td>`)+'</tr>'};
+  const A=srt(hdRows('mua').filter(ok)),Bc=srt(hdRows('cho').filter(ok));let h='';
+  if(fk!=='cho')h+=`<tr class="grp"><td colspan="5">🟢 MUA – có tín hiệu (${A.length})</td></tr>`+(A.map(x=>tr(x,'mua')).join('')||'<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">Hôm nay chưa có mã đạt chuẩn mua.</td></tr>');
+  if(fk!=='mua')h+=`<tr class="grp"><td colspan="5">🟡 CHỜ MUA (${Bc.length})</td></tr>`+(Bc.map(x=>tr(x,'cho')).join('')||'<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">Chưa có mã đang chờ.</td></tr>');
+  $('dem').textContent=(A.length+Bc.length)+' mã.';$('tb').innerHTML=h}
+function renderHDPanel(m){const e=$('pHDv');const x=hdOf(m);
+  if(!x){e.innerHTML=`<div class="hdp"><b>Hội đồng AI:</b> <span class="mu">${esc(m)} hiện không nằm trong bảng MUA hay CHỜ MUA (chưa có tín hiệu đạt chuẩn hoặc thanh khoản &lt; 1 tỷ).</span></div>`;return}
+  const tp=Object.keys(HDJ.trong_so).map(k=>{const d=x.diem[k];return `<span class="${d>=2?'p2':d===1?'p1':d===-1?'m1':d<=-2?'m2':''}" title="Trọng số ${HDJ.trong_so[k]}">${esc(HDJ.ten[k])} ${d>0?'+':''}${d}</span>`}).join('');
+  e.innerHTML=`<div class="hdp"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hg ${HGC[x.hang]||'hg-CX'}" style="font-size:16px;padding:5px 12px">${x.bang==='mua'?'MUA · hạng '+esc(x.hang):esc(x.hang.toUpperCase())}</span><b>${x.bang==='mua'?esc(x.vi_the)+' · tín hiệu '+esc(x.ngay_tin_hieu.split('-').reverse().join('/')):'Chưa mua, đặt cảnh báo'}</b></div>
+  <p style="margin:8px 0 0">${esc(x.ly_do)}</p>
+  ${x.bang==='mua'?`<div class="lv"><div><span>Giá vào</span><b>${vn(x.vao,2)}</b></div><div><span>Cắt lỗ</span><b class="dn">${vn(x.sl,2)}</b><i class="dn">${pc(x.vao,x.sl)}</i></div><div><span>Mục tiêu 1 (bán 1/2)</span><b class="up">${vn(x.t1,2)}</b><i class="up">${pc(x.vao,x.t1)}</i></div><div><span>Mục tiêu 2</span><b class="up">${vn(x.t2,2)}</b><i class="up">${pc(x.vao,x.t2)}</i></div></div>`:''}
+  <div class="tp">${tp}</div><p class="note" style="margin:6px 0 0">Điểm biểu quyết có trọng số: <b>${x.S>0?'+':''}${vn(x.S,2)}</b> (+2 vừa báo mua · +1 chờ mua · −1 xấu · −2 báo bán). Hạng xếp theo luật backtest, ưu tiên hơn điểm biểu quyết. Tham khảo, không phải lời khuyên đầu tư.</p></div>`}
 function renderBang(){
+  if(VIEW==='hd'){renderBangHD();return}
   const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
   const bdi=rb=>{const i=BD_TT.indexOf(rb);return i<0?99:i};
   const val=r=>sortK==='kn'?KN_TT.indexOf(knOf(r))*1000-(r.p5??0):sortK==='gia'?giaOf(r):sortK==='bd'?bdi(bdOf(r.ma)?.rb):sortK==='bdh'?bdi(bdOf(r.ma,1)?.rb)
@@ -335,7 +370,7 @@ async function chon(m,lamMoi){
   REC=r;
   $('cMa').textContent=m+' · '+vn(giaOf(r0),2);
   $('cNgay').textContent=(r.nganh&&r.nganh!=='Khác'?r.nganh+' · ':'')+'Dữ liệu đến '+(L?L[0]:r.ngay).split('-').reverse().join('/')+' · RSI '+vn(r.rsi);
-  $('pCC').hidden=STRAT!=='cc';$('pBD').hidden=STRAT!=='bd';
+  $('pCC').hidden=STRAT!=='cc';$('pBD').hidden=STRAT!=='bd';$('pHDv').hidden=VIEW!=='hd';if(VIEW==='hd')renderHDPanel(m);
   if(STRAT==='cc'){
     $('rKn').className='kn kn-'+(g0?'DAMUA':KN[r.kn]||'THEO');$('rKn').textContent=g0?'ĐÃ MUA ✓':r.kn||'–';
     $('rGhi').textContent=(sg?'⚡ ':'')+(r.ghi||'');
@@ -503,8 +538,8 @@ svg.addEventListener('pointerleave',()=>{const g=document.getElementById('ch');i
 const ro=new ResizeObserver(()=>{draw();drawNav()});ro.observe(svg);
 
 // ---- Điều khiển: tab chiến lược, khung nến, khoảng thời gian, toàn màn hình ----
-function datStrat(v){STRAT=v;ls('ai_strat',v);document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===v));
-  sortK=v==='cc'?'kn':'bd';sortDir=1;renderHead();renderLoc();$('loc').value='';renderBang();if(sel)chon(sel,true)}
+function datStrat(v){VIEW=v;STRAT=v==='hd'?'bd':v;ls('ai_strat',v);document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===v));
+  sortK=v==='cc'?'kn':v==='hd'?'hg':'bd';sortDir=1;renderHead();renderLoc();$('loc').value='';renderBang();if(sel)chon(sel,true)}
 $('stab').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)datStrat(b.dataset.s)};
 document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TF=b.dataset.tf;ls('ai_tf',TF);if(sel)chon(sel,true)});
 document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{RG=+b.dataset.rg;ls('ai_rg',String(RG));draw()});
@@ -593,11 +628,13 @@ async function init(){
   $('nhom').innerHTML+=(K.nhom||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   $('nganh').innerHTML+=(K.nganh||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   await taiLive();
-  document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===STRAT));
-  sortK=STRAT==='cc'?'kn':'bd';renderHead();renderLoc();
+  HDJ=await ft('hoi_dong.json');
+  document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===VIEW));
+  sortK=VIEW==='cc'?'kn':VIEW==='hd'?'hg':'bd';renderHead();renderLoc();
   renderDen();renderBang();renderTK();renderCL();renderBT();renderBDBT();
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
-  const first=STRAT==='bd'?([...K.ma].sort((a,b)=>{const f=r=>{const i=BD_TT.indexOf(bdOf(r.ma)?.rb);return i<0?99:i};return f(a)-f(b)})[0]):[...K.ma].sort((a,b)=>(KN_TT.indexOf(a.kn)-KN_TT.indexOf(b.kn))||(b.p5-a.p5))[0];
+  const hd1=VIEW==='hd'?(hdRows('mua')[0]||hdRows('cho')[0]):null;
+  const first=hd1?K.ma.find(r=>r.ma===hd1.ma):STRAT==='bd'?([...K.ma].sort((a,b)=>{const f=r=>{const i=BD_TT.indexOf(bdOf(r.ma)?.rb);return i<0?99:i};return f(a)-f(b)})[0]):[...K.ma].sort((a,b)=>(KN_TT.indexOf(a.kn)-KN_TT.indexOf(b.kn))||(b.p5-a.p5))[0];
   chon(K.ma.some(r=>r.ma===h)?h:first.ma)}
 
 $('tim').oninput=$('nhom').onchange=$('nganh').onchange=$('loc').onchange=renderBang;

@@ -44,6 +44,11 @@ jobs:
         continue-on-error: true
         run: python -u ai/backtest_bat_day.py
 
+      - name: Hoi dong AI loc khuyen nghi (tab Hoi dong AI)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python -u ai/hoi_dong_loc.py
+
       - name: Luu du lieu va ket qua
         run: |
           git config user.name "ai-bot"
