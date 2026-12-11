@@ -1,1 +1,1 @@
-Tôi là agent SMC. Hôm nay giá quét thanh khoản dưới đáy 16,35 của ngày 9/12, rồi kéo lên đóng cửa 16,45. Vùng lệnh mua nằm ở 15,5 đến 16,15. Tôi báo mua với cắt lỗ 15,35, nhưng trọng số của tôi thấp.
+Tôi là agent SMC. Theo luật máy, giá đã quét thanh khoản dưới đáy 16,35 nên tôi báo mua với cắt lỗ 15,35. Nhưng giá đóng cửa ở đáy phiên 16,1, chưa kéo lại được, nên tín hiệu này yếu. Vùng lệnh mua ở 15,5 đến 16,15. Trọng số của tôi thấp.
