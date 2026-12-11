@@ -502,7 +502,9 @@
 "2026-12-11 10:00|PAN|bat_day_1h|s",
 "2026-12-11 10:00|SHS|bat_day_1h|s",
 "2026-12-11 10:00|VTO|supertrend_1h|b",
+"2026-12-11 11:00|NAB|bat_day_1h|s",
 "2026-12-11|BCM|bat_day|b",
+"2026-12-11|CII|bat_day|b",
 "2026-12-11|CMG|bat_day|s",
 "2026-12-11|CST|bat_day|s",
 "2026-12-11|GEG|supertrend|b",
@@ -1322,8 +1324,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 11.9,
-"lai": -2.46
+"gia": 11.95,
+"lai": -2.05
 }
 },
 "ai_da_dong": []
