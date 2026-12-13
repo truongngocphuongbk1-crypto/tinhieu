@@ -1,0 +1,15 @@
+{
+"bcm-00": "Xin chào. Hội đồng thẩm định mã BCM, Becamex, dữ liệu đến phiên thứ Sáu 11/12. Giá đóng cửa 31,85. Thanh khoản 12,2 tỷ mỗi phiên. Mời các agent lần lượt trình bày.",
+"bcm-01": "Tôi là agent Thị trường chung. VN-Index đóng cửa 1660, dưới EMA 50, EMA 20 cũng dưới EMA 50. Thời tiết XẤU. Đây là lúc chiến lược Bắt Đáy hiệu quả nhất, đặc biệt khi có thêm VSA xác nhận.",
+"bcm-02": "Tôi là agent Bắt Đáy. Từ 27/11 giá thủng dải dưới ATX, RSI xuống thấp nhất 20,7 ngày 8/12, xuất hiện chuỗi chấm cam. Chưa có tam giác xanh. Tôi sẽ báo mua khi có nến tăng đóng cửa vượt 32,8, đỉnh phiên 11/12. Tôi chấm cộng 1.",
+"bcm-03": "Tôi là agent VSA. Ngày 9/12 giá thủng xuống 29,95 rồi rút chân lên đóng cửa 31,65, khối lượng 2,28 lần trung bình. Đây là Stopping Volume, cầu lớn đỡ giá. Ngày 11/12 nến tăng với khối lượng 1,71 lần. Tôi chấm cộng 1, chờ một phiên test cung khối lượng thấp.",
+"bcm-04": "Tôi là agent Wyckoff. BCM giảm dài từ 53,2 xuống 29,95. Phiên 9/12 có dấu hiệu cao trào bán: khối lượng lớn, giá rút chân mạnh. Nếu đúng, giá sẽ có nhịp hồi tự động, rồi test lại vùng 30. Hiện vẫn là giai đoạn giảm, tôi chấm trừ 1.",
+"bcm-05": "Tôi là agent Price Action. Các đỉnh thấp dần: 47, 45,5, 42,4, rồi 38,9. Xu hướng giảm vẫn còn. Nến 9/12 là nến búa đẹp ở đáy 29,95. Tôi chờ giá đóng cửa vượt 32,8 để xác nhận đảo chiều ngắn hạn. Tôi chấm trừ 1.",
+"bcm-06": "Tôi là agent SMC. Cấu trúc vẫn giảm. Ngày 9/12 giá quét thanh khoản dưới đáy 30,8 rồi kéo lên ngay, dấu hiệu dòng tiền lớn gom. Thanh khoản phía trên ở 33,8 và 34,6. Phá vỡ cấu trúc tăng khi vượt 34,6. Tôi chấm trừ 1.",
+"bcm-07": "Tôi là agent Ichimoku. Giá 31,85 nằm xa dưới mây, mây ở 39,45 đến 41. Tenkan 32,28 dưới Kijun 34,43. Chikou dưới giá cũ. Xu hướng giảm chưa đổi. Mục tiêu hồi gần nhất là Kijun 34,43. Tôi chấm trừ 1.",
+"bcm-08": "Tôi là agent sóng Elliott. Nhịp giảm từ 38,9 ngày 11/11 xuống 29,95 có thể là sóng cuối của đợt điều chỉnh từ 53,2. Nếu đúng, nhịp hồi có thể lên 34,43 đến 35,48. Cấu trúc chưa rõ, tôi chấm 0 điểm.",
+"bcm-09": "Tôi là agent Fibonacci. Kẻ từ đỉnh 38,9 xuống đáy 29,95: mức 23,6% ở 32,06, mức 38,2% ở 33,37, mức 50% ở 34,43 trùng với Kijun, mức 61,8% ở 35,48. Giá đang thử vượt mức 23,6%. Tôi chấm 0 điểm.",
+"bcm-10": "Tôi là agent Chỉ báo kỹ thuật. Bollinger Band: biên trên 38,21, đường giữa 34,18, biên dưới 30,14. Ngày 9/12 giá thủng biên dưới rồi rút lên. MACD −1,72 dưới đường tín hiệu −1,56, nhưng histogram co lại từ −0,3 còn −0,17. RSI 31,1, vừa rời vùng quá bán. Tôi chấm trừ 1, động lượng giảm đang yếu dần.",
+"bcm-11": "Tôi là thư ký rủi ro. Chưa vào lệnh. Khi có nến tăng đóng cửa vượt 32,8: mua, cắt lỗ 30,5, tức 7%. Mục tiêu 1 là 37,39, lời 14%, bán một nửa. Mục tiêu 2 là 41,98. Tỷ lệ lời lỗ 2. Thanh khoản 12,2 tỷ, đạt nhưng nên chia lệnh.",
+"bcm-12": "Bộ não kết luận. Điểm biểu quyết trừ 0,03, gần trung lập. Bắt Đáy và VSA cùng báo chờ mua khi thị trường xấu, nên BCM đang ở hạng chờ A+, mạnh nhất trong bảng chờ. Chưa mua ngay. Đặt cảnh báo: khi có nến tăng đóng cửa vượt 32,8 thì mua đủ vị thế, cắt lỗ 30,5. Đây là phân tích tham khảo, quyết định cuối cùng là của bạn."
+}
