@@ -429,11 +429,13 @@
 "2026-12-14 10:00|LPS|supertrend_1h|b",
 "2026-12-14 10:00|PLC|st_nc_1h|b",
 "2026-12-14 10:00|VGC|st_nc_1h|b",
+"2026-12-14 11:00|PET|bat_day_1h|s",
 "2026-12-14|AAA|bat_day|b",
 "2026-12-14|BFC|st_nc|b",
 "2026-12-14|GEG|supertrend|b",
 "2026-12-14|HNG|bat_day|b",
 "2026-12-14|IDC|supertrend|b",
+"2026-12-14|KHG|bat_day|s",
 "2026-12-14|LPS|supertrend|b",
 "2026-12-14|MML|bat_day|b"
 ],
