@@ -485,7 +485,13 @@ function serie(){
 
 const svg=$('svg');
 function lgd(){
-  const rr=REC||(K&&K.ma.find(x=>x.ma===sel));
+  const rr=REC||(K&&K.ma.find(x=>x.ma===sel));$('segBD').style.display=VIEW==='tt'?'none':'';
+  if(VIEW==='tt'){const pp=ttPP(sel),st=!pp.startsWith('EMA');
+    $('legend').innerHTML=(st?'<span><i style="border-top:2.5px solid #12b76a;height:0"></i>SuperTrend (10,2) xanh: giữ</span><span><i style="border-top:2.5px solid #f04438;height:0"></i>SuperTrend đỏ: đứng ngoài</span>':'<span><i style="border-top:2.5px solid #4f7bff;height:0"></i>EMA 9</span><span><i style="border-top:2.5px solid #f79009;height:0"></i>EMA 21</span>')
+      +'<span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán</span><span><i style="border:2px solid #4f7bff;border-radius:50%"></i>Lệnh 3 thời tiết</span>';
+    document.querySelectorAll('[data-tf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===TF));
+    document.querySelectorAll('[data-rg]').forEach(b=>{b.setAttribute('aria-pressed',TF!=='H'&&+b.dataset.rg===RG);b.disabled=TF==='H'});
+    $('chartNote').textContent=TF==='H'?'Phương pháp 3 thời tiết dùng nến ngày. Chuyển sang "1 ngày" để xem SuperTrend / EMA.':`Biểu đồ vẽ ${pp}${st?': đường xanh nằm dưới giá là đang giữ, chuyển đỏ (giá đóng cửa thủng đường xanh) là bán.':': EMA9 cắt lên EMA21 là mua, cắt xuống là bán.'} Mũi tên Mua/Bán là mọi lần đổi chiều; lệnh thật chỉ mở khi thị trường đúng loại (TỐT dùng EMA 9/21, XẤU dùng SuperTrend).`+(TF==='W'?' Đang xem nến tuần: chỉ báo tính trên nến tuần, chỉ để tham khảo.':'');return}
   $('legend').innerHTML=STRAT==='cc'?(rr?.kn==='CHỜ MUA'&&rr.vung?'<span><i style="background:rgba(0,194,255,.35);border:2px solid #00c2ff"></i><b style="color:#00b4f0">Vùng chờ mua</b></span>':'')+'<span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span>'+(TF==='D'?'<span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span>':'')+'<span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>'+(BDCC?`<span><i style="border-top:1.5px dashed ${OR};height:0"></i>Dải ATX</span><span><b style="color:${OR}">●</b> Chờ mua / chờ bán</span><span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán (Bắt Đáy)</span>`:'')
     :`<span><i style="border-top:1.5px dashed ${OR};height:0"></i>Dải ATX (EMA50 ± 2,5 ATR50)</span><span><b style="color:${OR}">●</b> Chờ mua (dưới) / chờ bán (trên)</span><span><b class="up">▲</b> Mua</span><span><b class="dn">▼</b> Bán</span><span><i style="border:2px solid var(--wa)"></i>Nến đang chạy</span>`+(CCBD?'<span><i style="background:rgba(11,138,76,.28)"></i>Vùng cầu</span><span><i style="background:rgba(217,48,37,.25)"></i>Vùng cung</span><span><i style="border:2px dashed var(--up)"></i>Vùng tuần</span>'+(TF==='D'?'<span><i style="background:rgba(79,123,255,.5)"></i>20 nến dự kiến</span>':''):'');
   document.querySelectorAll('[data-tf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===TF));
@@ -494,11 +500,24 @@ function lgd(){
   $('chartNote').textContent=TF==='H'?'Khung 1 giờ: hiện toàn bộ dữ liệu bot lưu (khoảng 1–1,5 tháng gần nhất), cập nhật mỗi 5 phút trong phiên.'
     :(STRAT==='cc'||CCBD)&&TF==='D'?'Nến dự kiến vẽ theo mức % AI dự báo cho 5 và 20 phiên, kèm vùng sai số khi kiểm tra. Mức % dự báo chưa chính xác hơn cách đoán "giá đứng yên", chỉ xem như kịch bản tham khảo.'
     :TF==='W'&&STRAT==='bd'?'Bắt Đáy khung tuần: cùng công thức của bot áp lên nến tuần, chỉ để tham khảo (bot giao dịch theo khung ngày và 1 giờ).':''}
+function ttRec(m){if(!TTJ)return null;for(const k of ['mua','ban','giu']){const x=ttRows(k).find(y=>y.ma===m);if(x)return x}return null}
+function ttPP(m){const x=ttRec(m);return x?x.pp:(TTJ?.thoi_tiet==='TOT'?'EMA 9/21':'SuperTrend 10,2')}
+function chiBao3(S){const c=S.c,h=S.h,l=S.l,n=c.length,st=!ttPP(sel).startsWith('EMA');
+  const em=(a,p)=>{const k=2/(p+1),o=[];let v=null;for(let i=0;i<n;i++){v=v==null?a[i]:a[i]*k+v*(1-k);o.push(i>=p-1?v:null)}return o};
+  if(!st)return {st,e9:em(c,9),e21:em(c,21)};
+  const tr=c.map((x,i)=>i?Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])):h[i]-l[i]);
+  const a=[];let v=null;for(let i=0;i<n;i++){v=v==null?tr[i]:v+(tr[i]-v)/10;a.push(i>=9?v:null)}
+  const fu=Array(n).fill(null),fd=Array(n).fill(null),xu=Array(n).fill(0);
+  for(let i=0;i<n;i++){if(a[i]==null)continue;const m=(h[i]+l[i])/2,up=m-2*a[i],dn=m+2*a[i];
+    if(i===0||fu[i-1]==null){fu[i]=up;fd[i]=dn;continue}
+    fu[i]=c[i-1]>fu[i-1]?Math.max(up,fu[i-1]):up;fd[i]=c[i-1]<fd[i-1]?Math.min(dn,fd[i-1]):dn;
+    xu[i]=c[i]>fd[i-1]?1:c[i]<fu[i-1]?-1:xu[i-1]}
+  return {st,fu,fd,xu}}
 function draw(){
   lgd();
   const S=serie(),W=svg.clientWidth,H=svg.clientHeight;
   if(!S||!W){svg.innerHTML=`<text x="12" y="30" fill="var(--mute)" font-size="14">${TF==='H'&&cacheH1[sel]!==undefined?'Chưa có dữ liệu khung 1 giờ cho mã này.':'Đang tải biểu đồ…'}</text>`;CH=null;return}
-  const r=REC||K.ma.find(x=>x.ma===sel),bdS=STRAT==='bd',ccS=STRAT==='cc',ccL=ccS||(bdS&&CCBD);
+  const r=REC||K.ma.find(x=>x.ma===sel),T3=VIEW==='tt',bdS=STRAT==='bd',ccS=STRAT==='cc',ccL=!T3&&(ccS||(bdS&&CCBD));
   const soNen=TF==='H'?S.c.length:TF==='W'?{3:13,6:26,12:52}[RG]:{3:63,6:126,12:250}[RG];
   const s=Math.max(0,S.c.length-soNen),N=S.c.length-s,F=ccL&&TF==='D'?20:0;
   const D=S.c.slice(s).map((c,i)=>({t:S.t[s+i],o:S.o[s+i],h:S.h[s+i],l:S.l[s+i],c,v:S.v[s+i],live:s+i===S.live}));
@@ -508,7 +527,7 @@ function draw(){
       fut.push({o:prev,c,h:Math.max(prev,c)+atr*.25,l:Math.min(prev,c)-atr*.25,bh:last*(1+rr+e),bl:last*(1+rr-e)});prev=c}}
   const pf=bdS?'CC ':'',mg=ccL&&TF!=='W'&&r?.kn==='NẮM GIỮ'&&!dmOf(r)?mucGiu(r):null,lvAI=mg?[...(mg.tk?[[mg.vao,pf+'Giá mua','#4f7bff']]:[]),[mg.sl,pf+'SL','var(--dn)'],[mg.t1,pf+'TP1','var(--up)'],[mg.t2,pf+'TP2','var(--up)']]:ccL&&TF!=='W'&&r?.kn==='NẮM GIỮ'&&r?.vao&&dmOf(r)?[[r.vao,pf+'Giá mua','#4f7bff'],[r.sl,pf+'Cắt lỗ','var(--dn)'],[r.t1,pf+'MT1','var(--up)'],[r.t2,pf+'MT2','var(--up)']]:ccL&&TF!=='W'&&r?.kn==='MUA'?[[r.sl,pf+'Cắt lỗ','var(--dn)'],[r.t1,pf+'MT1','var(--up)'],[r.t2,pf+'MT2','var(--up)']]:[];
   const zNear=ccL?(S.zones||[]).filter(z=>z.tren>=last*.75&&z.duoi<=last*1.3):[];
-  const bd=bdS||(ccS&&BDCC)?S.bd:null,tt=bdS?S.bdtt:null;
+  const bd=!T3&&(bdS||(ccS&&BDCC))?S.bd:null,tt=!T3&&bdS?S.bdtt:null;
   const bdLv=tt&&tt.eq?[[tt.eq,'Giá mua','var(--mute)'],[tt.sl,'Cắt lỗ','var(--dn)'],[tt.t1,'T1','var(--up)'],[tt.t2,'T2','var(--up)']].filter(x=>x[0]!=null):[];
   // Thang giá theo NẾN (+ nến dự kiến). Dải ATX, vùng, mức lệnh nằm ngoài khung thì bị cắt, không làm nến nhỏ lại
   const vals=D.flatMap(d=>[d.h,d.l]).concat(fut.flatMap(f=>[f.bh,f.bl]));
@@ -550,6 +569,17 @@ function draw(){
     for(const i of vis(bd.cd))o+=`<circle cx="${X(i)}" cy="${Y(D[i].l)+4}" r="3" fill="${OR}"/>`;
     for(const i of vis(bd.ct))o+=`<circle cx="${X(i)}" cy="${Y(D[i].h)-4}" r="3" fill="${OR}"/>`;
     for(const i of vis(bd.b))o+=tri(i,true);for(const i of vis(bd.s))o+=tri(i,false)}
+  if(T3&&TF!=='H'){const I=chiBao3(S),x3=ttRec(sel),wk=TF==='W';
+    const seg=(a,keep,col,w)=>{let p='',m=false;for(let i=0;i<N;i++){const v=a[s+i];if(v==null||isNaN(v)||(keep&&!keep(s+i))){m=false;continue}p+=(m?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)+' ';m=true}return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}"/>`};
+    const lab=(i,up,txt,col)=>{const x=X(i),y=up?Y(D[i].l)+8:Y(D[i].h)-8,w=Math.max(6,Math.min(10,cw*1.3));return (up?`<path d="M${x},${y} L${x-w},${y+w*1.6} L${x+w},${y+w*1.6} Z"`:`<path d="M${x},${y} L${x-w},${y-w*1.6} L${x+w},${y-w*1.6} Z"`)+` fill="${col}" stroke="#fff" stroke-width="1"/>`+(txt?`<text x="${x}" y="${up?y+w*1.6+12:y-w*1.6-4}" font-size="10" font-weight="700" text-anchor="middle" fill="${col}">${txt}</text>`:'')};
+    o+='<g clip-path="url(#cp)">';
+    if(I.st){o+=seg(I.fu,i=>I.xu[i]===1,'#12b76a',2.2)+seg(I.fd,i=>I.xu[i]===-1,'#f04438',2.2);
+      for(let i=1;i<N;i++){const k=s+i;if(I.xu[k]===1&&I.xu[k-1]===-1)o+=lab(i,true,'Mua','#12b76a');else if(I.xu[k]===-1&&I.xu[k-1]===1)o+=lab(i,false,'Bán','#f04438')}}
+    else{o+=seg(I.e9,null,'#4f7bff',1.8)+seg(I.e21,null,'#f79009',1.8);
+      for(let i=1;i<N;i++){const k=s+i;if(I.e9[k-1]!=null&&I.e9[k]>I.e21[k]&&I.e9[k-1]<=I.e21[k-1])o+=lab(i,true,'Mua','#12b76a');else if(I.e9[k-1]!=null&&I.e9[k]<I.e21[k]&&I.e9[k-1]>=I.e21[k-1])o+=lab(i,false,'Bán','#f04438')}}
+    o+='</g>';
+    if(x3&&!wk){const k=D.findIndex(d=>d.t.slice(0,10)===x3.ngay_mua);if(k>=0){const v=x3.vao;
+      o+=`<circle cx="${X(k)}" cy="${Y(v)}" r="6" fill="none" stroke="#4f7bff" stroke-width="2.5"/><line x1="${X(k)}" x2="${xEnd}" y1="${Y(v)}" y2="${Y(v)}" stroke="#4f7bff" stroke-width="1.2" stroke-dasharray="5 3"/><text x="${xEnd-3}" y="${Y(v)-4}" font-size="11" text-anchor="end" fill="#4f7bff" font-weight="700">Giá mua ${esc(vn(v,2))} (${dm(x3.ngay_mua)})</text>`}}}
   if(bdLv.length){const ix=chiSo(D.map(d=>d.t));let i0=N-1;
     const md=tt.d&&/(\d\d)\/(\d\d)\/(\d{4})(?: (\d\d:\d\d))?/.exec(tt.d);
     if(md&&TF!=='W'){const k=ix[`${md[3]}-${md[2]}-${md[1]}`+(TF==='H'&&md[4]?' '+md[4]:'')];if(k!=null)i0=k}else if(tt.i!=null&&TF==='W'){i0=Math.max(0,tt.i-s)}
