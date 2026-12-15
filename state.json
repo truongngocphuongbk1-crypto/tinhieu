@@ -440,6 +440,7 @@
 "2026-12-15 11:00|VTP|st_nc_1h|s",
 "2026-12-15 11:00|VTP|supertrend_1h|s",
 "2026-12-15 13:00|BVS|bat_day_1h|b",
+"2026-12-15 13:00|CSV|bat_day_1h|b",
 "2026-12-15 13:00|LDG|supertrend_1h|b",
 "2026-12-15 13:00|PVD|bat_day_1h|b",
 "2026-12-15 13:00|VFS|st_nc_1h|s",
