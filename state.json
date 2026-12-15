@@ -469,6 +469,7 @@
 "2026-12-15|MSH|supertrend|b",
 "2026-12-15|PNJ|supertrend|b",
 "2026-12-15|POW|st_nc|b",
+"2026-12-15|TNG|supertrend|b",
 "2026-12-15|TVS|bat_day|s",
 "2026-12-15|TVS|st_nc|s",
 "2026-12-15|TVS|supertrend|s"
@@ -1356,8 +1357,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.65,
-"lai": 1.29
+"gia": 15.7,
+"lai": 1.62
 },
 "TCH": {
 "mua": "2026-12-09",
