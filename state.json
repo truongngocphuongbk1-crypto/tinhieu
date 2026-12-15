@@ -424,6 +424,8 @@
 "2026-12-15 09:00|VND|bat_day_1h|s",
 "2026-12-15 09:00|VTP|st_nc_1h|b",
 "2026-12-15 09:00|VVS|st_nc_1h|b",
+"2026-12-15 10:00|ABB|supertrend_1h|b",
+"2026-12-15 10:00|GMD|supertrend_1h|b",
 "2026-12-15 10:00|OIL|bat_day_1h|s",
 "2026-12-15 10:00|ORS|st_nc_1h|s",
 "2026-12-15 10:00|ORS|supertrend_1h|s",
