@@ -171,12 +171,13 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 h3{margin:22px 0 8px;font-size:18px}
 </style>
 <section class="band tk"><div class="wrap">
-<h2>Tài khoản ảo AI</h2>
+<h2 id="tkTd">Tài khoản ảo AI</h2>
 <p class="note" id="tkMo" style="font-size:15px;max-width:75ch"></p>
 <div class="tkg">
 <div><div class="note">Tài sản hiện tại</div><div class="nav" id="tkNav">—</div><div id="tkLai" class="p" style="font-size:18px"></div><p class="note" id="tkCt"></p></div>
 <div class="fig2"><svg id="svgNav" role="img" aria-label="Biểu đồ tài sản tài khoản ảo"></svg></div>
 </div>
+<div id="tkNam"></div>
 <h3>Đang giữ</h3>
 <div class="scroll"><table><thead><tr><th>Mã</th><th>Ngày mua</th><th>Giá mua</th><th>Giá hiện tại</th><th>Số lượng</th><th>Lãi/lỗ</th><th>Cắt lỗ</th><th>Mục tiêu 1</th><th>Mục tiêu 2</th></tr></thead><tbody id="tkGiu"></tbody></table></div>
 <h3>Lệnh đã bán gần đây</h3>
@@ -558,7 +559,7 @@ const ro=new ResizeObserver(()=>{draw();drawNav()});ro.observe(svg);
 
 // ---- Điều khiển: tab chiến lược, khung nến, khoảng thời gian, toàn màn hình ----
 function datStrat(v){VIEW=v;STRAT=v==='hd'?'bd':v;ls('ai_strat',v);document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===v));
-  sortK=v==='cc'?'kn':v==='hd'?'hg':'bd';sortDir=1;renderHead();renderLoc();$('loc').value='';renderBang();if(sel)chon(sel,true)}
+  sortK=v==='cc'?'kn':v==='hd'?'hg':'bd';sortDir=1;renderHead();renderLoc();$('loc').value='';renderBang();renderTK();if(sel)chon(sel,true)}
 $('stab').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)datStrat(b.dataset.s)};
 document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TF=b.dataset.tf;ls('ai_tf',TF);if(sel)chon(sel,true)});
 document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{RG=+b.dataset.rg;ls('ai_rg',String(RG));draw()});
@@ -573,7 +574,8 @@ document.addEventListener('fullscreenchange',()=>{$('fsb').textContent=document.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fw.classList.contains('full')){fw.classList.remove('full');$('fsb').textContent='⛶ Toàn màn hình';draw()}});
 
 const svgNav=$('svgNav');
-function drawNav(){const t=K?.tai_khoan;const W=svgNav.clientWidth,H=svgNav.clientHeight;if(!t||!t.nav.length||!W){svgNav.innerHTML='';return}
+const TKD=()=>VIEW==='hd'&&HDJ?.tk?HDJ.tk:K?.tai_khoan;
+function drawNav(){const t=TKD();const W=svgNav.clientWidth,H=svgNav.clientHeight;if(!t||!t.nav.length||!W){svgNav.innerHTML='';return}
   const v=t.nav.map(x=>x[1]),hi=Math.max(...v,t.von)*1.01,lo=Math.min(...v,t.von)*.99,pl=4,pr=W<520?40:56,pt=8,pb=22;
   const X=i=>pl+(W-pl-pr)*i/Math.max(1,v.length-1),Y=x=>pt+(hi-x)/(hi-lo)*(H-pt-pb);
   let o=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t.von)}" y2="${Y(t.von)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${W-pr+4}" y="${Y(t.von)+4}" font-size="11" fill="var(--mute)">Vốn</text>`;
@@ -581,12 +583,14 @@ function drawNav(){const t=K?.tai_khoan;const W=svgNav.clientWidth,H=svgNav.clie
   o+=`<text x="${pl}" y="${H-5}" font-size="11" fill="var(--mute)">${esc(t.nav[0][0].split('-').reverse().join('/'))}</text><text x="${W-pr}" y="${H-5}" font-size="11" text-anchor="end" fill="var(--mute)">${esc(t.nav.at(-1)[0].split('-').reverse().join('/'))}</text>`;
   svgNav.innerHTML=o}
 
-function renderTK(){const t=K.tai_khoan;if(!t)return;
+function renderTK(){const t=TKD();if(!t)return;const hd=VIEW==='hd'&&t===HDJ?.tk;
   const nav=t.nav.at(-1)?.[1]??t.von,l=(nav/t.von-1)*100;
-  $('tkMo').textContent=`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${t.tu.split('-').reverse().join('/')} (giai đoạn AI chưa từng học). Mỗi phiên tự mua theo khuyến nghị MUA (tối đa 10 mã, mỗi mã 1/10 tài sản; thị trường xấu chỉ mua 1/3), bán theo cắt lỗ / mục tiêu. Có phí 0,15%, thuế bán 0,1%, T+2,5, lô 100.`;
+  $('tkTd').textContent=hd?'Tài khoản ảo Hội đồng AI (phương pháp mới)':'Tài khoản ảo AI';
+  $('tkMo').textContent=hd?`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${dm(t.tu)}/${t.tu.slice(0,4)}. Mỗi phiên tự mua các mã có tín hiệu MUA của Hội đồng AI ở giá đóng cửa: hạng A+ và A mua 1/10 tài sản, hạng B mua 1/20 (1/2 vị thế), tối đa 10 mã. Bán 3 phần: 1/3 ở mục tiêu 1, 1/3 ở mục tiêu 2, 1/3 cuối khi giá giảm 10% từ đỉnh hoặc thủng cắt lỗ. Phí mua 0,15%, bán 0,25%, T+2, lô 100.`:`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${t.tu.split('-').reverse().join('/')} (giai đoạn AI chưa từng học). Mỗi phiên tự mua theo khuyến nghị MUA (tối đa 10 mã, mỗi mã 1/10 tài sản; thị trường xấu chỉ mua 1/3), bán theo cắt lỗ / mục tiêu. Có phí 0,15%, thuế bán 0,1%, T+2,5, lô 100.`;
   $('tkNav').textContent=vn(nav,0)+' đ';$('tkLai').innerHTML=`<span class="${l>=0?'up':'dn'}">${l>=0?'+':''}${vn(l,2)}%</span> so với vốn`;
-  $('tkCt').textContent=`Tiền mặt ${vn(t.tien,0)} đ · ${t.so_lenh} lượt bán · đang giữ ${t.dang_giu.length} mã.`;
-  $('tkGiu').innerHTML=t.dang_giu.map(g=>`<tr><td><b>${esc(g.ma)}</b>${g.it?' <span class="note">(1/3)</span>':''}</td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td>${vn(g.cat,2)}</td><td>${vn(g.t1,2)}</td><td>${vn(g.t2,2)}</td></tr>`).join('')||'<tr><td colspan="9" class="mu">Đang không giữ mã nào</td></tr>';
+  $('tkCt').textContent=`Tiền mặt ${vn(t.tien,0)} đ · ${t.so_lenh} lượt bán · đang giữ ${t.dang_giu.length} mã.`+(hd?` Cùng kỳ VN-Index ${t.vni>=0?'+':''}${vn(t.vni,2)}%. Sụt sâu nhất ${vn(t.dinh_sut,1)}%.`:'');
+  $('tkNam').innerHTML=hd&&t.theo_nam?`<h3>Kiểm tra lại từng năm (mỗi năm bắt đầu 1 tỷ vào 1/1)</h3><div class="scroll"><table><thead><tr><th>Năm</th><th>Tài khoản</th><th>VN-Index</th><th>Hơn VN-Index</th><th>Sụt sâu nhất</th></tr></thead><tbody>${t.theo_nam.map(r=>`<tr><td>${r.nam}${r.dang_chay?' (đang chạy)':''}</td><td class="${r.lai>=0?'up':'dn'}">${r.lai>=0?'+':''}${vn(r.lai,1)}%</td><td>${r.vni==null?'–':(r.vni>=0?'+':'')+vn(r.vni,1)+'%'}</td><td class="${r.lai>=r.vni?'up':'dn'}">${r.vni==null?'–':(r.lai>=r.vni?'Hơn ':'Kém ')+vn(Math.abs(r.lai-r.vni),1)+' điểm'}</td><td class="dn">${vn(r.sut,1)}%</td></tr>`).join('')}</tbody></table></div><p class="note">Tài khoản lãi ${t.theo_nam.filter(r=>r.lai>0).length}/${t.theo_nam.length} năm. Kết quả quá khứ không bảo đảm tương lai.</p>`:'';
+  $('tkGiu').innerHTML=t.dang_giu.map(g=>`<tr><td><b>${esc(g.ma)}</b>${g.it?' <span class="note">(1/3)</span>':''}${g.hang?` <span class="note">hạng ${esc(g.hang)}${g.phan&&g.phan!=='đủ'?' · còn '+g.phan:''}</span>`:''}</td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td>${vn(g.cat,2)}</td><td>${vn(g.t1,2)}</td><td>${vn(g.t2,2)}</td></tr>`).join('')||'<tr><td colspan="9" class="mu">Đang không giữ mã nào</td></tr>';
   $('tkLenh').innerHTML=[...t.lenh].reverse().slice(0,30).map(g=>`<tr><td><b>${esc(g.ma)}</b></td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${esc(g.ban.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia_ban,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td style="text-align:left">${esc(g.ly)}</td></tr>`).join('')||'<tr><td colspan="8" class="mu">Chưa có lệnh bán</td></tr>';
   drawNav()}
 
