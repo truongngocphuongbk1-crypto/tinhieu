@@ -409,6 +409,7 @@
 "2026-12-15 09:00|VIC|supertrend_1h|s",
 "2026-12-15 09:00|VTP|st_nc_1h|b",
 "2026-12-15 09:00|VVS|st_nc_1h|b",
+"2026-12-15|CSM|bat_day|b",
 "2026-12-15|IDC|supertrend|b",
 "2026-12-15|KHG|bat_day|s",
 "2026-12-15|MCH|bat_day|s",
