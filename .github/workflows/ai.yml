@@ -49,6 +49,11 @@ jobs:
         timeout-minutes: 15
         run: python -u ai/hoi_dong_loc.py
 
+      - name: Phuong phap 3 thoi tiet (tab 3 thoi tiet)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -u ai/ba_thoi_tiet.py
+
       - name: Luu du lieu va ket qua
         run: |
           git config user.name "ai-bot"

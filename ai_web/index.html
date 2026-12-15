@@ -117,7 +117,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .figwrap:fullscreen .fig,.figwrap.full .fig{flex:1;min-height:0}
 </style>
 <main class="band"><div class="wrap">
-<div class="stab" role="tablist" id="stab"><button role="tab" data-s="cc" aria-selected="true">Cung – Cầu + AI</button><button role="tab" data-s="bd" aria-selected="false">Bắt Đáy</button><button role="tab" data-s="hd" aria-selected="false">🧠 Hội đồng AI</button></div>
+<div class="stab" role="tablist" id="stab"><button role="tab" data-s="cc" aria-selected="true">Cung – Cầu + AI</button><button role="tab" data-s="bd" aria-selected="false">Bắt Đáy</button><button role="tab" data-s="tt" aria-selected="false">🌦️ 3 thời tiết</button><button role="tab" data-s="hd" aria-selected="false">🧠 Hội đồng AI</button></div>
 <div class="main">
 <section class="panel" aria-labelledby="hBang">
 <h2 id="hBang">Bảng khuyến nghị</h2>
@@ -245,7 +245,7 @@ const XU=x=>x===1?'<span class="up">▲ Tăng</span>':x===-1?'<span class="dn">�
 const knHtml=k=>`<span class="kn kn-${KN[k]||'THEO'}">${esc(k||'–')}</span>`;
 let K=null,sel=null,sortK='kn',sortDir=1,tab='n5',LV=null,DJ=null,BDK=null,REC=null,CH=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let VIEW=ls('ai_strat')||'cc',STRAT=VIEW==='hd'?'bd':VIEW,HDJ=null,TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6),BDCC=ls('ai_bdcc')!=='0',CCBD=ls('ai_ccbd')!=='0';
+let VIEW=ls('ai_strat')||'cc',STRAT=VIEW==='hd'||VIEW==='tt'?'bd':VIEW,HDJ=null,TTJ=null,TF=ls('ai_tf')||'D',RG=+(ls('ai_rg')||6),BDCC=ls('ai_bdcc')!=='0',CCBD=ls('ai_ccbd')!=='0';
 const cacheN={},cacheH1={},cacheHD={};
 const OR='#f08c00';
 // ---- Giá thời gian thực: bot tín hiệu ghi ai_live.json + data.json mỗi 5 phút trong phiên ----
@@ -298,6 +298,8 @@ function taiSan(m){const ds=[...document.querySelectorAll('#tb tr[data-m]')].map
 
 // ---- Bảng ----
 function renderHead(){
+  if(VIEW==='tt'){$('th').innerHTML='<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th>Phương pháp</th><th>Giá mua</th><th>Lãi/lỗ</th></tr>';$('hBang').textContent='3 thời tiết: tín hiệu theo loại thị trường';
+    $('bangNote').innerHTML=TTJ?`Hôm nay thị trường <b class="${TTJ.thoi_tiet==='XAU'?'dn':TTJ.thoi_tiet==='TOT'?'up':''}">${esc(TTJ.thoi_tiet_vn)}</b> → dùng <b>${esc(TTJ.dung)}</b>. Dữ liệu đến ${esc(TTJ.ngay.split('-').reverse().join('/'))}, cập nhật ${esc(TTJ.cap_nhat)}.<br>`+TTJ.luat.map(l=>l.pp==='Cầm tiền'?`<b>${esc(l.tt)}</b>: cầm tiền, không mở lệnh mới (lệnh cũ giữ tới tín hiệu bán của nó).`:`<b>${esc(l.tt)}</b>: ${esc(l.pp)} – mua khi ${esc(l.mua)}, bán khi ${esc(l.ban)}.`).join('<br>')+` Mua/bán ở giá đóng cửa, T+2, mỗi mã 1/10 tài sản, tối đa 10 mã.`:'Chưa có dữ liệu 3 thời tiết.';return}
   if(VIEW==='hd'){$('th').innerHTML='<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="hg">Hạng</th><th>Vào · Cắt lỗ</th><th>Mục tiêu 1</th></tr>';$('hBang').textContent='Hội đồng AI: khuyến nghị đã lọc';
     $('bangNote').innerHTML=HDJ?`Thị trường <b class="${HDJ.thoi_tiet==='XAU'?'dn':HDJ.thoi_tiet==='TOT'?'up':''}">${esc(HDJ.thoi_tiet_vn)}</b> (VN-Index ${vn(HDJ.vni,2)}). Hội đồng 9 trường phái lọc theo luật đã backtest 10 năm, dữ liệu đến ${esc(HDJ.ngay.split('-').reverse().join('/'))}, cập nhật ${esc(HDJ.cap_nhat)}. <b>A+</b>/<b>A</b>: mua đủ vị thế · <b>B</b>: mua 1/2 · Chờ: đặt cảnh báo giá kích hoạt. Có tín hiệu là mua ở giá đóng cửa phiên tín hiệu, không chờ. Cắt lỗ cố định 7% dưới giá mua. Bán 3 phần: 1/3 ở T1, 1/3 ở T2, 1/3 cuối khi giảm 10% từ đỉnh. Bảng 📒 tự ghi mọi lệnh MUA và tính lãi/lỗ theo giá hiện tại.`:'Chưa có dữ liệu Hội đồng AI.';return}
   $('th').innerHTML=STRAT==='cc'?'<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="kn">Khuyến nghị</th><th data-k="p5">5 phiên</th><th data-k="p20">20 phiên</th></tr>'
@@ -306,6 +308,7 @@ function renderHead(){
   $('bangNote').innerHTML=STRAT==='cc'?'% = xác suất AI cho giá <b>tăng</b> (xanh ≥ 60%, đỏ ≤ 40%). Bấm tiêu đề cột để sắp xếp.':'Trạng thái lấy trực tiếp từ bot tín hiệu, cập nhật mỗi 5 phút trong phiên. Bấm tiêu đề cột để sắp xếp.'}
 function renderLoc(){
   const cur=$('loc').value,cnt={};
+  if(VIEW==='tt'){$('loc').innerHTML=`<option value="">Tất cả bảng</option><option value="mua">🟢 MUA – ${GAN_TT} phiên gần nhất (${ttRows('mua').length})</option><option value="ban">🔴 BÁN hôm nay (${ttRows('ban').length})</option><option value="giu">💼 Tài khoản ảo đang giữ (${ttRows('giu').length})</option>`;if([...$('loc').options].some(o=>o.value===cur))$('loc').value=cur;return}
   if(VIEW==='hd'){const a=hdRows('mua').length,b=hdRows('cho').length;const g3=hdSo('dang_giu').length,d3=hdSo('da_dong').length;$('loc').innerHTML=`<option value="">Tất cả bảng</option><option value="mua">MUA – có tín hiệu (${a})</option><option value="cho">CHỜ MUA (${b})</option><option value="theo">📒 Theo dõi lệnh – đang giữ (${g3})</option><option value="dong">📕 Lệnh đã đóng (${d3})</option>`;if([...$('loc').options].some(o=>o.value===cur))$('loc').value=cur;return}
   if(STRAT==='cc'){K.ma.forEach(r=>{const k=knOf(r);cnt[k]=(cnt[k]||0)+1});
     $('loc').innerHTML='<option value="">Mọi khuyến nghị</option>'+KN_TT.filter(k=>cnt[k]).map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join('')}
@@ -327,6 +330,30 @@ const laiLive=x=>{const r=K.ma.find(y=>y.ma===x.ma),g=r?giaOf(r):null;return g&&
 const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
 const STC={'Nắm giữ':'hg-A','Giữ 2/3 (đã bán 1/3 ở T1)':'hg-B','Giữ 1/3 chạy theo đỉnh':'hg-Ap'};
 const hdOf=m=>HDJ?((HDJ.chay||[]).find(x=>x.ma===m)?{...HDJ.chay.find(x=>x.ma===m),bang:'chay'}:HDJ.mua.find(x=>x.ma===m)?{...HDJ.mua.find(x=>x.ma===m),bang:'mua'}:HDJ.cho.find(x=>x.ma===m)?{...HDJ.cho.find(x=>x.ma===m),bang:'cho'}:null):null;
+const GAN_TT=5;
+const ttRows=k=>{const a=k==='giu'?(TTJ?.tk?.dang_giu||[]).map(x=>({...x,ngay_mua:x.mua,vao:x.gia_mua})):(TTJ?.[k]||[]);return a.filter(x=>K.ma.some(r=>r.ma===x.ma))};
+function renderBangTT(){
+  const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
+  const ok=x=>{const r=K.ma.find(y=>y.ma===x.ma);return x.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)};
+  const tr=(x,b)=>{const r=K.ma.find(y=>y.ma===x.ma),g=b==='ban'?x.gia:giaOf(r),lv=b==='ban'?x.lai:(g/x.vao-1-0.004)*100;
+    return `<tr data-m="${esc(x.ma)}" class="${x.ma===sel?'on':''}" tabindex="0"><td><b>${esc(x.ma)}</b><div class="mu" style="font-size:12px">mua ${dm(x.ngay_mua)}</div><div class="${lv>=0?'up':'dn'}" style="font-size:13px;font-weight:700">${lv>=0?'+':''}${vn(lv,2)}%</div></td><td>${vn(g,2)}</td><td><span class="hg ${x.pp.startsWith('EMA')?'hg-A':'hg-Ap'}" style="font-size:12px" title="${esc(x.pp)}">${esc(x.pp.replace('SuperTrend','ST'))}</span>${b==='ban'?'<div class="dn" style="font-size:12px">bán hôm nay</div>':''}</td><td>${vn(x.vao,2)}</td><td class="${lv>=0?'up':'dn'}"><b>${lv>=0?'+':''}${vn(lv,2)}%</b></td></tr>`};
+  const nhom=(k,td,rong)=>{const A=ttRows(k).filter(ok);const ls=A.map(x=>k==='ban'?x.lai:(giaOf(K.ma.find(y=>y.ma===x.ma))/x.vao-1-0.004)*100),tb=ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:0;
+    return `<tr class="grp"><td colspan="5">${td} (${A.length})${A.length?` · lãi/lỗ TB <span class="${tb>=0?'up':'dn'}">${tb>=0?'+':''}${vn(tb,2)}%</span>`:''}</td></tr>`+(A.map(x=>tr(x,k)).join('')||`<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">${rong}</td></tr>`)};
+  let h='';
+  if(!fk||fk==='mua')h+=nhom('mua',`🟢 MUA – tín hiệu ${GAN_TT} phiên gần nhất, chưa có tín hiệu bán`,TTJ?.thoi_tiet==='TT'?'Thị trường TRUNG TÍNH: không mở lệnh mới.':'Chưa có tín hiệu mua.');
+  if(!fk||fk==='ban')h+=nhom('ban','🔴 BÁN hôm nay','Hôm nay không có lệnh phải bán.');
+  if(!fk||fk==='giu')h+=nhom('giu','💼 Tài khoản ảo đang giữ','Tài khoản đang cầm tiền.');
+  $('dem').textContent=ttRows('mua').length+' tín hiệu mua · '+ttRows('ban').length+' tín hiệu bán hôm nay.';$('tb').innerHTML=h}
+function renderTTPanel(m){const e=$('pHDv');if(!TTJ){e.innerHTML='';return}
+  const f=k=>ttRows(k).find(x=>x.ma===m),x=f('mua')||f('ban')||f('giu'),b=f('mua')?'mua':f('ban')?'ban':f('giu')?'giu':null;
+  const r=K.ma.find(y=>y.ma===m),g=giaOf(r);
+  let h=`<div class="hdp"><b>Thị trường hôm nay: <span class="${TTJ.thoi_tiet==='XAU'?'dn':TTJ.thoi_tiet==='TOT'?'up':''}">${esc(TTJ.thoi_tiet_vn)}</span></b> → dùng <b>${esc(TTJ.dung)}</b>.`;
+  if(!x){e.innerHTML=h+`<p class="mu" style="margin:6px 0 0">${esc(m)} hiện không có tín hiệu 3 thời tiết.</p></div>`;return}
+  const lv=b==='ban'?x.lai:(g/x.vao-1-0.004)*100;
+  h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><span class="hg ${b==='ban'?'hg-CX':'hg-Ap'}" style="font-size:16px;padding:5px 12px">${b==='mua'?'MUA':b==='ban'?'BÁN HÔM NAY':'ĐANG GIỮ'} · ${esc(x.pp)}</span><b>mua ${dm(x.ngay_mua)} giá ${vn(x.vao,2)} · <span class="${lv>=0?'up':'dn'}">${lv>=0?'+':''}${vn(lv,2)}%</span></b></div>`;
+  h+=x.pp.startsWith('EMA')?`<p style="margin:8px 0 0">Bán khi <b>EMA9 cắt xuống EMA21</b>. Hiện EMA9 = <b>${vn(x.e9,2)}</b>, EMA21 = <b>${vn(x.e21,2)}</b>${x.e9!=null&&x.e21!=null?` (EMA9 ${x.e9>=x.e21?'còn trên':'đã dưới'} EMA21, cách ${vn((x.e9/x.e21-1)*100,1)}%)`:''}.</p>`
+    :`<p style="margin:8px 0 0">Bán khi <b>SuperTrend chuyển đỏ</b>: giá đóng cửa thủng đường SuperTrend, hiện ở <b class="dn">${vn(x.thoat,2)}</b> (${x.thoat?pc(g,x.thoat):'–'} so với giá hiện tại). Đường này tự nâng lên khi giá tăng.</p>`;
+  e.innerHTML=h+`<p class="note" style="margin:6px 0 0">Kiểm tra lại 2017–2026: lãi 9/10 năm, hơn VN-Index 6/10 năm, sụt sâu nhất khoảng −35%. Tham khảo, không phải lời khuyên đầu tư.</p></div>`}
 function renderBangHD(){
   const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
   const ok=x=>{const r=K.ma.find(y=>y.ma===x.ma);return x.ma.includes(q)&&(!fn||r.nhom===fn)&&(!fg||r.nganh===fg)};
@@ -362,6 +389,7 @@ function renderHDPanel(m){const e=$('pHDv');const x=hdOf(m);const sp=soPanel(m);
   <div class="tp">${tp}</div><p class="note" style="margin:6px 0 0">Điểm biểu quyết có trọng số: <b>${x.S>0?'+':''}${vn(x.S,2)}</b> (+2 vừa báo mua · +1 chờ mua · −1 xấu · −2 báo bán). Hạng xếp theo luật backtest, ưu tiên hơn điểm biểu quyết. Tham khảo, không phải lời khuyên đầu tư.</p></div>`}
 function renderBang(){
   if(VIEW==='hd'){renderBangHD();return}
+  if(VIEW==='tt'){renderBangTT();return}
   const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
   const bdi=rb=>{const i=BD_TT.indexOf(rb);return i<0?99:i};
   const val=r=>sortK==='kn'?KN_TT.indexOf(knOf(r))*1000-(r.p5??0):sortK==='gia'?giaOf(r):sortK==='bd'?bdi(bdOf(r.ma)?.rb):sortK==='bdh'?bdi(bdOf(r.ma,1)?.rb)
@@ -389,7 +417,7 @@ async function chon(m,lamMoi){
   REC=r;
   $('cMa').textContent=m+' · '+vn(giaOf(r0),2);
   $('cNgay').textContent=(r.nganh&&r.nganh!=='Khác'?r.nganh+' · ':'')+'Dữ liệu đến '+(L?L[0]:r.ngay).split('-').reverse().join('/')+' · RSI '+vn(r.rsi);
-  $('pCC').hidden=STRAT!=='cc';$('pBD').hidden=STRAT!=='bd';$('pHDv').hidden=VIEW!=='hd';if(VIEW==='hd')renderHDPanel(m);
+  $('pCC').hidden=STRAT!=='cc';$('pBD').hidden=STRAT!=='bd';$('pHDv').hidden=VIEW!=='hd'&&VIEW!=='tt';if(VIEW==='hd')renderHDPanel(m);if(VIEW==='tt')renderTTPanel(m);
   if(STRAT==='cc'){
     $('rKn').className='kn kn-'+(g0?'DAMUA':KN[r.kn]||'THEO');$('rKn').textContent=g0?'ĐÃ MUA ✓':r.kn||'–';
     $('rGhi').textContent=(sg?'⚡ ':'')+(r.ghi||'');
@@ -557,8 +585,8 @@ svg.addEventListener('pointerleave',()=>{const g=document.getElementById('ch');i
 const ro=new ResizeObserver(()=>{draw();drawNav()});ro.observe(svg);
 
 // ---- Điều khiển: tab chiến lược, khung nến, khoảng thời gian, toàn màn hình ----
-function datStrat(v){VIEW=v;STRAT=v==='hd'?'bd':v;ls('ai_strat',v);document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===v));
-  sortK=v==='cc'?'kn':v==='hd'?'hg':'bd';sortDir=1;renderHead();renderLoc();$('loc').value='';renderBang();renderTK();if(sel)chon(sel,true)}
+function datStrat(v){VIEW=v;STRAT=v==='hd'||v==='tt'?'bd':v;ls('ai_strat',v);document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===v));
+  sortK=v==='cc'?'kn':v==='hd'||v==='tt'?'hg':'bd';sortDir=1;renderHead();renderLoc();$('loc').value='';renderBang();renderTK();const f1=v==='tt'?(ttRows('mua')[0]||ttRows('giu')[0]):v==='hd'?(hdRows('mua')[0]||hdRows('cho')[0]):null;if(f1)chon(f1.ma);else if(sel)chon(sel,true)}
 $('stab').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)datStrat(b.dataset.s)};
 document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TF=b.dataset.tf;ls('ai_tf',TF);if(sel)chon(sel,true)});
 document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{RG=+b.dataset.rg;ls('ai_rg',String(RG));draw()});
@@ -573,7 +601,7 @@ document.addEventListener('fullscreenchange',()=>{$('fsb').textContent=document.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fw.classList.contains('full')){fw.classList.remove('full');$('fsb').textContent='⛶ Toàn màn hình';draw()}});
 
 const svgNav=$('svgNav');
-const TKD=()=>VIEW==='hd'&&HDJ?.tk?HDJ.tk:K?.tai_khoan;
+const TKD=()=>VIEW==='hd'&&HDJ?.tk?HDJ.tk:VIEW==='tt'&&TTJ?.tk?TTJ.tk:K?.tai_khoan;
 function drawNav(){const t=TKD();const W=svgNav.clientWidth,H=svgNav.clientHeight;if(!t||!t.nav.length||!W){svgNav.innerHTML='';return}
   const v=t.nav.map(x=>x[1]),hi=Math.max(...v,t.von)*1.01,lo=Math.min(...v,t.von)*.99,pl=4,pr=W<520?40:56,pt=8,pb=22;
   const X=i=>pl+(W-pl-pr)*i/Math.max(1,v.length-1),Y=x=>pt+(hi-x)/(hi-lo)*(H-pt-pb);
@@ -582,14 +610,14 @@ function drawNav(){const t=TKD();const W=svgNav.clientWidth,H=svgNav.clientHeigh
   o+=`<text x="${pl}" y="${H-5}" font-size="11" fill="var(--mute)">${esc(t.nav[0][0].split('-').reverse().join('/'))}</text><text x="${W-pr}" y="${H-5}" font-size="11" text-anchor="end" fill="var(--mute)">${esc(t.nav.at(-1)[0].split('-').reverse().join('/'))}</text>`;
   svgNav.innerHTML=o}
 
-function renderTK(){const t=TKD();if(!t)return;const hd=VIEW==='hd'&&t===HDJ?.tk;
+function renderTK(){const t=TKD();if(!t)return;const t3=VIEW==='tt'&&t===TTJ?.tk,hd=(VIEW==='hd'&&t===HDJ?.tk)||t3;
   const nav=t.nav.at(-1)?.[1]??t.von,l=(nav/t.von-1)*100;
-  $('tkTd').textContent=hd?'Tài khoản ảo Hội đồng AI (phương pháp mới)':'Tài khoản ảo AI';
-  $('tkMo').textContent=hd?`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${dm(t.tu)}/${t.tu.slice(0,4)}. Mỗi phiên tự mua các mã có tín hiệu MUA của Hội đồng AI ở giá đóng cửa: hạng A+ và A mua 1/10 tài sản, hạng B mua 1/20 (1/2 vị thế), tối đa 10 mã. Bán 3 phần: 1/3 ở mục tiêu 1, 1/3 ở mục tiêu 2, 1/3 cuối khi giá giảm 10% từ đỉnh hoặc thủng cắt lỗ. Phí mua 0,15%, bán 0,25%, T+2, lô 100.`:`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${t.tu.split('-').reverse().join('/')} (giai đoạn AI chưa từng học). Mỗi phiên tự mua theo khuyến nghị MUA (tối đa 10 mã, mỗi mã 1/10 tài sản; thị trường xấu chỉ mua 1/3), bán theo cắt lỗ / mục tiêu. Có phí 0,15%, thuế bán 0,1%, T+2,5, lô 100.`;
+  $('tkTd').textContent=t3?'Tài khoản ảo 3 thời tiết':hd?'Tài khoản ảo Hội đồng AI (phương pháp mới)':'Tài khoản ảo AI';
+  $('tkMo').textContent=t3?`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${dm(t.tu)}/${t.tu.slice(0,4)}. Thị trường TỐT: mua khi EMA9 cắt lên EMA21. Thị trường XẤU: mua khi SuperTrend(10,2) chuyển xanh. Thị trường TRUNG TÍNH: không mở lệnh mới. Mỗi lệnh giữ tới tín hiệu bán của chính nó. Mỗi mã 1/10 tài sản, tối đa 10 mã, phí mua 0,15%, bán 0,25%, T+2, lô 100.`:hd?`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${dm(t.tu)}/${t.tu.slice(0,4)}. Mỗi phiên tự mua các mã có tín hiệu MUA của Hội đồng AI ở giá đóng cửa: hạng A+ và A mua 1/10 tài sản, hạng B mua 1/20 (1/2 vị thế), tối đa 10 mã. Bán 3 phần: 1/3 ở mục tiêu 1, 1/3 ở mục tiêu 2, 1/3 cuối khi giá giảm 10% từ đỉnh hoặc thủng cắt lỗ. Phí mua 0,15%, bán 0,25%, T+2, lô 100.`:`Vốn ${vn(t.von/1e9,1)} tỷ đồng, bắt đầu ${t.tu.split('-').reverse().join('/')} (giai đoạn AI chưa từng học). Mỗi phiên tự mua theo khuyến nghị MUA (tối đa 10 mã, mỗi mã 1/10 tài sản; thị trường xấu chỉ mua 1/3), bán theo cắt lỗ / mục tiêu. Có phí 0,15%, thuế bán 0,1%, T+2,5, lô 100.`;
   $('tkNav').textContent=vn(nav,0)+' đ';$('tkLai').innerHTML=`<span class="${l>=0?'up':'dn'}">${l>=0?'+':''}${vn(l,2)}%</span> so với vốn`;
   $('tkCt').textContent=`Tiền mặt ${vn(t.tien,0)} đ · ${t.so_lenh} lượt bán · đang giữ ${t.dang_giu.length} mã.`+(hd?` Cùng kỳ VN-Index ${t.vni>=0?'+':''}${vn(t.vni,2)}%. Sụt sâu nhất ${vn(t.dinh_sut,1)}%.`:'');
-  $('tkNam').innerHTML=hd&&t.theo_nam?`<h3>Kiểm tra lại từng năm (mỗi năm bắt đầu 1 tỷ vào 1/1)</h3><div class="scroll"><table><thead><tr><th>Năm</th><th>Tài khoản</th><th>VN-Index</th><th>Hơn VN-Index</th><th>Sụt sâu nhất</th></tr></thead><tbody>${t.theo_nam.map(r=>`<tr><td>${r.nam}${r.dang_chay?' (đang chạy)':''}</td><td class="${r.lai>=0?'up':'dn'}">${r.lai>=0?'+':''}${vn(r.lai,1)}%</td><td>${r.vni==null?'–':(r.vni>=0?'+':'')+vn(r.vni,1)+'%'}</td><td class="${r.lai>=r.vni?'up':'dn'}">${r.vni==null?'–':(r.lai>=r.vni?'Hơn ':'Kém ')+vn(Math.abs(r.lai-r.vni),1)+' điểm'}</td><td class="dn">${vn(r.sut,1)}%</td></tr>`).join('')}</tbody></table></div><p class="note">Tài khoản lãi ${t.theo_nam.filter(r=>r.lai>0).length}/${t.theo_nam.length} năm. Kết quả quá khứ không bảo đảm tương lai.</p>`:'';
-  $('tkGiu').innerHTML=t.dang_giu.map(g=>`<tr><td><b>${esc(g.ma)}</b>${g.it?' <span class="note">(1/3)</span>':''}${g.hang?` <span class="note">hạng ${esc(g.hang)}${g.phan&&g.phan!=='đủ'?' · còn '+g.phan:''}</span>`:''}</td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td>${vn(g.cat,2)}</td><td>${vn(g.t1,2)}</td><td>${vn(g.t2,2)}</td></tr>`).join('')||'<tr><td colspan="9" class="mu">Đang không giữ mã nào</td></tr>';
+  $('tkNam').innerHTML=hd&&t.theo_nam?`<h3>Kiểm tra lại từng năm (${t3?'tài khoản chạy liên tục từ 2017':'mỗi năm bắt đầu 1 tỷ vào 1/1'})</h3><div class="scroll"><table><thead><tr><th>Năm</th><th>Tài khoản</th><th>VN-Index</th><th>Hơn VN-Index</th><th>Sụt sâu nhất</th></tr></thead><tbody>${t.theo_nam.map(r=>`<tr><td>${r.nam}${r.dang_chay?' (đang chạy)':''}</td><td class="${r.lai>=0?'up':'dn'}">${r.lai>=0?'+':''}${vn(r.lai,1)}%</td><td>${r.vni==null?'–':(r.vni>=0?'+':'')+vn(r.vni,1)+'%'}</td><td class="${r.lai>=r.vni?'up':'dn'}">${r.vni==null?'–':(r.lai>=r.vni?'Hơn ':'Kém ')+vn(Math.abs(r.lai-r.vni),1)+' điểm'}</td><td class="dn">${r.sut==null?'–':vn(r.sut,1)+'%'}</td></tr>`).join('')}</tbody></table></div><p class="note">Tài khoản lãi ${t.theo_nam.filter(r=>r.lai>0).length}/${t.theo_nam.length} năm. Kết quả quá khứ không bảo đảm tương lai.</p>`:'';
+  $('tkGiu').innerHTML=t.dang_giu.map(g=>`<tr><td><b>${esc(g.ma)}</b>${g.it?' <span class="note">(1/3)</span>':''}${g.hang?` <span class="note">${g.pp?esc(g.pp):'hạng '+esc(g.hang)}${g.phan&&g.phan!=='đủ'?' · còn '+g.phan:''}</span>`:''}</td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td>${vn(g.cat,2)}</td><td>${vn(g.t1,2)}</td><td>${vn(g.t2,2)}</td></tr>`).join('')||'<tr><td colspan="9" class="mu">Đang không giữ mã nào</td></tr>';
   $('tkLenh').innerHTML=[...t.lenh].reverse().slice(0,30).map(g=>`<tr><td><b>${esc(g.ma)}</b></td><td>${esc(g.mua.split('-').reverse().join('/'))}</td><td>${esc(g.ban.split('-').reverse().join('/'))}</td><td>${vn(g.gia_mua,2)}</td><td>${vn(g.gia_ban,2)}</td><td>${vn(g.sl,0)}</td><td class="${g.lai>=0?'up':'dn'}">${vn(g.lai,2)}%</td><td style="text-align:left">${esc(g.ly)}</td></tr>`).join('')||'<tr><td colspan="8" class="mu">Chưa có lệnh bán</td></tr>';
   drawNav()}
 
@@ -650,12 +678,12 @@ async function init(){
   $('nhom').innerHTML+=(K.nhom||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   $('nganh').innerHTML+=(K.nganh||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   await taiLive();
-  HDJ=await ft('hoi_dong.json');
+  [HDJ,TTJ]=await Promise.all([ft('hoi_dong.json'),ft('ba_thoi_tiet.json')]);
   document.querySelectorAll('#stab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===VIEW));
-  sortK=VIEW==='cc'?'kn':VIEW==='hd'?'hg':'bd';renderHead();renderLoc();
+  sortK=VIEW==='cc'?'kn':VIEW==='hd'||VIEW==='tt'?'hg':'bd';renderHead();renderLoc();
   renderDen();renderBang();renderTK();renderCL();renderBT();renderBDBT();
   const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
-  const hd1=VIEW==='hd'?(hdRows('mua')[0]||hdRows('cho')[0]):null;
+  const hd1=VIEW==='hd'?(hdRows('mua')[0]||hdRows('cho')[0]):VIEW==='tt'?(ttRows('mua')[0]||ttRows('giu')[0]):null;
   const first=hd1?K.ma.find(r=>r.ma===hd1.ma):STRAT==='bd'?([...K.ma].sort((a,b)=>{const f=r=>{const i=BD_TT.indexOf(bdOf(r.ma)?.rb);return i<0?99:i};return f(a)-f(b)})[0]):[...K.ma].sort((a,b)=>(KN_TT.indexOf(a.kn)-KN_TT.indexOf(b.kn))||(b.p5-a.p5))[0];
   chon(K.ma.some(r=>r.ma===h)?h:first.ma)}
 
