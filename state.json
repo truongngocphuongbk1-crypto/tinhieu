@@ -399,7 +399,9 @@
 "2026-12-14|LPS|supertrend|b",
 "2026-12-14|MML|bat_day|b",
 "2026-12-14|PET|supertrend|b",
-"2026-12-14|VHM|supertrend|b"
+"2026-12-14|VHM|supertrend|b",
+"2026-12-15 09:00|OIL|bat_day_1h|s",
+"2026-12-15|IDC|supertrend|b"
 ],
 "tai_khoan": {
 "supertrend": {
