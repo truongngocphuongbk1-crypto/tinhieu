@@ -24,6 +24,8 @@ TEN = dict(batday="Bắt Đáy", vsa="VSA", ichimoku="Ichimoku", chibao="Chỉ b
            fib="Fibonacci", wyckoff="Wyckoff", smc="SMC")
 TT_VN = dict(TOT="TỐT", TT="TRUNG TÍNH", XAU="XẤU")
 HIEU_LUC = 3          # tín hiệu mua còn dùng được trong 3 phiên
+TU_NGAY_SO = "2026-11-01"   # bảng Theo dõi lệnh: ghi mọi tín hiệu MUA (A+/A/B) từ ngày này
+TRUOT = 0.10          # 1/3 cuối: bán khi giá đóng cửa giảm 10% so với giá đóng cửa cao nhất kể từ T2
 CHAY_QUA = 1.03       # giá hiện tại không cao hơn giá tín hiệu quá 3%
 
 
@@ -39,6 +41,75 @@ def ke_hoach(vao, stop, giua=None, tren=None):
     t1 = max(vao + 2 * R, vao * 1.05, giua or 0)
     t2 = max(vao + 4 * R, vao * 1.10, tren or 0, t1 * 1.02)
     return r2(sl), r2(t1), r2(t2)
+
+
+def theo_doi(o, h, l, c, ngay, i, sl0, t1, t2):
+    """Mô phỏng 1 lệnh từ phiên i tới hôm nay theo luật bán 3 phần:
+    T1 bán 1/3 (cắt lỗ về giá vốn) · T2 bán 1/3 (cắt lỗ lên T1) · 1/3 cuối bán khi đóng cửa < đỉnh × 0,9 hoặc < cắt lỗ.
+    Chưa chạm T1 sau 20 phiên -> bán hết. Bán sớm nhất T+2. Trả về dict trạng thái."""
+    n = len(c); vao = c[i]; sl = sl0; da = []; tp1 = tp2 = False; dinh = None
+    for j in range(i + 1, n):
+        if j - i < 2:
+            continue
+        if not tp1 and h[j] >= t1:
+            tp1 = True; da.append((1 / 3, max(t1, o[j]), ngay[j], "T1")); sl = max(sl, vao)
+        if tp1 and not tp2 and h[j] >= t2:
+            tp2 = True; da.append((1 / 3, max(t2, o[j]), ngay[j], "T2")); sl = max(sl, t1); dinh = c[j]
+        if tp2:
+            dinh = max(dinh, c[j])
+        con = 1 - sum(x[0] for x in da)
+        ly = None
+        if c[j] < sl:
+            ly = "Thủng cắt lỗ" if not tp1 else ("Về giá vốn" if not tp2 else "Thủng mức T1")
+        elif tp2 and c[j] < dinh * (1 - TRUOT):
+            ly = "Giảm 10% từ đỉnh"
+        elif not tp1 and j - i >= 20:
+            ly = "Quá 20 phiên chưa tới T1"
+        if ly:
+            da.append((con, c[j], ngay[j], ly))
+            ket = sum(x[0] * x[1] for x in da)
+            return dict(dong=True, ngay_dong=ngay[j], ly_do=ly, lai=round((ket / vao - 1 - B.PHI) * 100, 2), phien=j - i,
+                        ban=[[round(x[0], 3), r2(x[1]), x[2], x[3]] for x in da])
+    con = 1 - sum(x[0] for x in da)
+    thuc = sum(x[0] * x[1] for x in da)
+    st = "Nắm giữ" if not tp1 else ("Giữ 2/3 (đã bán 1/3 ở T1)" if not tp2 else "Giữ 1/3 chạy theo đỉnh")
+    dung = max(sl, dinh * (1 - TRUOT)) if tp2 else sl
+    return dict(dong=False, trang_thai=st, con=round(con, 4), thuc_hien=round(thuc, 4), sl_hien=r2(dung),
+                dinh=r2(dinh), lai=round(((thuc + con * c[-1]) / vao - 1 - B.PHI) * 100, 2), phien=n - 1 - i,
+                ban=[[round(x[0], 3), r2(x[1]), x[2], x[3]] for x in da])
+
+
+def so_lenh(C, tt):
+    """Bảng Theo dõi lệnh: mọi tín hiệu MUA hạng A+/A/B từ TU_NGAY_SO, mỗi mã 1 lệnh một lúc."""
+    L = []
+    for m, s in C["S"].items():
+        o, h, l, c, ngay, gt = s["o"], s["h"], s["l"], s["c"], s["ngay"], s["gt"]; n = len(c)
+        T = s["tin"]; bd, vs = T["batday"], T["vsa"]
+        giua = B.ema(c, 50); tren = giua + 2.5 * B.atr(h, l, c, 50)
+        bat = int(np.searchsorted(ngay, TU_NGAY_SO)); j = max(bat, 60)
+        while j < n:
+            if not (gt[j] >= 1):
+                j += 1; continue
+            thoi = tt.get(ngay[j], "TT"); hang = None
+            if bd["buy"][j] and thoi != "TOT":
+                vxn = bool(vs["buy"][max(0, j - 5):j + 1].any())
+                hang = "A+" if (thoi == "XAU" and vxn) else "A"
+                sl, t1, t2 = ke_hoach(c[j], bd["stop"][j], giua[j], tren[j]); nguon = "Bắt Đáy"
+            elif vs["buy"][j] and not bd["buy"][j]:
+                hang = "B"; sl, t1, t2 = ke_hoach(c[j], vs["stop"][j]); nguon = "VSA"
+            if not hang:
+                j += 1; continue
+            k = theo_doi(o, h, l, c, ngay, j, sl, t1, t2)
+            L.append(dict(ma=m, hang=hang, nguon=nguon, vi_the="1/2 vị thế" if hang == "B" else "Đủ vị thế",
+                          ngay_mua=ngay[j], vao=r2(c[j]), sl=sl, t1=t1, t2=t2, gia=r2(c[-1]), thoi_tiet=TT_VN[thoi], **k))
+            if not k["dong"]:
+                break
+            j = int(np.searchsorted(ngay, k["ngay_dong"])) + 1
+    L.sort(key=lambda x: (x["dong"], x["ngay_dong"] if x["dong"] else "", x["ngay_mua"]), reverse=False)
+    mo = [x for x in L if not x["dong"]]; dg = [x for x in L if x["dong"]]
+    mo.sort(key=lambda x: x["ngay_mua"], reverse=True); dg.sort(key=lambda x: x["ngay_dong"], reverse=True)
+    tk = lambda a: dict(so=len(a), thang=sum(1 for x in a if x["lai"] > 0), tb=round(float(np.mean([x["lai"] for x in a])), 2) if a else 0)
+    return dict(tu_ngay=TU_NGAY_SO, dang_giu=mo, da_dong=dg, tk_giu=tk(mo), tk_dong=tk(dg))
 
 
 def main():
@@ -79,9 +150,9 @@ def main():
                 if thoi == "TOT":
                     ngoai.append(dict(x, ly_do="Bắt Đáy báo MUA nhưng thị trường TỐT: backtest 10 năm lỗ nhẹ (−0,1%/lệnh) → đứng ngoài."))
                 elif thoi == "XAU" and vsa_xn:
-                    mua.append(dict(x, hang="A+", vi_the="Đủ vị thế", ly_do="Tam giác xanh Bắt Đáy + VSA xác nhận + thị trường XẤU (backtest +5,2%/lệnh, thắng 59%)."))
+                    mua.append(dict(x, hang="A+", vi_the="Đủ vị thế", ly_do="Tam giác xanh Bắt Đáy + VSA xác nhận + thị trường XẤU: hạng mạnh nhất trong backtest 10 năm."))
                 else:
-                    mua.append(dict(x, hang="A", vi_the="Đủ vị thế", ly_do=f"Tam giác xanh Bắt Đáy khi thị trường {TT_VN[thoi]} (backtest +2,4%/lệnh, không năm nào lỗ)."))
+                    mua.append(dict(x, hang="A", vi_the="Đủ vị thế", ly_do=f"Tam giác xanh Bắt Đáy khi thị trường {TT_VN[thoi]} (backtest 10 năm với cách bán 3 phần: +2,5%/lệnh, không năm nào lỗ)."))
                 continue
         if jv is not None and c[i] <= c[jv] * CHAY_QUA:
             sl, t1, t2 = ke_hoach(c[jv], vs["stop"][jv])
@@ -107,8 +178,10 @@ def main():
     cho.sort(key=lambda x: (th[x["hang"]], -x["S"]))
     KQ = dict(cap_nhat=datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M"),
               ngay=moi_nhat, thoi_tiet=thoi, thoi_tiet_vn=TT_VN[thoi], vni=r2(c_v[-1]), vni_e20=r2(e20[-1]), vni_e50=r2(e50[-1]),
-              trong_so=W, ten=TEN, mua=mua, cho=cho, dung_ngoai=ngoai)
+              trong_so=W, ten=TEN, mua=mua, cho=cho, dung_ngoai=ngoai, so=so_lenh(C, tt),
+              luat_ban="Bán 1/3 ở T1 (dời cắt lỗ về giá vốn) · 1/3 ở T2 (dời cắt lỗ lên T1) · 1/3 cuối bán khi giá đóng cửa giảm 10% từ đỉnh")
     json.dump(KQ, open(RA, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"Theo dõi lệnh: đang giữ {KQ['so']['tk_giu']} · đã đóng {KQ['so']['tk_dong']}")
     print(f"Hội đồng lọc xong {time.time()-t0:.0f}s · thời tiết {TT_VN[thoi]} · MUA {len(mua)} · CHỜ MUA {len(cho)} · đứng ngoài {len(ngoai)}")
     for x in mua: print("  MUA", x["hang"], x["ma"], x["ngay_tin_hieu"], x["vao"], x["sl"], x["t1"], x["S"])
     for x in cho[:15]: print("  CHỜ", x["hang"], x["ma"], x["gia"], x["S"])

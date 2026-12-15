@@ -298,14 +298,14 @@ function taiSan(m){const ds=[...document.querySelectorAll('#tb tr[data-m]')].map
 // ---- Bảng ----
 function renderHead(){
   if(VIEW==='hd'){$('th').innerHTML='<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="hg">Hạng</th><th>Vào · Cắt lỗ</th><th>Mục tiêu 1</th></tr>';$('hBang').textContent='Hội đồng AI: khuyến nghị đã lọc';
-    $('bangNote').innerHTML=HDJ?`Thị trường <b class="${HDJ.thoi_tiet==='XAU'?'dn':HDJ.thoi_tiet==='TOT'?'up':''}">${esc(HDJ.thoi_tiet_vn)}</b> (VN-Index ${vn(HDJ.vni,2)}). Hội đồng 9 trường phái lọc theo luật đã backtest 10 năm, dữ liệu đến ${esc(HDJ.ngay.split('-').reverse().join('/'))}, cập nhật ${esc(HDJ.cap_nhat)}. <b>A+</b>/<b>A</b>: mua đủ vị thế · <b>B</b>: mua 1/2 · Chờ: đặt cảnh báo giá kích hoạt.`:'Chưa có dữ liệu Hội đồng AI.';return}
+    $('bangNote').innerHTML=HDJ?`Thị trường <b class="${HDJ.thoi_tiet==='XAU'?'dn':HDJ.thoi_tiet==='TOT'?'up':''}">${esc(HDJ.thoi_tiet_vn)}</b> (VN-Index ${vn(HDJ.vni,2)}). Hội đồng 9 trường phái lọc theo luật đã backtest 10 năm, dữ liệu đến ${esc(HDJ.ngay.split('-').reverse().join('/'))}, cập nhật ${esc(HDJ.cap_nhat)}. <b>A+</b>/<b>A</b>: mua đủ vị thế · <b>B</b>: mua 1/2 · Chờ: đặt cảnh báo giá kích hoạt. Bán 3 phần: 1/3 ở T1, 1/3 ở T2, 1/3 cuối khi giảm 10% từ đỉnh. Bảng 📒 tự ghi mọi lệnh MUA và tính lãi/lỗ theo giá hiện tại.`:'Chưa có dữ liệu Hội đồng AI.';return}
   $('th').innerHTML=STRAT==='cc'?'<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="kn">Khuyến nghị</th><th data-k="p5">5 phiên</th><th data-k="p20">20 phiên</th></tr>'
     :'<tr><th data-k="ma">Mã</th><th data-k="gia">Giá</th><th data-k="bd">Khung ngày</th><th data-k="bdh">Khung 1 giờ</th><th data-k="lai">Lãi từ giá mua</th></tr>';
   $('hBang').textContent=STRAT==='cc'?'Bảng khuyến nghị Cung – Cầu + AI':'Bảng tín hiệu Bắt Đáy';
   $('bangNote').innerHTML=STRAT==='cc'?'% = xác suất AI cho giá <b>tăng</b> (xanh ≥ 60%, đỏ ≤ 40%). Bấm tiêu đề cột để sắp xếp.':'Trạng thái lấy trực tiếp từ bot tín hiệu, cập nhật mỗi 5 phút trong phiên. Bấm tiêu đề cột để sắp xếp.'}
 function renderLoc(){
   const cur=$('loc').value,cnt={};
-  if(VIEW==='hd'){const a=hdRows('mua').length,b=hdRows('cho').length;$('loc').innerHTML=`<option value="">Cả 2 bảng</option><option value="mua">MUA – có tín hiệu (${a})</option><option value="cho">CHỜ MUA (${b})</option>`;if([...$('loc').options].some(o=>o.value===cur))$('loc').value=cur;return}
+  if(VIEW==='hd'){const a=hdRows('mua').length,b=hdRows('cho').length;const g3=hdSo('dang_giu').length,d3=hdSo('da_dong').length;$('loc').innerHTML=`<option value="">Tất cả bảng</option><option value="mua">MUA – có tín hiệu (${a})</option><option value="cho">CHỜ MUA (${b})</option><option value="theo">📒 Theo dõi lệnh – đang giữ (${g3})</option><option value="dong">📕 Lệnh đã đóng (${d3})</option>`;if([...$('loc').options].some(o=>o.value===cur))$('loc').value=cur;return}
   if(STRAT==='cc'){K.ma.forEach(r=>{const k=knOf(r);cnt[k]=(cnt[k]||0)+1});
     $('loc').innerHTML='<option value="">Mọi khuyến nghị</option>'+KN_TT.filter(k=>cnt[k]).map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join('')}
   else{K.ma.forEach(r=>{const k=bdOf(r.ma)?.rb||'';if(k)cnt[k]=(cnt[k]||0)+1});
@@ -321,6 +321,10 @@ function rowHtml(r){
   return head+`<td>${bdKn(a?.rb)}</td><td>${bdKn(b?.rb)}</td><td class="p ${lai==null?'mu':lai>=0?'up':'dn'}">${lai==null?'–':(lai>=0?'+':'')+vn(lai,1)+'%'}</td></tr>`}
 const HGC={'A+':'hg-Ap','A':'hg-A','B':'hg-B','Chờ A+':'hg-C','Chờ A':'hg-C','Chờ B':'hg-CB','Chờ (thị trường TỐT)':'hg-CX'};
 const hdRows=k=>(HDJ?.[k]||[]).filter(x=>K.ma.some(r=>r.ma===x.ma));
+const hdSo=k=>(HDJ?.so?.[k]||[]).filter(x=>K.ma.some(r=>r.ma===x.ma));
+const laiLive=x=>{const r=K.ma.find(y=>y.ma===x.ma),g=r?giaOf(r):null;return g&&x.con!=null?((x.thuc_hien+x.con*g)/x.vao-1-0.004)*100:x.lai};
+const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const STC={'Nắm giữ':'hg-A','Giữ 2/3 (đã bán 1/3 ở T1)':'hg-B','Giữ 1/3 chạy theo đỉnh':'hg-Ap'};
 const hdOf=m=>HDJ?(HDJ.mua.find(x=>x.ma===m)?{...HDJ.mua.find(x=>x.ma===m),bang:'mua'}:HDJ.cho.find(x=>x.ma===m)?{...HDJ.cho.find(x=>x.ma===m),bang:'cho'}:null):null;
 function renderBangHD(){
   const q=$('tim').value.trim().toUpperCase(),fn=$('nhom').value,fg=$('nganh').value,fk=$('loc').value;
@@ -331,15 +335,26 @@ function renderBangHD(){
       +(b==='mua'?`<td>${vn(x.vao,2)}<div class="dn" style="font-size:12px">${vn(x.sl,2)}</div></td><td class="up">${vn(x.t1,2)}<div style="font-size:12px">${pc(x.vao,x.t1)}</div></td>`
       :`<td colspan="2" style="text-align:left;white-space:normal;font-size:13px">${x.kich_hoat?`Mua khi đóng cửa &gt; <b>${vn(x.kich_hoat,2)}</b>`:'Chờ phiên test cung'}<div class="mu" style="font-size:12px">${esc(x.nguon)}</div></td>`)+'</tr>'};
   const A=srt(hdRows('mua').filter(ok)),Bc=srt(hdRows('cho').filter(ok));let h='';
-  if(fk!=='cho')h+=`<tr class="grp"><td colspan="5">🟢 MUA – có tín hiệu (${A.length})</td></tr>`+(A.map(x=>tr(x,'mua')).join('')||'<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">Hôm nay chưa có mã đạt chuẩn mua.</td></tr>');
-  if(fk!=='mua')h+=`<tr class="grp"><td colspan="5">🟡 CHỜ MUA (${Bc.length})</td></tr>`+(Bc.map(x=>tr(x,'cho')).join('')||'<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">Chưa có mã đang chờ.</td></tr>');
-  $('dem').textContent=(A.length+Bc.length)+' mã.';$('tb').innerHTML=h}
-function renderHDPanel(m){const e=$('pHDv');const x=hdOf(m);
-  if(!x){e.innerHTML=`<div class="hdp"><b>Hội đồng AI:</b> <span class="mu">${esc(m)} hiện không nằm trong bảng MUA hay CHỜ MUA (chưa có tín hiệu đạt chuẩn hoặc thanh khoản &lt; 1 tỷ).</span></div>`;return}
+  if(!fk||fk==='mua')h+=`<tr class="grp"><td colspan="5">🟢 MUA – có tín hiệu (${A.length})</td></tr>`+(A.map(x=>tr(x,'mua')).join('')||'<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">Hôm nay chưa có mã đạt chuẩn mua.</td></tr>');
+  if(!fk||fk==='cho')h+=`<tr class="grp"><td colspan="5">🟡 CHỜ MUA (${Bc.length})</td></tr>`+(Bc.map(x=>tr(x,'cho')).join('')||'<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">Chưa có mã đang chờ.</td></tr>');
+  const G=srt(hdSo('dang_giu').filter(ok)),D=hdSo('da_dong').filter(ok);
+  if(!fk||fk==='theo'){const ls=G.map(laiLive),tb=ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:0,th=ls.filter(v=>v>0).length;
+    h+=`<tr class="grp"><td colspan="5">📒 Theo dõi lệnh – đang giữ (${G.length}) · lãi/lỗ TB <span class="${tb>=0?'up':'dn'}">${tb>=0?'+':''}${vn(tb,2)}%</span> · đang lãi ${th}/${G.length}</td></tr>`
+    +(G.map(x=>{const lv=laiLive(x),r=K.ma.find(y=>y.ma===x.ma);return `<tr data-m="${esc(x.ma)}" class="${x.ma===sel?'on':''}" tabindex="0"><td><b>${esc(x.ma)}</b><div class="mu" style="font-size:12px">${esc(x.hang)} · ${esc(x.vi_the)}</div></td><td>${vn(giaOf(r),2)}</td><td><span class="hg ${STC[x.trang_thai]||'hg-CX'}" style="font-size:11px">${esc(x.trang_thai.split(' (')[0])}</span><div class="mu" style="font-size:12px">T+${x.phien}</div></td><td>${vn(x.vao,2)}<div class="mu" style="font-size:12px">mua ${dm(x.ngay_mua)}</div></td><td class="${lv>=0?'up':'dn'}"><b>${lv>=0?'+':''}${vn(lv,2)}%</b><div class="dn" style="font-size:12px">CL ${vn(x.sl_hien,2)}</div></td></tr>`}).join('')||'<tr class="grp"><td colspan="5" class="mu" style="font-weight:400">Chưa có lệnh nào đang giữ.</td></tr>')}
+  if(!fk||fk==='dong'){const tk=HDJ?.so?.tk_dong||{};
+    h+=`<tr class="grp"><td colspan="5">📕 Lệnh đã đóng từ ${dm(HDJ?.so?.tu_ngay)}/${(HDJ?.so?.tu_ngay||'').slice(0,4)} (${D.length}) · lãi/lỗ TB <span class="${(tk.tb||0)>=0?'up':'dn'}">${(tk.tb||0)>=0?'+':''}${vn(tk.tb||0,2)}%</span> · thắng ${tk.thang||0}/${tk.so||0}</td></tr>`
+    +D.slice(0,fk==='dong'?400:30).map(x=>`<tr data-m="${esc(x.ma)}" tabindex="0"><td><b>${esc(x.ma)}</b><div class="mu" style="font-size:12px">${esc(x.hang)}</div></td><td>${vn(x.vao,2)}</td><td style="white-space:normal;font-size:12px">${esc(x.ly_do)}</td><td style="font-size:12px">${dm(x.ngay_mua)} → ${dm(x.ngay_dong)}<div class="mu">${x.phien} phiên</div></td><td class="${x.lai>=0?'up':'dn'}"><b>${x.lai>=0?'+':''}${vn(x.lai,2)}%</b></td></tr>`).join('')}
+  $('dem').textContent=(A.length+Bc.length)+' mã có tín hiệu · '+G.length+' lệnh đang theo dõi.';$('tb').innerHTML=h}
+function soPanel(m){const x=(HDJ?.so?.dang_giu||[]).find(y=>y.ma===m);if(!x)return'';const lv=laiLive(x);
+  const ban=(x.ban||[]).map(b=>`${dm(b[2])}: bán ${b[0]>0.3&&b[0]<0.34?'1/3':vn(b[0]*100,0)+'%'} giá ${vn(b[1],2)} (${esc(b[3])})`).join(' · ')||'Chưa bán phần nào';
+  return `<div class="hdp" style="border-color:#3b5bdb"><b>📒 Lệnh đang theo dõi:</b> mua ${dm(x.ngay_mua)} giá <b>${vn(x.vao,2)}</b> (hạng ${esc(x.hang)}, ${esc(x.vi_the)}) · T+${x.phien}<br>
+  Trạng thái: <b>${esc(x.trang_thai)}</b> · Lãi/lỗ hiện tại: <b class="${lv>=0?'up':'dn'}">${lv>=0?'+':''}${vn(lv,2)}%</b> · Cắt lỗ hiện tại: <b class="dn">${vn(x.sl_hien,2)}</b>${x.dinh?` · Đỉnh từ T2: ${vn(x.dinh,2)}`:''}<br><span class="mu" style="font-size:13px">${ban}</span></div>`}
+function renderHDPanel(m){const e=$('pHDv');const x=hdOf(m);const sp=soPanel(m);
+  if(!x){e.innerHTML=sp+`<div class="hdp"><b>Hội đồng AI:</b> <span class="mu">${esc(m)} hiện không nằm trong bảng MUA hay CHỜ MUA (chưa có tín hiệu đạt chuẩn hoặc thanh khoản &lt; 1 tỷ).</span></div>`;return}
   const tp=Object.keys(HDJ.trong_so).map(k=>{const d=x.diem[k];return `<span class="${d>=2?'p2':d===1?'p1':d===-1?'m1':d<=-2?'m2':''}" title="Trọng số ${HDJ.trong_so[k]}">${esc(HDJ.ten[k])} ${d>0?'+':''}${d}</span>`}).join('');
-  e.innerHTML=`<div class="hdp"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hg ${HGC[x.hang]||'hg-CX'}" style="font-size:16px;padding:5px 12px">${x.bang==='mua'?'MUA · hạng '+esc(x.hang):esc(x.hang.toUpperCase())}</span><b>${x.bang==='mua'?esc(x.vi_the)+' · tín hiệu '+esc(x.ngay_tin_hieu.split('-').reverse().join('/')):'Chưa mua, đặt cảnh báo'}</b></div>
+  e.innerHTML=sp+`<div class="hdp"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hg ${HGC[x.hang]||'hg-CX'}" style="font-size:16px;padding:5px 12px">${x.bang==='mua'?'MUA · hạng '+esc(x.hang):esc(x.hang.toUpperCase())}</span><b>${x.bang==='mua'?esc(x.vi_the)+' · tín hiệu '+esc(x.ngay_tin_hieu.split('-').reverse().join('/')):'Chưa mua, đặt cảnh báo'}</b></div>
   <p style="margin:8px 0 0">${esc(x.ly_do)}</p>
-  ${x.bang==='mua'?`<div class="lv"><div><span>Giá vào</span><b>${vn(x.vao,2)}</b></div><div><span>Cắt lỗ</span><b class="dn">${vn(x.sl,2)}</b><i class="dn">${pc(x.vao,x.sl)}</i></div><div><span>Mục tiêu 1 (bán 1/2)</span><b class="up">${vn(x.t1,2)}</b><i class="up">${pc(x.vao,x.t1)}</i></div><div><span>Mục tiêu 2</span><b class="up">${vn(x.t2,2)}</b><i class="up">${pc(x.vao,x.t2)}</i></div></div>`:''}
+  ${x.bang==='mua'?`<div class="lv"><div><span>Giá vào</span><b>${vn(x.vao,2)}</b></div><div><span>Cắt lỗ</span><b class="dn">${vn(x.sl,2)}</b><i class="dn">${pc(x.vao,x.sl)}</i></div><div><span>Mục tiêu 1 (bán 1/3)</span><b class="up">${vn(x.t1,2)}</b><i class="up">${pc(x.vao,x.t1)}</i></div><div><span>Mục tiêu 2 (bán 1/3)</span><b class="up">${vn(x.t2,2)}</b><i class="up">${pc(x.vao,x.t2)}</i></div></div><p class="note" style="margin:6px 0 0">1/3 cuối: giữ chạy theo sóng, bán khi giá đóng cửa <b>giảm 10% từ đỉnh</b> (sau T2) hoặc thủng mức T1. Chạm T1 thì dời cắt lỗ về giá vốn.</p>`:''}
   <div class="tp">${tp}</div><p class="note" style="margin:6px 0 0">Điểm biểu quyết có trọng số: <b>${x.S>0?'+':''}${vn(x.S,2)}</b> (+2 vừa báo mua · +1 chờ mua · −1 xấu · −2 báo bán). Hạng xếp theo luật backtest, ưu tiên hơn điểm biểu quyết. Tham khảo, không phải lời khuyên đầu tư.</p></div>`}
 function renderBang(){
   if(VIEW==='hd'){renderBangHD();return}
