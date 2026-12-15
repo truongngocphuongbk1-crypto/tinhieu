@@ -437,6 +437,8 @@
 "2026-12-15 11:00|TCH|bat_day_1h|s",
 "2026-12-15 11:00|VCB|st_nc_1h|s",
 "2026-12-15 11:00|VCB|supertrend_1h|s",
+"2026-12-15 11:00|VTP|st_nc_1h|s",
+"2026-12-15 11:00|VTP|supertrend_1h|s",
 "2026-12-15|CSM|bat_day|b",
 "2026-12-15|IDC|supertrend|b",
 "2026-12-15|KHG|bat_day|s",
