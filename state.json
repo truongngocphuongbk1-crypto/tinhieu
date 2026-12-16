@@ -513,6 +513,7 @@
 "2026-12-16 09:00|VJC|bat_day_1h|s",
 "2026-12-16 09:00|VPL|st_nc_1h|s",
 "2026-12-16 09:00|VPL|supertrend_1h|s",
+"2026-12-16 10:00|BVS|bat_day_1h|b",
 "2026-12-16 10:00|DGC|supertrend_1h|b",
 "2026-12-16 10:00|DGW|supertrend_1h|b",
 "2026-12-16|AAA|bat_day|b",
@@ -1534,8 +1535,8 @@
 "cat": 9.97,
 "nua": false,
 "it": true,
-"gia": 10.45,
-"lai": 1.46
+"gia": 10.4,
+"lai": 0.97
 }
 },
 "ai_da_dong": []
