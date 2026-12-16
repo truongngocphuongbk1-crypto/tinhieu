@@ -485,6 +485,8 @@
 "2026-12-15|TVS|st_nc|s",
 "2026-12-15|TVS|supertrend|s",
 "2026-12-16 09:00|FOX|st_nc_1h|s",
+"2026-12-16 09:00|VHC|bat_day_1h|s",
+"2026-12-16 09:00|VJC|bat_day_1h|s",
 "2026-12-16|LAS|bat_day|b"
 ],
 "tai_khoan": {
@@ -1479,8 +1481,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 11.75,
-"lai": -3.69
+"gia": 11.6,
+"lai": -4.92
 },
 "BVB": {
 "mua": "2026-12-15",
