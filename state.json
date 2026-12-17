@@ -568,6 +568,7 @@
 "2026-12-17 09:00|CMG|st_nc_1h|b",
 "2026-12-17 09:00|CSV|bat_day_1h|s",
 "2026-12-17 09:00|DGC|st_nc_1h|b",
+"2026-12-17 09:00|DXG|supertrend_1h|b",
 "2026-12-17 09:00|DXS|supertrend_1h|b",
 "2026-12-17 09:00|HHS|supertrend_1h|b",
 "2026-12-17 09:00|KSV|st_nc_1h|s",
@@ -1589,8 +1590,8 @@
 "cat": 3.61,
 "nua": false,
 "it": true,
-"gia": 3.94,
-"lai": 2.87
+"gia": 3.97,
+"lai": 3.66
 },
 "MSB": {
 "mua": "2026-12-09",
