@@ -585,6 +585,7 @@
 "2026-12-17 10:00|KSV|supertrend_1h|s",
 "2026-12-17 10:00|MSH|supertrend_1h|s",
 "2026-12-17 10:00|PPC|supertrend_1h|b",
+"2026-12-17 10:00|VVS|bat_day_1h|s",
 "2026-12-17|ABB|bat_day|s",
 "2026-12-17|CII|bat_day|b",
 "2026-12-17|CSV|supertrend|b",
@@ -1618,8 +1619,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.55,
-"lai": 0.65
+"gia": 15.6,
+"lai": 0.97
 },
 "TCH": {
 "mua": "2026-12-09",
@@ -1652,8 +1653,8 @@
 "cat": 9.97,
 "nua": false,
 "it": true,
-"gia": 10.45,
-"lai": 1.46
+"gia": 10.5,
+"lai": 1.94
 }
 },
 "ai_da_dong": []
