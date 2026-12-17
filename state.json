@@ -614,6 +614,8 @@
 "2026-12-17 14:00|DXS|bat_day_1h|s",
 "2026-12-17 14:00|KLB|st_nc_1h|s",
 "2026-12-17 14:00|KLB|supertrend_1h|s",
+"2026-12-17 14:00|TCB|st_nc_1h|s",
+"2026-12-17 14:00|TCB|supertrend_1h|s",
 "2026-12-17|ABB|bat_day|s",
 "2026-12-17|BVB|st_nc|b",
 "2026-12-17|CII|bat_day|b",
@@ -1734,8 +1736,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 11.95,
-"lai": -2.05
+"gia": 11.9,
+"lai": -2.46
 },
 "BVB": {
 "mua": "2026-12-15",
