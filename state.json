@@ -598,6 +598,8 @@
 "2026-12-17|HII|supertrend|b",
 "2026-12-17|LCG|bat_day|b",
 "2026-12-17|VNM|st_nc|b",
+"2026-12-17|VNM|st_nc|s",
+"2026-12-17|VNM|supertrend|s",
 "2026-12-17|VPL|st_nc|s",
 "2026-12-17|VPL|supertrend|s"
 ],
