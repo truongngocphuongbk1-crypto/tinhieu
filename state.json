@@ -565,6 +565,7 @@
 "2026-12-16|VPL|bat_day|s",
 "2026-12-16|VPX|bat_day|b",
 "2026-12-16|VVS|supertrend|b",
+"2026-12-17 09:00|CMG|st_nc_1h|b",
 "2026-12-17 09:00|CSV|bat_day_1h|s",
 "2026-12-17 09:00|DXS|supertrend_1h|b",
 "2026-12-17 09:00|VJC|st_nc_1h|s",
@@ -1593,8 +1594,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.65,
-"lai": 1.29
+"gia": 15.6,
+"lai": 0.97
 },
 "TCH": {
 "mua": "2026-12-09",
