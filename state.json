@@ -569,6 +569,9 @@
 "2026-12-17 09:00|CSV|bat_day_1h|s",
 "2026-12-17 09:00|DGC|st_nc_1h|b",
 "2026-12-17 09:00|DXS|supertrend_1h|b",
+"2026-12-17 09:00|HHS|supertrend_1h|b",
+"2026-12-17 09:00|KSV|st_nc_1h|s",
+"2026-12-17 09:00|KSV|supertrend_1h|s",
 "2026-12-17 09:00|TCH|supertrend_1h|b",
 "2026-12-17 09:00|VJC|st_nc_1h|s",
 "2026-12-17|ABB|bat_day|s",
@@ -578,6 +581,7 @@
 "2026-12-17|GEE|supertrend|b",
 "2026-12-17|HBC|bat_day|b",
 "2026-12-17|HDC|bat_day|b",
+"2026-12-17|HHS|bat_day|b",
 "2026-12-17|HII|supertrend|b"
 ],
 "tai_khoan": {
