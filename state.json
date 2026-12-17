@@ -580,6 +580,9 @@
 "2026-12-17 10:00|ACB|st_nc_1h|s",
 "2026-12-17 10:00|ACB|supertrend_1h|s",
 "2026-12-17 10:00|CST|supertrend_1h|b",
+"2026-12-17 10:00|IDC|st_nc_1h|s",
+"2026-12-17 10:00|IDC|supertrend_1h|s",
+"2026-12-17 10:00|PPC|supertrend_1h|b",
 "2026-12-17|ABB|bat_day|s",
 "2026-12-17|CII|bat_day|b",
 "2026-12-17|CSV|supertrend|b",
@@ -1596,8 +1599,8 @@
 "cat": 3.61,
 "nua": false,
 "it": true,
-"gia": 3.96,
-"lai": 3.39
+"gia": 3.91,
+"lai": 2.09
 },
 "MSB": {
 "mua": "2026-12-09",
