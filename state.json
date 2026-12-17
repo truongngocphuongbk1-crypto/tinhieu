@@ -567,12 +567,17 @@
 "2026-12-16|VVS|supertrend|b",
 "2026-12-17 09:00|CMG|st_nc_1h|b",
 "2026-12-17 09:00|CSV|bat_day_1h|s",
+"2026-12-17 09:00|DGC|st_nc_1h|b",
 "2026-12-17 09:00|DXS|supertrend_1h|b",
+"2026-12-17 09:00|TCH|supertrend_1h|b",
 "2026-12-17 09:00|VJC|st_nc_1h|s",
 "2026-12-17|ABB|bat_day|s",
+"2026-12-17|CII|bat_day|b",
 "2026-12-17|CSV|supertrend|b",
 "2026-12-17|EVG|supertrend|b",
+"2026-12-17|GEE|supertrend|b",
 "2026-12-17|HBC|bat_day|b",
+"2026-12-17|HDC|bat_day|b",
 "2026-12-17|HII|supertrend|b"
 ],
 "tai_khoan": {
@@ -1577,8 +1582,8 @@
 "cat": 3.61,
 "nua": false,
 "it": true,
-"gia": 3.95,
-"lai": 3.13
+"gia": 3.94,
+"lai": 2.87
 },
 "MSB": {
 "mua": "2026-12-09",
@@ -1594,8 +1599,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.6,
-"lai": 0.97
+"gia": 15.65,
+"lai": 1.29
 },
 "TCH": {
 "mua": "2026-12-09",
@@ -1611,8 +1616,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 11.75,
-"lai": -3.69
+"gia": 12.15,
+"lai": -0.41
 },
 "BVB": {
 "mua": "2026-12-15",
