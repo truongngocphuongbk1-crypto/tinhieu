@@ -626,6 +626,8 @@
 "2026-12-18 10:00|LDG|st_nc_1h|s",
 "2026-12-18 10:00|LDG|supertrend_1h|s",
 "2026-12-18 10:00|LPS|st_nc_1h|b",
+"2026-12-18 10:00|PVC|supertrend_1h|b",
+"2026-12-18 10:00|VOS|supertrend_1h|b",
 "2026-12-18 10:00|VVS|st_nc_1h|s",
 "2026-12-18 10:00|VVS|supertrend_1h|s",
 "2026-12-18|BFC|bat_day|s",
@@ -1698,8 +1700,8 @@
 "cat": 3.61,
 "nua": false,
 "it": true,
-"gia": 3.95,
-"lai": 3.13
+"gia": 3.93,
+"lai": 2.61
 },
 "MSB": {
 "mua": "2026-12-09",
