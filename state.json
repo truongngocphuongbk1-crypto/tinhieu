@@ -598,7 +598,16 @@
 "2026-12-17|VNM|supertrend|s",
 "2026-12-17|VPL|st_nc|s",
 "2026-12-17|VPL|supertrend|s",
+"2026-12-18 09:00|BMP|supertrend_1h|b",
+"2026-12-18 09:00|DCL|supertrend_1h|b",
+"2026-12-18 09:00|NAB|bat_day_1h|s",
+"2026-12-18 09:00|PHP|st_nc_1h|s",
+"2026-12-18 09:00|PHP|supertrend_1h|s",
+"2026-12-18 09:00|PHR|st_nc_1h|s",
 "2026-12-18 09:00|PNJ|bat_day_1h|s",
+"2026-12-18 09:00|PVD|bat_day_1h|b",
+"2026-12-18 09:00|REE|bat_day_1h|s",
+"2026-12-18 09:00|VGI|supertrend_1h|b",
 "2026-12-18 09:00|VIB|supertrend_1h|b",
 "2026-12-18 09:00|VVS|bat_day_1h|s",
 "2026-12-18|KOS|supertrend|b",
@@ -1684,8 +1693,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.75,
-"lai": 1.94
+"gia": 15.65,
+"lai": 1.29
 },
 "TCH": {
 "mua": "2026-12-09",
@@ -1703,24 +1712,17 @@
 "it": true,
 "gia": 11.95,
 "lai": -2.05
-},
-"BVB": {
-"mua": "2026-12-15",
-"gio": "14:46",
-"vao": 10.3,
-"sl": 9.97,
-"t1": 10.96,
-"t2": 11.3,
-"vung": [
-10.0,
-10.2
-],
-"cat": 10.3,
-"nua": true,
-"it": true,
-"gia": 11.2,
-"lai": 8.74
 }
 },
-"ai_da_dong": []
+"ai_da_dong": [
+{
+"ma": "BVB",
+"mua": "2026-12-15",
+"ban": "2026-12-18",
+"vao": 10.3,
+"ra": 11.3,
+"lai": 7.66,
+"ly": "Chạm mục tiêu 2"
+}
+]
 }
