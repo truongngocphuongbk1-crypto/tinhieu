@@ -681,8 +681,16 @@
 "2026-12-18 14:00|GMD|supertrend_1h|s",
 "2026-12-18 14:00|MWG|st_nc_1h|s",
 "2026-12-18 14:00|MWG|supertrend_1h|s",
+"2026-12-18 14:00|PHR|supertrend_1h|b",
 "2026-12-18 14:00|PVB|supertrend_1h|b",
 "2026-12-18 14:00|SAB|bat_day_1h|s",
+"2026-12-18 14:00|SIP|st_nc_1h|s",
+"2026-12-18 14:00|SIP|supertrend_1h|s",
+"2026-12-18 14:00|VHM|st_nc_1h|s",
+"2026-12-18 14:00|VHM|supertrend_1h|s",
+"2026-12-18 14:00|VIX|bat_day_1h|s",
+"2026-12-18 14:00|VPI|st_nc_1h|s",
+"2026-12-18 14:00|VPI|supertrend_1h|s",
 "2026-12-18|BFC|bat_day|s",
 "2026-12-18|BID|bat_day|b",
 "2026-12-18|BSR|bat_day|b",
@@ -692,7 +700,8 @@
 "2026-12-18|PVT|supertrend|b",
 "2026-12-18|VCB|bat_day|b",
 "2026-12-18|VDS|bat_day|s",
-"2026-12-18|VGI|st_nc|b"
+"2026-12-18|VGI|st_nc|b",
+"2026-12-18|VRE|bat_day|s"
 ],
 "tai_khoan": {
 "supertrend": {
@@ -1818,8 +1827,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 11.7,
-"lai": -4.1
+"gia": 11.8,
+"lai": -3.28
 }
 },
 "ai_da_dong": [
