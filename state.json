@@ -633,6 +633,8 @@
 "2026-12-18 10:00|VVS|st_nc_1h|s",
 "2026-12-18 10:00|VVS|supertrend_1h|s",
 "2026-12-18 11:00|BSR|supertrend_1h|b",
+"2026-12-18 11:00|LDG|st_nc_1h|s",
+"2026-12-18 11:00|LDG|supertrend_1h|s",
 "2026-12-18 11:00|PHR|supertrend_1h|b",
 "2026-12-18|BFC|bat_day|s",
 "2026-12-18|BID|bat_day|b",
@@ -1739,8 +1741,8 @@
 "cat": 11.32,
 "nua": false,
 "it": true,
-"gia": 11.95,
-"lai": -2.05
+"gia": 11.9,
+"lai": -2.46
 }
 },
 "ai_da_dong": [
