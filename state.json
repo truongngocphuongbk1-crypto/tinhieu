@@ -600,6 +600,8 @@
 "2026-12-17|VPL|supertrend|s",
 "2026-12-18 09:00|BMP|supertrend_1h|b",
 "2026-12-18 09:00|DCL|supertrend_1h|b",
+"2026-12-18 09:00|GIL|st_nc_1h|b",
+"2026-12-18 09:00|MSH|st_nc_1h|s",
 "2026-12-18 09:00|NAB|bat_day_1h|s",
 "2026-12-18 09:00|PHP|st_nc_1h|s",
 "2026-12-18 09:00|PHP|supertrend_1h|s",
