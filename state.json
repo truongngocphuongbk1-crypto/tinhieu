@@ -614,6 +614,8 @@
 "2026-12-21 14:00|PLC|supertrend_1h|s",
 "2026-12-21 14:00|TV2|st_nc_1h|s",
 "2026-12-21 14:00|TV2|supertrend_1h|s",
+"2026-12-21 14:00|TVN|st_nc_1h|s",
+"2026-12-21 14:00|TVN|supertrend_1h|s",
 "2026-12-21|BFC|bat_day|s",
 "2026-12-21|BVB|bat_day|s",
 "2026-12-21|BVB|st_nc|s",
