@@ -561,6 +561,8 @@
 "2026-12-21 11:00|VGS|st_nc_1h|s",
 "2026-12-21 11:00|VGS|supertrend_1h|s",
 "2026-12-21 11:00|VND|bat_day_1h|b",
+"2026-12-21 11:00|VTO|st_nc_1h|s",
+"2026-12-21 11:00|VTO|supertrend_1h|s",
 "2026-12-21|BFC|bat_day|s",
 "2026-12-21|BVB|bat_day|s",
 "2026-12-21|HBC|bat_day|s",
