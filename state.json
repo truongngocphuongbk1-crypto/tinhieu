@@ -539,6 +539,8 @@
 "2026-12-21 10:00|BVB|supertrend_1h|s",
 "2026-12-21 10:00|CSV|st_nc_1h|b",
 "2026-12-21 10:00|DPM|st_nc_1h|b",
+"2026-12-21 10:00|DXP|st_nc_1h|s",
+"2026-12-21 10:00|DXP|supertrend_1h|s",
 "2026-12-21 10:00|DXS|st_nc_1h|s",
 "2026-12-21 10:00|DXS|supertrend_1h|s",
 "2026-12-21 10:00|GEX|st_nc_1h|s",
