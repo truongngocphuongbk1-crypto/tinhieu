@@ -593,6 +593,8 @@
 "2026-12-22 09:00|VIB|st_nc_1h|b",
 "2026-12-22 09:00|VPL|bat_day_1h|b",
 "2026-12-22|BID|bat_day|s",
+"2026-12-22|BMP|st_nc|s",
+"2026-12-22|BMP|supertrend|s",
 "2026-12-22|CMG|st_nc|b",
 "2026-12-22|CMG|st_nc|s",
 "2026-12-22|CMG|supertrend|s",
@@ -1784,8 +1786,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 137.4,
-"lai": 0.0
+"gia": 136.7,
+"lai": -0.51
 }
 },
 "ai_da_dong": [
