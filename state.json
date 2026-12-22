@@ -600,6 +600,8 @@
 "2026-12-22 13:00|DCL|supertrend_1h|s",
 "2026-12-22 13:00|DRI|st_nc_1h|s",
 "2026-12-22 13:00|DRI|supertrend_1h|s",
+"2026-12-22 13:00|HUT|st_nc_1h|s",
+"2026-12-22 13:00|HUT|supertrend_1h|s",
 "2026-12-22 13:00|PVS|st_nc_1h|s",
 "2026-12-22 13:00|PVS|supertrend_1h|s",
 "2026-12-22 13:00|PVT|st_nc_1h|s",
@@ -1804,8 +1806,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 135.8,
-"lai": -1.16
+"gia": 135,
+"lai": -1.75
 }
 },
 "ai_da_dong": [
