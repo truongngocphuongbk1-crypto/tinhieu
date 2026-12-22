@@ -598,24 +598,35 @@
 "2026-12-22 11:00|TVS|supertrend_1h|b",
 "2026-12-22 13:00|BSI|supertrend_1h|b",
 "2026-12-22 13:00|BVS|bat_day_1h|b",
+"2026-12-22 13:00|CEO|bat_day_1h|b",
+"2026-12-22 13:00|CTS|supertrend_1h|b",
 "2026-12-22 13:00|DCL|st_nc_1h|s",
 "2026-12-22 13:00|DCL|supertrend_1h|s",
+"2026-12-22 13:00|DPG|bat_day_1h|b",
 "2026-12-22 13:00|DRI|st_nc_1h|s",
 "2026-12-22 13:00|DRI|supertrend_1h|s",
 "2026-12-22 13:00|FRT|bat_day_1h|b",
+"2026-12-22 13:00|FTS|supertrend_1h|b",
 "2026-12-22 13:00|HUT|st_nc_1h|s",
 "2026-12-22 13:00|HUT|supertrend_1h|s",
+"2026-12-22 13:00|MSR|supertrend_1h|b",
+"2026-12-22 13:00|MWG|bat_day_1h|b",
 "2026-12-22 13:00|NVL|bat_day_1h|b",
 "2026-12-22 13:00|ORS|bat_day_1h|b",
+"2026-12-22 13:00|PNJ|supertrend_1h|b",
 "2026-12-22 13:00|PVS|st_nc_1h|s",
 "2026-12-22 13:00|PVS|supertrend_1h|s",
 "2026-12-22 13:00|PVT|st_nc_1h|s",
 "2026-12-22 13:00|PVT|supertrend_1h|s",
 "2026-12-22 13:00|SZC|bat_day_1h|b",
+"2026-12-22 13:00|TCX|bat_day_1h|b",
+"2026-12-22 13:00|VCI|supertrend_1h|b",
 "2026-12-22 13:00|VGC|bat_day_1h|b",
+"2026-12-22 13:00|VGI|bat_day_1h|b",
 "2026-12-22|BID|bat_day|s",
 "2026-12-22|BMP|st_nc|s",
 "2026-12-22|BMP|supertrend|s",
+"2026-12-22|BSI|supertrend|b",
 "2026-12-22|BSR|bat_day|s",
 "2026-12-22|CMG|st_nc|b",
 "2026-12-22|CMG|st_nc|s",
@@ -627,8 +638,11 @@
 "2026-12-22|FPT|bat_day|s",
 "2026-12-22|FRT|st_nc|s",
 "2026-12-22|FRT|supertrend|s",
+"2026-12-22|FTS|bat_day|b",
 "2026-12-22|GEX|bat_day|s",
+"2026-12-22|GVR|st_nc|b",
 "2026-12-22|HDB|bat_day|s",
+"2026-12-22|HDG|st_nc|b",
 "2026-12-22|HUT|st_nc|b",
 "2026-12-22|KHG|bat_day|s",
 "2026-12-22|MCH|bat_day|b",
@@ -642,6 +656,7 @@
 "2026-12-22|TPB|st_nc|s",
 "2026-12-22|TPB|supertrend|s",
 "2026-12-22|VGI|bat_day|s",
+"2026-12-22|VGI|st_nc|b",
 "2026-12-22|VNM|bat_day|s",
 "2026-12-22|VTP|bat_day|s"
 ],
@@ -1780,8 +1795,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.95,
-"lai": 3.24
+"gia": 16,
+"lai": 3.56
 },
 "TNG": {
 "mua": "2026-12-21",
@@ -1797,8 +1812,8 @@
 "cat": 15.75,
 "nua": false,
 "it": true,
-"gia": 15.9,
-"lai": -3.64
+"gia": 16.2,
+"lai": -1.82
 },
 "VJC": {
 "mua": "2026-12-21",
@@ -1814,8 +1829,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 135.5,
-"lai": -1.38
+"gia": 135.7,
+"lai": -1.24
 }
 },
 "ai_da_dong": [
