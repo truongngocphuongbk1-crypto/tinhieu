@@ -689,6 +689,8 @@
 "2026-12-23 13:00|DRI|supertrend_1h|s",
 "2026-12-23 13:00|NKG|bat_day_1h|s",
 "2026-12-23 13:00|PVB|supertrend_1h|s",
+"2026-12-23 14:00|HDG|bat_day_1h|s",
+"2026-12-23 14:00|VRE|supertrend_1h|b",
 "2026-12-23|DGW|bat_day|s",
 "2026-12-23|DHC|bat_day|b",
 "2026-12-23|DIG|bat_day|b",
@@ -706,13 +708,18 @@
 "2026-12-23|KHG|bat_day|s",
 "2026-12-23|LDG|bat_day|b",
 "2026-12-23|MWG|bat_day|s",
+"2026-12-23|OIL|bat_day|s",
 "2026-12-23|PAC|st_nc|s",
 "2026-12-23|PAC|supertrend|s",
 "2026-12-23|PHR|bat_day|s",
 "2026-12-23|PVS|bat_day|s",
 "2026-12-23|SAB|st_nc|b",
+"2026-12-23|TCM|bat_day|s",
 "2026-12-23|TPB|st_nc|s",
-"2026-12-23|TPB|supertrend|s"
+"2026-12-23|TPB|supertrend|s",
+"2026-12-23|VGI|st_nc|s",
+"2026-12-23|VGI|supertrend|s",
+"2026-12-23|VNM|st_nc|b"
 ],
 "tai_khoan": {
 "supertrend": {
@@ -1945,23 +1952,6 @@
 "gia": 15.95,
 "lai": 3.24
 },
-"TNG": {
-"mua": "2026-12-21",
-"gio": "Cuối phiên",
-"vao": 16.5,
-"sl": 15.75,
-"t1": 17.99,
-"t2": 18.47,
-"vung": [
-15.8,
-16.2
-],
-"cat": 15.75,
-"nua": false,
-"it": true,
-"gia": 15.6,
-"lai": -5.45
-},
 "VJC": {
 "mua": "2026-12-21",
 "gio": "Cuối phiên",
@@ -1976,8 +1966,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 136.4,
-"lai": -0.73
+"gia": 136.5,
+"lai": -0.66
 },
 "BVB": {
 "mua": "2026-12-22",
@@ -1993,8 +1983,8 @@
 "cat": 10.22,
 "nua": false,
 "it": true,
-"gia": 10.55,
-"lai": -0.94
+"gia": 10.6,
+"lai": -0.47
 },
 "VVS": {
 "mua": "2026-12-22",
@@ -2040,6 +2030,15 @@
 "vao": 3.83,
 "ra": 3.6,
 "lai": -6.41,
+"ly": "Đóng cửa dưới cắt lỗ"
+},
+{
+"ma": "TNG",
+"mua": "2026-12-21",
+"ban": "2026-12-23",
+"vao": 16.5,
+"ra": 15.7,
+"lai": -5.25,
 "ly": "Đóng cửa dưới cắt lỗ"
 }
 ]
