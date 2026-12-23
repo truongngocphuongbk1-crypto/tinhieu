@@ -691,7 +691,9 @@
 "2026-12-23|HDB|bat_day|s",
 "2026-12-23|HDC|bat_day|b",
 "2026-12-23|HHS|bat_day|b",
-"2026-12-23|LDG|bat_day|b"
+"2026-12-23|LDG|bat_day|b",
+"2026-12-23|TPB|st_nc|s",
+"2026-12-23|TPB|supertrend|s"
 ],
 "tai_khoan": {
 "supertrend": {
