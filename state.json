@@ -728,7 +728,34 @@
 "2026-12-23|VGI|supertrend|s",
 "2026-12-23|VGS|st_nc|s",
 "2026-12-23|VGS|supertrend|s",
-"2026-12-23|VNM|st_nc|b"
+"2026-12-23|VNM|st_nc|b",
+"2026-12-24 13:00|DPG|bat_day_1h|s",
+"2026-12-24 13:00|DPR|st_nc_1h|s",
+"2026-12-24 13:00|DPR|supertrend_1h|s",
+"2026-12-24 13:00|NVL|bat_day_1h|s",
+"2026-12-24 13:00|SAB|bat_day_1h|s",
+"2026-12-24 13:00|TVS|bat_day_1h|s",
+"2026-12-24|BFC|bat_day|s",
+"2026-12-24|DDV|bat_day|s",
+"2026-12-24|DGC|st_nc|s",
+"2026-12-24|DGC|supertrend|s",
+"2026-12-24|GEL|bat_day|s",
+"2026-12-24|GVR|bat_day|s",
+"2026-12-24|HDG|st_nc|s",
+"2026-12-24|HDG|supertrend|s",
+"2026-12-24|HII|st_nc|s",
+"2026-12-24|HII|supertrend|s",
+"2026-12-24|HSG|bat_day|s",
+"2026-12-24|LPB|bat_day|s",
+"2026-12-24|MWG|bat_day|s",
+"2026-12-24|OIL|bat_day|s",
+"2026-12-24|POW|st_nc|s",
+"2026-12-24|POW|supertrend|s",
+"2026-12-24|PVT|bat_day|s",
+"2026-12-24|TCM|bat_day|s",
+"2026-12-24|TPB|st_nc|s",
+"2026-12-24|TPB|supertrend|s",
+"2026-12-24|VHM|bat_day|s"
 ],
 "tai_khoan": {
 "supertrend": {
@@ -2060,8 +2087,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 16,
-"lai": 3.56
+"gia": 15.85,
+"lai": 2.59
 },
 "VJC": {
 "mua": "2026-12-21",
@@ -2077,8 +2104,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 136.6,
-"lai": -0.58
+"gia": 139.4,
+"lai": 1.46
 },
 "BVB": {
 "mua": "2026-12-22",
@@ -2094,8 +2121,8 @@
 "cat": 10.22,
 "nua": false,
 "it": true,
-"gia": 10.7,
-"lai": 0.47
+"gia": 10.5,
+"lai": -1.41
 },
 "VVS": {
 "mua": "2026-12-22",
@@ -2111,8 +2138,8 @@
 "cat": 54.14,
 "nua": false,
 "it": true,
-"gia": 56.6,
-"lai": -0.88
+"gia": 55,
+"lai": -3.68
 }
 },
 "ai_da_dong": [
