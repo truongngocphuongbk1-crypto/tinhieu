@@ -54,6 +54,11 @@ jobs:
         timeout-minutes: 10
         run: python -u ai/ba_thoi_tiet.py
 
+      - name: Du lieu trang Tram Xanh Do (ai/tram)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -u ai/tram_du_lieu.py
+
       - name: Luu du lieu va ket qua
         run: |
           git config user.name "ai-bot"
