@@ -742,6 +742,7 @@
 "2026-12-25 09:00|DXS|supertrend_1h|s",
 "2026-12-25 09:00|HAG|st_nc_1h|s",
 "2026-12-25 09:00|HAG|supertrend_1h|s",
+"2026-12-25 09:00|MML|supertrend_1h|b",
 "2026-12-25 09:00|NVL|st_nc_1h|s",
 "2026-12-25 09:00|NVL|supertrend_1h|s",
 "2026-12-25 09:00|QTP|st_nc_1h|s",
@@ -2171,8 +2172,8 @@
 "cat": 10.22,
 "nua": false,
 "it": true,
-"gia": 10.4,
-"lai": -2.35
+"gia": 10.35,
+"lai": -2.82
 },
 "VVS": {
 "mua": "2026-12-22",
