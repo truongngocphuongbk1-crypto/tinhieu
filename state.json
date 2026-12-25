@@ -739,6 +739,8 @@
 "2026-12-25 09:00|NVL|st_nc_1h|s",
 "2026-12-25 09:00|NVL|supertrend_1h|s",
 "2026-12-25|ABB|bat_day|s",
+"2026-12-25|BMP|bat_day|b",
+"2026-12-25|CSM|bat_day|s",
 "2026-12-25|DXS|bat_day|s",
 "2026-12-25|FRT|st_nc|s",
 "2026-12-25|FRT|supertrend|s",
