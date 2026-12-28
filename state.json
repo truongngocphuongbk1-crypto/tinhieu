@@ -554,6 +554,7 @@
 "2026-12-25|SAB|supertrend|s",
 "2026-12-25|TCM|bat_day|b",
 "2026-12-25|VVS|st_nc|b",
+"2026-12-28 09:00|BMP|supertrend_1h|b",
 "2026-12-28 09:00|BVS|bat_day_1h|s",
 "2026-12-28 09:00|CEO|bat_day_1h|s",
 "2026-12-28 09:00|HUT|st_nc_1h|s",
@@ -561,6 +562,7 @@
 "2026-12-28 09:00|MCH|st_nc_1h|b",
 "2026-12-28 09:00|PAN|supertrend_1h|b",
 "2026-12-28 09:00|PVB|st_nc_1h|s",
+"2026-12-28 09:00|SZC|bat_day_1h|s",
 "2026-12-28 09:00|TVS|st_nc_1h|s",
 "2026-12-28 09:00|TVS|supertrend_1h|s",
 "2026-12-28 09:00|VPL|st_nc_1h|s",
@@ -569,6 +571,7 @@
 "2026-12-28|HDB|bat_day|s",
 "2026-12-28|LAS|bat_day|s",
 "2026-12-28|PAN|bat_day|s",
+"2026-12-28|SJD|bat_day|s",
 "2026-12-28|TNG|st_nc|b",
 "2026-12-28|VHM|bat_day|b"
 ],
