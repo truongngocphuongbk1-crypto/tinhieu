@@ -579,6 +579,7 @@
 "2026-12-28 10:00|VGC|supertrend_1h|b",
 "2026-12-28 10:00|VHC|supertrend_1h|b",
 "2026-12-28 10:00|VNM|st_nc_1h|b",
+"2026-12-28 11:00|PVS|bat_day_1h|b",
 "2026-12-28|DGW|bat_day|b",
 "2026-12-28|DPM|bat_day|b",
 "2026-12-28|DPR|bat_day|s",
@@ -2105,8 +2106,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.7,
-"lai": 1.62
+"gia": 15.65,
+"lai": 1.29
 },
 "VJC": {
 "mua": "2026-12-21",
@@ -2122,8 +2123,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 140.9,
-"lai": 2.55
+"gia": 141.1,
+"lai": 2.69
 },
 "BVB": {
 "mua": "2026-12-22",
