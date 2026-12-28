@@ -572,6 +572,7 @@
 "2026-12-28 09:00|VPL|supertrend_1h|s",
 "2026-12-28 10:00|BVS|bat_day_1h|s",
 "2026-12-28 10:00|EIB|supertrend_1h|b",
+"2026-12-28 10:00|GIL|supertrend_1h|b",
 "2026-12-28 10:00|NTP|supertrend_1h|b",
 "2026-12-28 10:00|PHP|supertrend_1h|b",
 "2026-12-28 10:00|STB|bat_day_1h|s",
@@ -2138,8 +2139,8 @@
 "cat": 10.22,
 "nua": false,
 "it": true,
-"gia": 10.45,
-"lai": -1.88
+"gia": 10.4,
+"lai": -2.35
 },
 "VVS": {
 "mua": "2026-12-22",
