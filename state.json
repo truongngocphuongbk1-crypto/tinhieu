@@ -586,6 +586,7 @@
 "2026-12-28 11:00|MSB|supertrend_1h|s",
 "2026-12-28 11:00|PVS|bat_day_1h|b",
 "2026-12-28 11:00|STB|bat_day_1h|s",
+"2026-12-28 13:00|SHS|bat_day_1h|b",
 "2026-12-28 13:00|VIC|supertrend_1h|b",
 "2026-12-28|DGW|bat_day|b",
 "2026-12-28|DPM|bat_day|b",
@@ -609,6 +610,7 @@
 "2026-12-28|TNG|st_nc|b",
 "2026-12-28|TNG|st_nc|s",
 "2026-12-28|TNG|supertrend|s",
+"2026-12-28|TVS|bat_day|s",
 "2026-12-28|VHM|bat_day|b"
 ],
 "tai_khoan": {
@@ -2114,8 +2116,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.6,
-"lai": 0.97
+"gia": 15.65,
+"lai": 1.29
 },
 "VJC": {
 "mua": "2026-12-21",
@@ -2131,8 +2133,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 141,
-"lai": 2.62
+"gia": 142.6,
+"lai": 3.78
 },
 "BVB": {
 "mua": "2026-12-22",
