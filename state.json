@@ -593,6 +593,8 @@
 "2026-12-28 13:00|SHS|bat_day_1h|b",
 "2026-12-28 13:00|VIC|supertrend_1h|b",
 "2026-12-28 13:00|VJC|st_nc_1h|b",
+"2026-12-28 14:00|MML|st_nc_1h|s",
+"2026-12-28 14:00|MML|supertrend_1h|s",
 "2026-12-28 14:00|SHB|st_nc_1h|s",
 "2026-12-28 14:00|SHB|supertrend_1h|s",
 "2026-12-28 14:00|VHC|st_nc_1h|s",
