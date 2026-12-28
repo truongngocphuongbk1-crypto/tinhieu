@@ -621,6 +621,7 @@
 "2026-12-28|NVB|st_nc|s",
 "2026-12-28|NVB|supertrend|s",
 "2026-12-28|PAN|bat_day|s",
+"2026-12-28|PC1|st_nc|b",
 "2026-12-28|PC1|st_nc|s",
 "2026-12-28|PC1|supertrend|s",
 "2026-12-28|PHP|bat_day|b",
@@ -2137,8 +2138,8 @@
 "cat": 14.71,
 "nua": false,
 "it": true,
-"gia": 15.6,
-"lai": 0.97
+"gia": 15.55,
+"lai": 0.65
 },
 "VJC": {
 "mua": "2026-12-21",
