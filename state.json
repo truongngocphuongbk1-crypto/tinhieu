@@ -612,7 +612,9 @@
 "2026-12-30|FTS|supertrend|b",
 "2026-12-30|GVR|bat_day|b",
 "2026-12-30|PHR|bat_day|b",
-"2026-12-30|TCX|bat_day|b"
+"2026-12-30|TCX|bat_day|b",
+"2026-12-30|VPI|st_nc|s",
+"2026-12-30|VPI|supertrend|s"
 ],
 "tai_khoan": {
 "supertrend": {
@@ -2251,8 +2253,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 145.3,
-"lai": 5.75
+"gia": 145.1,
+"lai": 5.6
 },
 "BVB": {
 "mua": "2026-12-22",
