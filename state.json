@@ -623,6 +623,7 @@
 "2026-12-30 14:00|FRT|supertrend_1h|b",
 "2026-12-30 14:00|IDC|supertrend_1h|b",
 "2026-12-30|ABB|bat_day|s",
+"2026-12-30|BVS|bat_day|b",
 "2026-12-30|DDV|bat_day|b",
 "2026-12-30|DPM|bat_day|b",
 "2026-12-30|EVG|bat_day|b",
@@ -638,6 +639,7 @@
 "2026-12-30|TCH|bat_day|b",
 "2026-12-30|TCX|bat_day|b",
 "2026-12-30|VCB|bat_day|b",
+"2026-12-30|VGI|bat_day|b",
 "2026-12-30|VPI|st_nc|s",
 "2026-12-30|VPI|supertrend|s",
 "2026-12-30|VPX|bat_day|b"
@@ -2364,8 +2366,8 @@
 "cat": 23.92,
 "nua": false,
 "it": true,
-"gia": 25.2,
-"lai": 0.0
+"gia": 25.1,
+"lai": -0.4
 }
 },
 "ai_da_dong": [
