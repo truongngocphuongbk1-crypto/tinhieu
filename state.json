@@ -608,6 +608,7 @@
 "2026-12-30 10:00|GIL|supertrend_1h|s",
 "2026-12-30 10:00|MSN|supertrend_1h|b",
 "2026-12-30 10:00|VPI|bat_day_1h|b",
+"2026-12-30 11:00|PNJ|supertrend_1h|b",
 "2026-12-30|DDV|bat_day|b",
 "2026-12-30|DPM|bat_day|b",
 "2026-12-30|EVG|bat_day|b",
@@ -2255,8 +2256,8 @@
 "cat": 131.11,
 "nua": false,
 "it": true,
-"gia": 145.5,
-"lai": 5.9
+"gia": 145.4,
+"lai": 5.82
 },
 "BVB": {
 "mua": "2026-12-22",
@@ -2323,8 +2324,8 @@
 "cat": 25.87,
 "nua": false,
 "it": true,
-"gia": 27.45,
-"lai": 0.73
+"gia": 27.4,
+"lai": 0.55
 },
 "DPG": {
 "mua": "2026-12-29",
