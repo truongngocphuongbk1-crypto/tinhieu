@@ -658,6 +658,7 @@
 "2026-12-30|VPI|st_nc|s",
 "2026-12-30|VPI|supertrend|s",
 "2026-12-30|VPX|bat_day|b",
+"2026-12-31 09:00|GIL|st_nc_1h|s",
 "2026-12-31 09:00|NKG|bat_day_1h|s",
 "2026-12-31 09:00|POW|supertrend_1h|b",
 "2026-12-31 09:00|PVS|bat_day_1h|s",
@@ -2444,8 +2445,8 @@
 "cat": 54.14,
 "nua": false,
 "it": true,
-"gia": 57.1,
-"lai": 0.0
+"gia": 57.3,
+"lai": 0.35
 },
 "BFC": {
 "mua": "2026-12-29",
