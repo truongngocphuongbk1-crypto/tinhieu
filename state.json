@@ -680,8 +680,14 @@
 "2026-12-31 13:00|GVR|supertrend_1h|b",
 "2026-12-31 13:00|PHP|supertrend_1h|b",
 "2026-12-31 13:00|TVS|supertrend_1h|b",
+"2026-12-31 14:00|KBC|supertrend_1h|b",
 "2026-12-31 14:00|KLB|bat_day_1h|s",
+"2026-12-31 14:00|KLB|st_nc_1h|s",
+"2026-12-31 14:00|KLB|supertrend_1h|s",
 "2026-12-31 14:00|LPS|bat_day_1h|s",
+"2026-12-31 14:00|ORS|st_nc_1h|b",
+"2026-12-31 14:00|STB|st_nc_1h|s",
+"2026-12-31 14:00|STB|supertrend_1h|s",
 "2026-12-31|BAF|st_nc|b",
 "2026-12-31|BAF|st_nc|s",
 "2026-12-31|BAF|supertrend|s",
@@ -696,9 +702,12 @@
 "2026-12-31|MBB|bat_day|b",
 "2026-12-31|PHP|bat_day|b",
 "2026-12-31|SSI|bat_day|b",
+"2026-12-31|STB|st_nc|s",
+"2026-12-31|STB|supertrend|s",
 "2026-12-31|TCB|bat_day|b",
 "2026-12-31|TCX|bat_day|b",
 "2026-12-31|VCB|bat_day|b",
+"2026-12-31|VIC|st_nc|b",
 "2026-12-31|VPB|bat_day|b",
 "2026-12-31|VPI|st_nc|s",
 "2026-12-31|VPI|supertrend|s"
@@ -2438,25 +2447,8 @@
 "cat": 137.4,
 "nua": true,
 "it": true,
-"gia": 152,
-"lai": 10.63
-},
-"BVB": {
-"mua": "2026-12-22",
-"gio": "Cuối phiên",
-"vao": 10.65,
-"sl": 10.22,
-"t1": 11.3,
-"t2": 11.51,
-"vung": [
-10.25,
-10.45
-],
-"cat": 10.22,
-"nua": false,
-"it": true,
-"gia": 10.2,
-"lai": -4.23
+"gia": 154,
+"lai": 12.08
 },
 "VVS": {
 "mua": "2026-12-22",
@@ -2472,8 +2464,8 @@
 "cat": 54.14,
 "nua": false,
 "it": true,
-"gia": 56,
-"lai": -1.93
+"gia": 55.9,
+"lai": -2.1
 },
 "BFC": {
 "mua": "2026-12-29",
@@ -2489,8 +2481,8 @@
 "cat": 62.31,
 "nua": false,
 "it": true,
-"gia": 64,
-"lai": -2.74
+"gia": 63.9,
+"lai": -2.89
 },
 "BSI": {
 "mua": "2026-12-29",
@@ -2506,8 +2498,8 @@
 "cat": 25.87,
 "nua": false,
 "it": true,
-"gia": 27.15,
-"lai": -0.37
+"gia": 26.85,
+"lai": -1.47
 },
 "DPG": {
 "mua": "2026-12-29",
@@ -2523,8 +2515,8 @@
 "cat": 23.92,
 "nua": false,
 "it": true,
-"gia": 25.2,
-"lai": 0.0
+"gia": 25.05,
+"lai": -0.6
 }
 },
 "ai_da_dong": [
@@ -2562,6 +2554,15 @@
 "vao": 16.5,
 "ra": 15.7,
 "lai": -5.25,
+"ly": "Đóng cửa dưới cắt lỗ"
+},
+{
+"ma": "BVB",
+"mua": "2026-12-22",
+"ban": "2026-12-31",
+"vao": 10.65,
+"ra": 10.2,
+"lai": -4.63,
 "ly": "Đóng cửa dưới cắt lỗ"
 }
 ]
