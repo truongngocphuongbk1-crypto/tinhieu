@@ -675,6 +675,7 @@
 "2026-12-31 11:00|BID|supertrend_1h|b",
 "2026-12-31 11:00|CTD|bat_day_1h|s",
 "2026-12-31 11:00|TCX|supertrend_1h|b",
+"2026-12-31 13:00|PHP|supertrend_1h|b",
 "2026-12-31|BAF|st_nc|s",
 "2026-12-31|BAF|supertrend|s",
 "2026-12-31|BFC|st_nc|s",
@@ -2446,8 +2447,8 @@
 "cat": 10.22,
 "nua": false,
 "it": true,
-"gia": 10.3,
-"lai": -3.29
+"gia": 10.25,
+"lai": -3.76
 },
 "VVS": {
 "mua": "2026-12-22",
@@ -2463,8 +2464,8 @@
 "cat": 54.14,
 "nua": false,
 "it": true,
-"gia": 57.4,
-"lai": 0.53
+"gia": 57.2,
+"lai": 0.18
 },
 "BFC": {
 "mua": "2026-12-29",
@@ -2514,8 +2515,8 @@
 "cat": 23.92,
 "nua": false,
 "it": true,
-"gia": 25.2,
-"lai": 0.0
+"gia": 25.1,
+"lai": -0.4
 }
 },
 "ai_da_dong": [
