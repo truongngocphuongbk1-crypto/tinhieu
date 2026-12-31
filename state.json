@@ -669,6 +669,7 @@
 "2026-12-31 10:00|FMC|supertrend_1h|b",
 "2026-12-31 10:00|KLB|bat_day_1h|s",
 "2026-12-31 10:00|KSV|supertrend_1h|b",
+"2026-12-31 10:00|NTP|supertrend_1h|b",
 "2026-12-31|BAF|st_nc|s",
 "2026-12-31|BAF|supertrend|s",
 "2026-12-31|BID|bat_day|b",
@@ -2434,8 +2435,8 @@
 "cat": 10.22,
 "nua": false,
 "it": true,
-"gia": 10.2,
-"lai": -4.23
+"gia": 10.15,
+"lai": -4.69
 },
 "VVS": {
 "mua": "2026-12-22",
