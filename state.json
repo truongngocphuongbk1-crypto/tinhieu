@@ -674,7 +674,9 @@
 "2026-12-31|MBB|bat_day|b",
 "2026-12-31|TCB|bat_day|b",
 "2026-12-31|TCX|bat_day|b",
-"2026-12-31|VCB|bat_day|b"
+"2026-12-31|VCB|bat_day|b",
+"2026-12-31|VPI|st_nc|s",
+"2026-12-31|VPI|supertrend|s"
 ],
 "tai_khoan": {
 "supertrend": {
@@ -2496,8 +2498,8 @@
 "cat": 23.92,
 "nua": false,
 "it": true,
-"gia": 25.3,
-"lai": 0.4
+"gia": 25.25,
+"lai": 0.2
 }
 },
 "ai_da_dong": [
