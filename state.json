@@ -666,6 +666,7 @@
 "2026-12-31 09:00|TCB|supertrend_1h|b",
 "2026-12-31 09:00|TCX|supertrend_1h|b",
 "2026-12-31 09:00|VPX|supertrend_1h|b",
+"2026-12-31 10:00|KLB|bat_day_1h|s",
 "2026-12-31|BAF|st_nc|s",
 "2026-12-31|BAF|supertrend|s",
 "2026-12-31|BID|bat_day|b",
@@ -2430,8 +2431,8 @@
 "cat": 10.22,
 "nua": false,
 "it": true,
-"gia": 10.25,
-"lai": -3.76
+"gia": 10.2,
+"lai": -4.23
 },
 "VVS": {
 "mua": "2026-12-22",
@@ -2481,8 +2482,8 @@
 "cat": 25.87,
 "nua": false,
 "it": true,
-"gia": 27.25,
-"lai": 0.0
+"gia": 27.2,
+"lai": -0.18
 },
 "DPG": {
 "mua": "2026-12-29",
